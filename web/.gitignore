@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/test-results/
 
 # next.js
 /.next/
@@ -30,8 +31,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env
+.env.*
+!.env.example
+
+# local runtime, cache, and game data
+/.cache/
+/.tools/
+/.data/
 
 # vercel
 .vercel
