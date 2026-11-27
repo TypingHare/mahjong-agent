@@ -292,3 +292,239 @@ aside {
   margin: 2px 1px;
   color: #183e30;
 }
+
+/* Indigo lacquer, pale paper and brass carry through the lobby and table. */
+html,
+body {
+  background: #f3f3ed;
+  color: #233449;
+}
+main {
+  background: radial-gradient(ellipse at top left, #e2e8ee, transparent 55%);
+  padding-bottom: 3rem;
+}
+header {
+  border-color: #a5afb6;
+  position: relative;
+  z-index: 4;
+}
+header strong {
+  color: #344c71;
+}
+header span,
+h1,
+h2 {
+  font-family: "Hedvig Letters Serif", Georgia, serif;
+}
+.cover,
+.lessonDemo,
+.felt {
+  color: #fafaf5;
+  background-color: #234460;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 18px,
+    #ffffff05 19px 20px
+  );
+}
+.cover {
+  box-shadow: inset 0 -8px #ba9862;
+}
+.felt {
+  border-color: #886845;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 3px #bb9967;
+}
+button[aria-current],
+.primary,
+.primary:hover:enabled {
+  background: #254663;
+  color: white;
+}
+.account {
+  position: relative;
+}
+.account > button {
+  border-radius: 2rem;
+  background: #233e59;
+  color: white;
+}
+.dropdown,
+.languages {
+  position: absolute;
+  background: white;
+  box-shadow: 0 0.4rem 1.5rem #172a4040;
+  border: 1px solid #b2bdc6;
+  border-radius: 0.4rem;
+  padding: 0.2rem;
+  z-index: 5;
+  width: max-content;
+}
+.dropdown {
+  top: 100%;
+  right: 0;
+  transform: translateX(-5rem);
+}
+.dropdown button,
+.languages button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border: none;
+}
+.dropdown > div {
+  position: relative;
+}
+.languages {
+  top: 0;
+  left: 100%;
+}
+.bookGrid {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) 3fr;
+  gap: 2rem;
+}
+.bookGrid nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: start;
+  margin: 0;
+}
+.bookGrid nav button {
+  text-align: left;
+}
+.lessonDemo {
+  padding: 1.2rem;
+  border-radius: 12px;
+  border-bottom: 5px solid #bd9860;
+}
+.lessonDemo button,
+.lessonDemo select {
+  color: #213b50;
+}
+.demoRack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0.6rem 0;
+}
+.demoRack img {
+  width: clamp(28px, 3.3vw, 54px);
+  background: ivory;
+  border-radius: 4px;
+  box-shadow: 0 3px #bbab8c;
+}
+.balances {
+  display: flex;
+  gap: 1rem;
+  padding: 0.7rem 0;
+}
+.balances strong {
+  display: block;
+}
+.backs {
+  font-size: 2.3rem;
+}
+.audit {
+  margin: 0.8rem 0;
+}
+.audit summary {
+  cursor: pointer;
+}
+.audit .tile {
+  width: 36px;
+}
+.seat.s1 {
+  left: 1rem;
+  right: auto;
+}
+.seat.s3 {
+  right: 1rem;
+  left: auto;
+}
+.active .s1 {
+  grid-column: 1;
+}
+.active .s3 {
+  grid-column: 3;
+}
+@media (max-width: 740px) {
+  .bookGrid {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .dropdown {
+    transform: translateX(-3.3rem);
+  }
+}
+.lobbyLead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 14rem;
+  padding: clamp(1.3rem, 3vw, 3rem);
+  background: #213e57;
+  color: #f8f5e8;
+  border-radius: 0.9rem;
+  border-bottom: 0.4rem solid #b99d68;
+}
+.lobbyLead h1 {
+  margin: 0;
+}
+.lobbyLead p {
+  color: #d8e5e9;
+  margin: 0.4rem 0 1.3rem;
+}
+.lobbyLead button {
+  color: #243b48;
+  background: #fcf4da;
+}
+.lobbyArt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.28rem;
+  transform: rotate(-13deg);
+  margin-right: 5%;
+  position: relative;
+}
+.lobbyArt img {
+  background: #fffcec;
+  width: clamp(1.7rem, 4.4vw, 3.4rem);
+  border-radius: 5px;
+  box-shadow:
+    0 0.22rem #c5ad79,
+    0 0.4rem 0.7rem #12283970;
+}
+.seatStrip {
+  display: inline-flex;
+  gap: 0.15em;
+}
+.seatStrip i {
+  width: 0.55em;
+  height: 1em;
+  border: 1px solid #899aa7;
+  border-radius: 0.12em;
+}
+.seatStrip .taken {
+  background: #325770;
+}
+.emptyRooms {
+  padding: 1rem 0;
+  color: #49576b;
+}
+.packetRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.packetRow .demoRack {
+  flex-wrap: nowrap;
+}
+.packetRow img {
+  min-width: 0;
+  max-width: 30%;
+}

@@ -1,37 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-const rules = [
-  [
-    "The wall",
-    "牌墙",
-    "Four copies of ranks 1–9 in characters, bamboo and circles make 108 tiles. Each seat receives 13. Exchange three tiles of one suit in a randomly chosen direction, then declare a missing suit.",
-    "万、条、筒各有一至九，每种四张，共108张。每人起手13张，先按随机方向交换三张同花色的牌，再定缺。",
-  ],
-  [
-    "Draw and discard",
-    "摸打与鸣牌",
-    "Draw one and discard any tile. A pair may claim a discard for a pung. Three matching tiles may claim a kong. Four in hand form a concealed kong, or add the fourth to a pung. A kong draws a replacement. You cannot chow.",
-    "摸一张后可打任意牌。两张相同可碰，三张相同可直杠，手中四张可暗杠，也可补杠。杠后补摸，不可吃牌。",
-  ],
-  [
-    "Win repeatedly",
-    "一胡再胡",
-    "Clear your missing suit. Complete four sets and a pair, or seven pairs. Sequences must share a suit. Several players can win the same discard, including a robbed added kong. After winning, keep your waiting hand and discard only new draws. Play continues until the wall runs out.",
-    "胡牌时必须缺所定花色。四副面子加一对将或七对可胡。顺子须同花色。可一炮多响、抢补杠。胡后锁定听牌，只能打新摸的牌，直到牌墙摸完。",
-  ],
-  [
-    "Table scoring",
-    "本桌计分",
-    "A discard pays 1. All triplets double it, seven pairs and a pure suit each multiply by four, and each four-of-a-kind doubles it (base capped at 64). Self-draw charges each opponent double. A win on a replacement draw, its discard, or a robbed kong doubles the payment. Exposed kong earns 2 from the discarder, added kong 1 from each opponent, concealed kong 2 each.",
-    "平胡1分，对对胡翻倍，七对、清一色各乘四，每根翻倍，基础分最高64。自摸各家付双倍，杠上花、杠上炮和抢杠胡翻倍。直杠由点杠者付2分，补杠每家付1分，暗杠每家付2分。",
-  ],
-  [
-    "Settlement",
-    "结算",
-    "At exhaustion, each unwon, unready hand pays each unwon ready hand its best base value. A three-suit hand pays double. Highest total wins, including ties.",
-    "流局时，未胡未听者向未胡已听者赔其最大基础分，三门花色赔双倍。总分最高者胜，可并列。",
-  ],
-];
+import { Tutorial } from "./tutorial";
+import { Account } from "./account";
+import { Audit } from "./audit";
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
   duplicate: [
@@ -55,7 +26,6 @@ export default function Page() {
     [err, E] = useState(""),
     [chosen, C] = useState([]),
     [perspective, P] = useState(0),
-    [chapter, H] = useState(0),
     [now, T] = useState(0),
     [retry, R] = useState(0);
   const socket = useRef(null),
@@ -132,7 +102,9 @@ export default function Page() {
   const act = (action, data = {}) => {
     E("");
     if (socket.current?.readyState === 1)
-      socket.current.send(JSON.stringify({ action, ...data }));
+      socket.current.send(
+        JSON.stringify({ action, key: g?.key ?? room?.startKey, ...data }),
+      );
     else E("network");
   };
   const button = (label, fn, disabled = false) => (
@@ -200,15 +172,20 @@ export default function Page() {
     <main>
       <header>
         <strong>
-          川 <span>{tr("Blood River", "血流成河")}</span>
+          川 <span>{tr("Blood Battle", "血战到底")}</span>
         </strong>
-        <div>
-          {name && <b>{name} </b>}
-          {button(zh ? "English" : "简体中文", () => {
-            Z(!zh);
-            localStorage.lang = zh ? "en" : "zh";
-          })}
-        </div>
+        {name && (
+          <Account
+            name={name}
+            tr={tr}
+            language={(value) => {
+              Z(value);
+              localStorage.lang = value ? "zh" : "en";
+            }}
+            password={() => V("password")}
+            logout={() => auth(null, "logout")}
+          />
+        )}
       </header>
       <aside className="warning">
         {tr(
@@ -232,7 +209,7 @@ export default function Page() {
               {[18, 4, 12].map((t, i) => tile(t, i))}
             </div>
             <h1>{tr("Sichuan Mahjong", "四川麻将")}</h1>
-            <p>{tr("Blood River", "血流成河")}</p>
+            <p>{tr("Blood Battle", "血战到底")}</p>
           </div>
           <form onSubmit={(e) => auth(e, signup ? "signup" : "login")}>
             <h2>
@@ -285,7 +262,6 @@ export default function Page() {
                 ["rooms", "Rooms", "房间"],
                 ["records", "Records", "记录"],
                 ["rules", "Rulebook", "规则"],
-                ["password", "Password", "密码"],
               ].map(([k, a, b]) => (
                 <button
                   key={k}
@@ -295,18 +271,19 @@ export default function Page() {
                   {tr(a, b)}
                 </button>
               ))}
-            {button(tr("Sign out", "退出登录"), () => auth(null, "logout"))}
           </nav>
           {!state ? (
             <p>{tr("Connecting…", "连接中…")}</p>
-          ) : room ? (
+          ) : room && view !== "password" ? (
             <section>
               <h1>
                 {tr("Table", "牌桌")} {room.id}
               </h1>
               <p>
-                {tr("Sichuan Blood River", "四川血流成河")} ·{" "}
-                {date(room.created)} · {tr("Owner", "房主")} {room.owner}
+                {g && !g.version
+                  ? tr("Sichuan Blood River", "四川血流成河")
+                  : tr("Sichuan Blood Battle", "四川血战到底")}{" "}
+                · {date(room.created)} · {tr("Owner", "房主")} {room.owner}
               </p>
               <div className={g ? "felt active" : "felt"}>
                 {room.seats.map((n, i) => (
@@ -334,8 +311,15 @@ export default function Page() {
                         {g.remaining} {tr("tiles left", "张剩余")} ·{" "}
                         {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
                       </div>
-                      {g.players[g.turn].name}
-                      {g.phase === "claim" && tile(g.claim, "claim")}
+                      {g.players[g.turn].name}{" "}
+                      {g.dealer === g.turn && tr("· Dealer", "· 庄家")}
+                      {g.phase === "claim" && (
+                        <>
+                          {g.claimKind === "addedKong" &&
+                            tr("Rob added kong", "抢补杠")}
+                          {tile(g.claim, "claim")}
+                        </>
+                      )}
                     </>
                   ) : (
                     tr("Waiting for players", "等待玩家")
@@ -357,10 +341,12 @@ export default function Page() {
                         {p.melds.map((m, i) => (
                           <span key={i}>
                             {m.size === 4 ? labels.kong : labels.pung}{" "}
-                            {tile(m.tile, i)}
+                            {m.tile == null
+                              ? tr("Concealed ×4", "暗杠 ×4")
+                              : tile(m.tile, i)}
                           </span>
                         ))}
-                        {p.wins.length > 0 && (
+                        {(p.win || p.wins.length > 0) && (
                           <div>
                             {labels.win} {p.wins.map((t, i) => tile(t, i))}
                           </div>
@@ -384,9 +370,21 @@ export default function Page() {
                       </select>
                     </label>
                   )}
+                  <Audit game={g} tr={tr} tile={tile} />
                   <h2>{player.name}</h2>
+                  {g.redeals > 0 && (
+                    <p>
+                      {tr("Exchange redeals", "撞牌重开")} · {g.redeals}
+                    </p>
+                  )}
+                  {g.phase === "missing" && g.received && (
+                    <p>
+                      {tr("Received", "换入")}{" "}
+                      {g.received.map((t, i) => tile(t, i))}
+                    </p>
+                  )}
                   <div className="rack">
-                    {player.hand.map((t, i) =>
+                    {(player.hand ?? player.win?.hand ?? []).map((t, i) =>
                       tile(
                         t,
                         i,
@@ -425,11 +423,21 @@ export default function Page() {
                               key={a}
                               disabled={
                                 a === "exchange"
-                                  ? chosen.length !== 3
-                                  : (a === "discard" ||
+                                  ? chosen.length !== 3 ||
+                                    new Set(
+                                      chosen.map((i) =>
+                                        Math.floor(player.hand[i] / 9),
+                                      ),
+                                    ).size !== 1
+                                  : (a === "discard" &&
+                                      g.version &&
+                                      !g.legalDiscards.includes(
+                                        player.hand[chosen[0]],
+                                      )) ||
+                                    ((a === "discard" ||
                                       (a === "kong" &&
                                         g.phase === "discard")) &&
-                                    !chosen.length
+                                      !chosen.length)
                               }
                               onClick={() => {
                                 act(a, {
@@ -451,7 +459,7 @@ export default function Page() {
                     button(
                       tr("Start game", "开局"),
                       () => act("start"),
-                      room.seats.filter(Boolean).length < 2,
+                      !room.seats.every(Boolean),
                     )}
                   {room.seats.includes(name) &&
                     button(tr("Give up seat", "让座"), () => act("stand"))}
@@ -467,6 +475,7 @@ export default function Page() {
                   )
                   .join(", ") || "—"}
               </p>
+              <Audit game={room.last} tr={tr} tile={tile} />
               {room.last && (
                 <p>
                   {tr("Winner", "胜者")} · {room.last.winners.join(", ")}
@@ -477,13 +486,36 @@ export default function Page() {
             </section>
           ) : view === "rooms" ? (
             <section>
-              <h1>{tr("Room list", "房间列表")}</h1>
-              {button(tr("Create room", "创建房间"), () => act("create"))}
+              <div className="lobbyLead">
+                <div>
+                  <h1>{tr("Room list", "房间列表")}</h1>
+                  <p>
+                    {tr("Sichuan Blood Battle", "四川血战到底")} ·{" "}
+                    {tr("Four seats", "四人桌")}
+                  </p>
+                  {button(tr("Create room", "创建房间"), () => act("create"))}
+                </div>
+                <div className="lobbyArt" aria-hidden="true">
+                  {[1, 4, 7, 10, 13, 16].map((t) => (
+                    <img key={t} src={"/tiles/" + t + ".svg"} alt="" />
+                  ))}
+                </div>
+              </div>
               {!state.rooms.length && (
-                <p>{tr("No rooms yet.", "暂无房间。")}</p>
+                <p className="emptyRooms">
+                  {tr(
+                    "No open tables yet. Create a room to take the first seat.",
+                    "暂无牌桌。创建房间即可入座。",
+                  )}
+                </p>
               )}
               {state.rooms.map((r) => (
                 <article key={r.id}>
+                  <span className="seatStrip" aria-hidden="true">
+                    {r.seats.map((n, i) => (
+                      <i key={i} className={n ? "taken" : ""} />
+                    ))}
+                  </span>{" "}
                   <b>#{r.id}</b> · {r.owner} · {r.seats.filter(Boolean).length}
                   /4{" "}
                   {button(
@@ -508,26 +540,12 @@ export default function Page() {
                     {r.players.map((n, i) => n + " " + r.scores[i]).join(" · ")}
                   </p>
                   {tr("Winner", "胜者")} · {r.winners.join(", ")}
+                  <Audit game={r} tr={tr} tile={tile} />
                 </article>
               ))}
             </section>
           ) : view === "rules" ? (
-            <section>
-              <h1>{tr("Rulebook", "规则")}</h1>
-              <h2>{tr(...rules[chapter].slice(0, 2))}</h2>
-              <p>{tr(...rules[chapter].slice(2))}</p>
-              {button(
-                tr("Previous", "上一页"),
-                () => H(chapter - 1),
-                !chapter,
-              )}{" "}
-              {chapter + 1}/5{" "}
-              {button(
-                tr("Next", "下一页"),
-                () => H(chapter + 1),
-                chapter === 4,
-              )}
-            </section>
+            <Tutorial tr={tr} zh={zh} />
           ) : (
             <form onSubmit={(e) => auth(e, "password")}>
               <h2>{tr("Change password", "修改密码")}</h2>
@@ -549,6 +567,9 @@ export default function Page() {
                 </label>
               ))}
               <button>{tr("Save password", "保存密码")}</button>
+              <button type="button" onClick={() => V("rooms")}>
+                {tr("Back", "返回")}
+              </button>
             </form>
           )}
         </>

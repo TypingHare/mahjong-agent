@@ -53,7 +53,12 @@ test("real clients complete a recorded round and reconnect with private hands", 
         ws,
         state: null,
         send(m) {
-          ws.send(JSON.stringify(m));
+          ws.send(
+            JSON.stringify({
+              key: c.state?.room?.game?.key ?? c.state?.room?.startKey,
+              ...m,
+            }),
+          );
         },
       };
       ws.on("message", (data) => {
@@ -82,6 +87,19 @@ test("real clients complete a recorded round and reconnect with private hands", 
     await until(() => b.state.room);
     b.send({ action: "seat", seat: 2 });
     await until(() => a.state.room.seats[2]);
+    const extra = [];
+    for (const [seat, name] of [
+      [1, "South"],
+      [3, "North"],
+    ]) {
+      const c = connect(await signup(name));
+      extra.push(c);
+      await until(() => c.state);
+      c.send({ action: "join", id: a.state.room.id });
+      await until(() => c.state.room);
+      c.send({ action: "seat", seat });
+      await until(() => a.state.room.seats[seat]);
+    }
     a.send({ action: "start" });
     await until(() => b.state.room.game);
     expect(b.state.room.game.players[0].hand).toBeUndefined();
@@ -90,16 +108,16 @@ test("real clients complete a recorded round and reconnect with private hands", 
     await until(() => a.state.room.game.phase === "discard");
     b = connect(cb);
     await until(() => b.state?.room?.game);
-    expect(b.state.room.game.players[1].hand.length).toBe(13);
+    expect(b.state.room.game.players[2].hand.length).toBe(13);
     for (let j = 0; j < 400 && !a.state.records.length; j++) {
-      const c = [a, b].find((c) => c.state.room.game?.options.length);
+      const c = [a, b, ...extra].find((c) => c.state.room.game?.options.length);
       if (!c) {
         await Bun.sleep(5);
         continue;
       }
       const g = c.state.room.game,
         action = g.phase === "claim" ? "pass" : "discard";
-      c.send({ action, tile: g.drawn ?? g.players[g.turn].hand?.[0] });
+      c.send({ action, tile: g.legalDiscards[0] });
       await until(() => c.state.room.game !== g);
       await Bun.sleep(40);
     }

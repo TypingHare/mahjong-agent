@@ -1,40 +1,192 @@
 import { test, expect } from "bun:test";
-import { deal, act, automatic, value, options } from "../lib/engine.js";
-test("two through four seats reach settlement on timeouts and conserve points", () => {
-  for (let n = 2; n <= 4; n++)
-    for (let round = 0; round < 20; round++) {
-      const g = deal(["East", "South", "West", "North"].slice(0, n));
-      expect(g.wall.length).toBe(108 - 13 * n);
-      for (let steps = 0; g.phase !== "finished" && steps < 500; steps++) {
-        const i = g.players.findIndex((_, i) => options(g, i).length);
-        expect(i).toBeGreaterThanOrEqual(0);
-        automatic(g, i);
-      }
-      expect(g.phase).toBe("finished");
-      expect(g.players.reduce((s, p) => s + p.score, 0)).toBe(0);
-    }
-});
-test("invalid exchange leaves hand intact", () => {
-  const g = deal(["a", "b"]);
-  expect(() => act(g, 0, { action: "exchange", tiles: [0, 9, 18] })).toThrow();
-  expect(g.players[0].hand.length).toBe(13);
-});
-test("seven pairs, missing suit and simultaneous repeat wins", () => {
-  const g = deal(["a", "b", "c"]);
-  g.phase = "discard";
-  g.turn = 0;
-  g.drawn = 2;
-  g.players[0].hand = [2];
-  for (const p of g.players.slice(1)) {
-    p.missing = 2;
-    p.hand = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6];
-    expect(value(p, 2)).toBe(16);
-    expect(value({ ...p, missing: 0 }, 2)).toBe(0);
-    p.wins = [2];
+import { act, deal, key, options, automatic } from "../lib/engine.js";
+import { evaluate } from "../lib/scoring.js";
+const names = ["A", "B", "C", "D"],
+  fresh = () => deal(names);
+const move = (g, i, action, fields = {}) =>
+  act(g, i, { action, key: key(g), ...fields });
+const ready = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 10];
+test("four seats, replay-safe clockwise exchange and repeated collision", () => {
+  expect(() => deal(names.slice(0, 3))).toThrow();
+  const g = deal(names, 2);
+  expect(g.players.map((p) => p.hand.length)).toEqual([13, 13, 14, 13]);
+  for (let k = 0; k < 2; k++) {
+    const token = key(g);
+    g.players.forEach((p, i) => {
+      p.hand.splice(0, 3, i, i, i);
+      move(g, i, "exchange", { tiles: [i, i, i] });
+    });
+    expect(g.openings.at(-2).reason).toBe("sameExchangeSuit");
+    expect(() =>
+      act(g, 0, { action: "exchange", key: token, tiles: [0, 0, 0] }),
+    ).toThrow();
   }
-  act(g, 0, { action: "discard", tile: 2 });
-  act(g, 2, { action: "win" });
-  act(g, 1, { action: "win" });
-  expect(g.players.map((p) => p.score)).toEqual([-32, 16, 16]);
-  expect(g.players[1].wins).toEqual([2, 2]);
+  g.players.forEach((p, i) => {
+    const t = i === 3 ? 10 : i;
+    p.hand.splice(0, 3, t, t, t);
+    move(g, i, "exchange", { tiles: [t, t, t] });
+  });
+  expect(g.players[0].received).toEqual([10, 10, 10]);
+  g.players.forEach((_, i) => move(g, i, "missing", { missing: 2 }));
+  expect(g.turn).toBe(2);
+  expect(g.wall.length).toBe(55);
+});
+test("highest base, root deduction, ties and meld legality", () => {
+  const p = { melds: [], missing: 2 };
+  expect(
+    evaluate(p, [0, 0, 0, 0, 1, 1, 1, 1, 9, 9, 10, 10, 11, 11]).amount,
+  ).toBe(32);
+  const pure = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
+  expect(evaluate(p, pure, "heaven")).toMatchObject({
+    pattern: "heaven",
+    amount: 64,
+  });
+  expect(
+    evaluate({ ...p, melds: [{ tile: 18, size: 3 }] }, ready.slice(0, 11)),
+  ).toBeNull();
+});
+test("last discard pays all winners before deciding whether to settle the wall", () => {
+  const g = fresh();
+  g.phase = "discard";
+  g.wall = [];
+  g.source = "draw";
+  g.players[0].hand = [10];
+  g.players.slice(1).forEach((p) => {
+    p.missing = 2;
+    p.hand = [...ready];
+  });
+  move(g, 0, "discard", { tile: 10 });
+  const token = key(g);
+  [3, 1, 2].forEach((i) => move(g, i, "win"));
+  expect(g.end).toBe("threeWins");
+  expect(g.ledger.map((l) => l.amount)).toEqual([1, 1, 1]);
+  expect(g.players[0].river).toEqual([10]);
+  expect(() => act(g, 2, { action: "win", key: token })).toThrow();
+});
+test("wall settlement refunds the original payer even after winning", () => {
+  const g = fresh();
+  g.phase = "discard";
+  g.source = "draw";
+  g.wall = [];
+  const [a, b, c, d] = g.players;
+  a.missing = 2;
+  a.hand = [18, 18];
+  b.hand = [...ready];
+  b.missing = 2;
+  c.hand = [0];
+  c.missing = 2;
+  d.win = {};
+  d.score = -2;
+  a.score = 2;
+  g.ledger = [
+    { id: 1, type: "kong", from: "D", to: "A", amount: 2, reason: "concealed" },
+  ];
+  move(g, 0, "discard", { tile: 18 });
+  expect(
+    g.ledger.slice(1).map((l) => [l.type, l.from, l.to, l.amount]),
+  ).toEqual([
+    ["refund", "A", "D", 2],
+    ["pig", "A", "B", 16],
+    ["pig", "A", "C", 16],
+    ["ready", "C", "B", 1],
+  ]);
+});
+test("robbed kong preserves the pung and produces only winning payments", () => {
+  const g = fresh();
+  g.phase = "discard";
+  g.source = "draw";
+  g.players[0].hand = [10];
+  g.players[0].melds = [{ tile: 10, size: 3 }];
+  g.players.slice(1).forEach((p) => {
+    p.hand = [...ready];
+    p.missing = 2;
+  });
+  move(g, 0, "kong", { tile: 10 });
+  move(g, 1, "win");
+  move(g, 2, "pass");
+  move(g, 3, "pass");
+  expect(g.players[0].melds[0].size).toBe(3);
+  expect(g.ledger.map((l) => l.amount)).toEqual([2]);
+  expect(g.turn).toBe(2);
+});
+test("complete games conserve score, reach settlement and never force a win", () => {
+  for (let r = 0; r < 40; r++) {
+    const g = fresh();
+    for (let n = 0; n < 500 && g.phase !== "finished"; n++) {
+      const i = g.players.findIndex((_, i) => options(g, i).length);
+      automatic(g, i);
+    }
+    expect(g.end).toBe("wall");
+    expect(g.players.reduce((s, p) => s + p.score, 0)).toBe(0);
+  }
+});
+
+test("all three kong types collect exact payments and replace from the tail", () => {
+  for (const type of ["exposed", "concealed", "added"]) {
+    const g = fresh();
+    g.phase = "discard";
+    g.source = "draw";
+    g.wall = [25, 26];
+    const [a, b, c, d] = g.players;
+    for (const p of g.players) {
+      p.missing = 2;
+      p.hand = [];
+    }
+    b.win = {};
+    if (type === "exposed") {
+      a.hand = [4];
+      c.hand = [4, 4, 4];
+      move(g, 0, "discard", { tile: 4 });
+      move(g, 2, "kong");
+    } else {
+      a.hand = type === "added" ? [4] : [4, 4, 4, 4];
+      if (type === "added") a.melds = [{ tile: 4, size: 3 }];
+      move(g, 0, "kong", { tile: 4 });
+    }
+    expect(g.drawn).toBe(26);
+    expect(g.wall).toEqual([25]);
+    expect(b.score).toBe(0);
+    expect(g.ledger.map((l) => [l.from, l.to, l.amount])).toEqual(
+      type === "exposed"
+        ? [["A", "C", 2]]
+        : [
+            ["C", "A", type === "added" ? 1 : 2],
+            ["D", "A", type === "added" ? 1 : 2],
+          ],
+    );
+  }
+});
+test("clearing is compulsory and passing an opening win is legal", () => {
+  const g = fresh();
+  g.phase = "discard";
+  g.source = "dealer";
+  const p = g.players[0];
+  p.hand = [...ready, 10];
+  p.missing = 2;
+  expect(options(g, 0)).toContain("win");
+  p.hand[0] = 18;
+  expect(() => move(g, 0, "discard", { tile: 10 })).toThrow();
+  const before = g.decisions.length;
+  move(g, 0, "discard", { tile: 18 });
+  expect(g.decisions.length).toBe(before + 1);
+});
+test("heaven and earth are bases; a replacement doubles its structural score", () => {
+  for (const [source, seat, event, amount] of [
+    ["dealer", 0, "heaven", 32],
+    ["draw", 1, "earth", 32],
+    ["replacement", 1, "replacement", 2],
+  ]) {
+    const g = fresh();
+    g.phase = "discard";
+    g.source = source;
+    g.turn = seat;
+    g.drawn = source === "dealer" ? null : 10;
+    const p = g.players[seat];
+    p.hand = [...ready, 10];
+    p.draws = 1;
+    p.missing = 2;
+    move(g, seat, "win");
+    expect(p.win).toMatchObject({ event, amount });
+    expect(g.ledger.map((l) => l.amount)).toEqual([amount, amount, amount]);
+  }
 });

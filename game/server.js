@@ -12,7 +12,10 @@ import {
 } from "node:fs";
 import { WebSocketServer } from "ws";
 import { SignJWT, jwtVerify } from "jose";
-import { deal, act, automatic, options } from "./lib/engine.js";
+import * as battle from "./lib/engine.js";
+import * as legacy from "./lib/legacy.js";
+// Finish saved Blood River rounds under the rules with which they began.
+const engine = (g) => (g.version === battle.VERSION ? battle : legacy);
 
 function number(key, max) {
   const v = process.env[key];
@@ -59,6 +62,7 @@ function summary(r) {
     seats: r.seats,
     created: r.created,
     playing: !!r.game,
+    startKey: r.startKey ?? String(r.created),
   };
 }
 function persist() {
@@ -70,6 +74,20 @@ function archive(r) {
     best = Math.max(...g.players.map((p) => p.score));
   const record = {
     id: r.id,
+    version: g.version,
+    endReason: g.end,
+    ledger: g.ledger,
+    openings: g.openings?.length,
+    results: g.version
+      ? g.players.map((p) => ({
+          name: p.name,
+          win: p.win,
+          status: p.status,
+          waits: p.waits,
+          hand: g.end === "wall" ? p.hand : undefined,
+          melds: g.end === "wall" ? p.melds : undefined,
+        }))
+      : undefined,
     start: r.started,
     end,
     players: g.players.map((p) => p.name),
@@ -91,10 +109,16 @@ function advance(r, fn) {
   const g = r.game,
     phase = g.phase,
     actor = g.turn,
-    draws = g.wall.length;
+    draws = g.wall.length,
+    opening = g.openings?.length;
   fn();
   if (g.phase === "finished") archive(r);
-  else if (phase !== g.phase || actor !== g.turn || draws !== g.wall.length)
+  else if (
+    opening !== g.openings?.length ||
+    phase !== g.phase ||
+    actor !== g.turn ||
+    draws !== g.wall.length
+  )
     deadline(r);
 }
 function leave(r, n, stand) {
@@ -147,20 +171,29 @@ function command(n, m) {
       break;
     case "start":
       check(
-        r && !r.game && r.owner === n && r.seats.filter(Boolean).length >= 2,
+        r &&
+          !r.game &&
+          r.owner === n &&
+          r.seats.every(Boolean) &&
+          m.key === (r.startKey ?? String(r.created)),
       );
       r.started = Date.now();
       check(
         !existsSync(".data/games/" + stamp(r.started) + "_" + r.id + ".json"),
       );
-      r.game = deal(r.seats.filter(Boolean));
+      r.game = battle.deal(
+        r.seats,
+        m.dealer === undefined ? (r.nextDealer ?? 0) : m.dealer,
+      );
+      r.nextDealer = (r.game.dealer + 1) % 4;
+      r.startKey = randomUUID();
       r.last = null;
       deadline(r);
       break;
     default:
       check(r?.game);
       advance(r, () =>
-        act(
+        engine(r.game).act(
           r.game,
           r.game.players.findIndex((p) => p.name === n),
           m,
@@ -196,23 +229,38 @@ function snapshot(n) {
                 turn: g.turn,
                 remaining: g.wall.length,
                 deadline: r.deadline,
-                drawn:
-                  g.phase === "discard" && (i === -1 || i === g.turn)
-                    ? g.drawn
-                    : null,
+                drawn: g.phase === "discard" && i === g.turn ? g.drawn : null,
                 claim: g.claim?.tile,
-                options: options(g, i),
+                claimKind: g.claim
+                  ? g.claim.upgrade
+                    ? "addedKong"
+                    : "discard"
+                  : null,
+                version: g.version,
+                key: g.version ? battle.key(g) : undefined,
+                dealer: g.dealer,
+                redeals: g.openings ? g.openings.length - 1 : 0,
+                ledger: g.ledger,
+                sent: g.players[i]?.exchange,
+                received: g.players[i]?.received,
+                legalDiscards:
+                  g.version && g.turn === i && g.phase === "discard"
+                    ? battle.discards(g.players[i])
+                    : [],
+                options: engine(g).options(g, i),
                 players: g.players.map((p, j) => ({
                   name: p.name,
                   score: p.score,
                   wins: p.wins,
                   river: p.river,
-                  melds: p.melds,
-                  missing:
-                    g.phase === "missing" && i !== j && i !== -1
-                      ? null
-                      : p.missing,
-                  hand: i === j || i === -1 ? p.hand : undefined,
+                  win: p.win,
+                  melds: p.melds.map((m) =>
+                    m.concealed && i !== j && !p.win
+                      ? { size: 4, concealed: true }
+                      : m,
+                  ),
+                  missing: g.phase === "missing" && i !== j ? null : p.missing,
+                  hand: i === j ? p.hand : undefined,
                   count: p.hand.length,
                 })),
               }
@@ -440,9 +488,9 @@ setInterval(() => {
       const g = r.game,
         waiting = g.players
           .map((_, i) => i)
-          .filter((i) => options(g, i).length);
+          .filter((i) => engine(g).options(g, i).length);
       advance(r, () => {
-        for (const i of waiting) automatic(g, i);
+        for (const i of waiting) engine(g).automatic(g, i);
       });
       if (r.game) deadline(r);
       persist();

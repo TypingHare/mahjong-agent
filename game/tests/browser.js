@@ -38,36 +38,76 @@ try {
   }
   const a = await account("Dealer"),
     b = await account("Guest");
-  await a.getByRole("button", { name: "Create room" }).click();
-  await b.getByRole("button", { name: "Join", exact: true }).click();
-  await b.getByRole("button", { name: "Sit here" }).first().click();
-  await a.getByRole("button", { name: "Start game" }).click();
-  for (const page of [a, b]) {
-    await page.locator(".rack .tile").first().waitFor();
-    const buttons = page.locator(".rack .tile");
-    const names = await buttons.evaluateAll((nodes) =>
-      nodes.map((n) => n.title.split(" ")[1]),
-    );
-    const suit = names.find((s) => names.filter((x) => x === s).length >= 3);
-    for (const i of names
-      .map((s, i) => (s === suit ? i : -1))
-      .filter((i) => i >= 0)
-      .slice(0, 3))
-      await buttons.nth(i).click();
-    await page.getByRole("button", { name: "Exchange three" }).click();
+  await a.getByRole("button", { name: "Rulebook" }).click();
+  const lesson = a.locator(".lessonDemo");
+  await lesson.getByRole("button", { name: "Pass the tiles" }).click();
+  await a.getByRole("button", { name: "Build a winning hand" }).click();
+  const select = lesson.getByRole("combobox");
+  const patterns = await select
+    .locator("option")
+    .evaluateAll((opts) => opts.map((o) => o.value));
+  for (const pattern of patterns) {
+    await select.selectOption(pattern);
+    assert.equal(await lesson.locator("img").count(), 14);
+    assert.ok(Number(await lesson.locator("p b").textContent()) > 0);
   }
-  for (const page of [a, b])
+  await a.getByRole("button", { name: "Settle the wall" }).click();
+  for (let i = 0; i < 3; i++)
+    await lesson.getByRole("button", { name: "Next transfer" }).click();
+  assert.deepEqual(await lesson.locator(".balances strong").allTextContents(), [
+    "-32",
+    "24",
+    "8",
+    "0",
+  ]);
+  await a.getByRole("button", { name: /Dealer ▾/ }).click();
+  await a.getByRole("button", { name: /Language/ }).hover();
+  await a.getByRole("button", { name: "简体中文" }).click();
+  await a.getByRole("heading", { name: "流局结算" }).waitFor();
+  await a.getByRole("button", { name: /Dealer ▾/ }).click();
+  await a.getByRole("button", { name: /语言/ }).hover();
+  await a.getByRole("button", { name: "English" }).click();
+  await a.getByRole("button", { name: "Rooms", exact: true }).click();
+  await a.getByRole("button", { name: "Create room" }).click();
+  const pages = [a, b, await account("North"), await account("South")];
+  for (const p of pages.slice(1)) {
+    await p.getByRole("button", { name: "Join", exact: true }).click();
+    await p.getByRole("button", { name: "Sit here" }).first().click();
+  }
+  await a.getByRole("button", { name: "Start game" }).click();
+  do {
+    for (const page of pages) {
+      await page.locator(".rack .tile").first().waitFor();
+      const buttons = page.locator(".rack .tile");
+      const names = await buttons.evaluateAll((nodes) =>
+        nodes.map((n) => n.title.split(" ")[1]),
+      );
+      const suit = (page === pages[3] ? names.toReversed() : names).find(
+        (s) => names.filter((x) => x === s).length >= 3,
+      );
+      for (const i of names
+        .map((s, i) => (s === suit ? i : -1))
+        .filter((i) => i >= 0)
+        .slice(0, 3))
+        await buttons.nth(i).click();
+      await page.getByRole("button", { name: "Exchange three" }).click();
+    }
+    await a.waitForTimeout(150);
+  } while (await a.getByRole("button", { name: "Exchange three" }).count());
+  for (const page of pages)
     await page.getByRole("button", { name: "Characters", exact: true }).click();
   await a.locator(".rack .tile").first().click();
   await a.getByRole("button", { name: "Discard", exact: true }).click();
   await a.locator("article .tile").first().waitFor();
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();
+  await b.getByRole("button", { name: /Guest ▾/ }).click();
+  await b.getByRole("button", { name: /Language/ }).hover();
   await b.getByRole("button", { name: "简体中文" }).click();
   await b.getByRole("heading", { name: /牌桌/ }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "Two browser contexts passed sign-up, seating, exchange, missing suit, discard, reload and language switching.",
+    "Four browser contexts passed sign-up, seating, exchange, missing suit, discard, reload and language switching.",
   );
 } finally {
   await browser?.close();
