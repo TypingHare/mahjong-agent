@@ -171,9 +171,7 @@ export default function Page() {
   return (
     <main>
       <header>
-        <strong>
-          川 <span>{tr("Blood Battle", "血战到底")}</span>
-        </strong>
+        <strong>{tr("Mahjong · Blood Battle", "麻将·血战到底")}</strong>
         {name && (
           <Account
             name={name}
@@ -276,15 +274,32 @@ export default function Page() {
             <p>{tr("Connecting…", "连接中…")}</p>
           ) : room && view !== "password" ? (
             <section>
-              <h1>
-                {tr("Table", "牌桌")} {room.id}
-              </h1>
-              <p>
-                {g && !g.version
-                  ? tr("Sichuan Blood River", "四川血流成河")
-                  : tr("Sichuan Blood Battle", "四川血战到底")}{" "}
-                · {date(room.created)} · {tr("Owner", "房主")} {room.owner}
-              </p>
+              <div className="table-heading">
+                <div>
+                  <p>
+                    {g && !g.version
+                      ? tr("Sichuan Blood River", "四川血流成河")
+                      : tr("Sichuan Blood Battle", "四川血战到底")}
+                  </p>
+                  <h1>
+                    {tr("Table", "牌桌")} {room.id}
+                  </h1>
+                </div>
+                <dl className="table-details">
+                  <div>
+                    <dt>{tr("Owner", "房主")}</dt>
+                    <dd>{room.owner}</dd>
+                  </div>
+                  <div>
+                    <dt>{tr("Created", "创建时间")}</dt>
+                    <dd>
+                      <time dateTime={new Date(room.created).toISOString()}>
+                        {date(room.created)}
+                      </time>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
               <div className={g ? "felt active" : "felt"}>
                 {room.seats.map((n, i) => (
                   <div className={"seat s" + i} key={i}>
@@ -322,7 +337,7 @@ export default function Page() {
                       )}
                     </>
                   ) : (
-                    tr("Waiting for players", "等待玩家")
+                    tr("Waiting for players...", "等待玩家……")
                   )}
                 </div>
                 {g && (
@@ -453,36 +468,41 @@ export default function Page() {
                     )}
                   </div>
                 </>
-              ) : (
-                <div className="actions">
-                  {room.owner === name &&
-                    button(
-                      tr("Start game", "开局"),
-                      () => act("start"),
-                      !room.seats.every(Boolean),
-                    )}
-                  {room.seats.includes(name) &&
-                    button(tr("Give up seat", "让座"), () => act("stand"))}
+              ) : null}
+              <div className="table-controls">
+                <div className="table-spectators">
+                  <strong>{tr("Spectators", "旁观者")}</strong>{" "}
+                  {room.members
+                    .filter((m) => !room.seats.includes(m.name))
+                    .map(
+                      (m) =>
+                        m.name + (m.online ? "" : tr(" (offline)", "（离线）")),
+                    )
+                    .join(", ") || tr("None", "暂无")}
                 </div>
-              )}
-              <p>
-                {tr("Spectators", "旁观者")} ·{" "}
-                {room.members
-                  .filter((m) => !room.seats.includes(m.name))
-                  .map(
-                    (m) =>
-                      m.name + (m.online ? "" : tr(" (offline)", "（离线）")),
-                  )
-                  .join(", ") || "—"}
-              </p>
+                <div className="table-buttons">
+                  {!g && room.owner === name && (
+                    <button
+                      className="primary"
+                      disabled={room.seats.filter(Boolean).length < 2}
+                      onClick={() => act("start")}
+                    >
+                      {tr("Start game", "开局")}
+                    </button>
+                  )}
+                  {!g &&
+                    room.seats.includes(name) &&
+                    button(tr("Give up seat", "让座"), () => act("stand"))}
+                  {(!g || me === -1) &&
+                    button(tr("Leave room", "离开房间"), () => act("leave"))}
+                </div>
+              </div>
               <Audit game={room.last} tr={tr} tile={tile} />
               {room.last && (
                 <p>
                   {tr("Winner", "胜者")} · {room.last.winners.join(", ")}
                 </p>
               )}
-              {(!g || me === -1) &&
-                button(tr("Leave room", "离开房间"), () => act("leave"))}
             </section>
           ) : view === "rooms" ? (
             <section>
@@ -491,7 +511,7 @@ export default function Page() {
                   <h1>{tr("Room list", "房间列表")}</h1>
                   <p>
                     {tr("Sichuan Blood Battle", "四川血战到底")} ·{" "}
-                    {tr("Four seats", "四人桌")}
+                    {tr("2–4 players", "2–4 人")}
                   </p>
                   {button(tr("Create room", "创建房间"), () => act("create"))}
                 </div>

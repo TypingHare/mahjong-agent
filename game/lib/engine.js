@@ -36,11 +36,12 @@ function opening(g) {
 }
 export function deal(names, dealer = 0) {
   check(
-    names.length === 4 &&
-      new Set(names).size === 4 &&
+    names.length >= 2 &&
+      names.length <= 4 &&
+      new Set(names).size === names.length &&
       Number.isInteger(dealer) &&
       dealer >= 0 &&
-      dealer < 4,
+      dealer < names.length,
   );
   const g = {
     version: VERSION,
@@ -84,7 +85,7 @@ function finish(g, end) {
   g.end = end;
   g.claim = null;
   g.drawn = null;
-  if (end === "threeWins") return;
+  if (end !== "wall") return;
   for (const p of g.players) {
     if (p.win) {
       p.status = "won";
@@ -140,11 +141,12 @@ function draw(g, i, replacement = false) {
   p.draws++;
 }
 function next(g) {
-  if (active(g).length <= 1) return finish(g, "threeWins");
+  if (active(g).length <= 1)
+    return finish(g, g.players.length === 4 ? "threeWins" : "lastPlayer");
   if (!g.wall.length) return finish(g, "wall");
   let i = g.turn;
   do {
-    i = (i + 1) % 4;
+    i = (i + 1) % g.players.length;
   } while (g.players[i].win);
   draw(g, i);
 }
@@ -297,13 +299,18 @@ export function act(g, i, m) {
   if (action === "exchange") {
     p.exchange = send.slice();
     if (!g.players.every((q) => q.exchange)) return;
-    if (g.players.every((q) => suit(q.exchange[0]) === suit(send[0]))) {
+    // The same-suit redeal is specific to four-player exchanges.
+    const size = g.players.length;
+    if (
+      size === 4 &&
+      g.players.every((q) => suit(q.exchange[0]) === suit(send[0]))
+    ) {
       g.openings.at(-1).reason = "sameExchangeSuit";
       opening(g);
     } else {
       for (const q of g.players) for (const t of q.exchange) remove(q.hand, t);
       g.players.forEach((q, j) => {
-        q.received = g.players[(j + 3) % 4].exchange;
+        q.received = g.players[(j + size - 1) % size].exchange;
         q.hand.push(...q.received);
         sort(q.hand);
       });

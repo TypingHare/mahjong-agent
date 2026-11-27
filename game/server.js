@@ -169,27 +169,39 @@ function command(n, m) {
       r.seats = r.seats.map((x) => (x === n ? null : x));
       r.seats[m.seat] = n;
       break;
-    case "start":
+    case "start": {
+      const occupied =
+        r?.seats.flatMap((name, seat) => (name ? [{ name, seat }] : [])) ?? [];
       check(
         r &&
           !r.game &&
           r.owner === n &&
-          r.seats.every(Boolean) &&
+          occupied.length >= 2 &&
           m.key === (r.startKey ?? String(r.created)),
       );
       r.started = Date.now();
       check(
         !existsSync(".data/games/" + stamp(r.started) + "_" + r.id + ".json"),
       );
+      // The protocol takes a physical seat. Engine turns index occupied seats.
+      const dealerSeat =
+        m.dealer === undefined
+          ? (
+              occupied.find(({ seat }) => seat >= (r.nextDealer ?? 0)) ??
+              occupied[0]
+            ).seat
+          : m.dealer;
+      const dealer = occupied.findIndex(({ seat }) => seat === dealerSeat);
       r.game = battle.deal(
-        r.seats,
-        m.dealer === undefined ? (r.nextDealer ?? 0) : m.dealer,
+        occupied.map(({ name }) => name),
+        dealer,
       );
-      r.nextDealer = (r.game.dealer + 1) % 4;
+      r.nextDealer = (dealerSeat + 1) % r.seats.length;
       r.startKey = randomUUID();
       r.last = null;
       deadline(r);
       break;
+    }
     default:
       check(r?.game);
       advance(r, () =>

@@ -7,7 +7,7 @@ const move = (g, i, action, fields = {}) =>
   act(g, i, { action, key: key(g), ...fields });
 const ready = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 10];
 test("four seats, replay-safe clockwise exchange and repeated collision", () => {
-  expect(() => deal(names.slice(0, 3))).toThrow();
+  expect(() => deal(names.slice(0, 1))).toThrow();
   const g = deal(names, 2);
   expect(g.players.map((p) => p.hand.length)).toEqual([13, 13, 14, 13]);
   for (let k = 0; k < 2; k++) {
@@ -188,5 +188,26 @@ test("heaven and earth are bases; a replacement doubles its structural score", (
     move(g, seat, "win");
     expect(p.win).toMatchObject({ event, amount });
     expect(g.ledger.map((l) => l.amount)).toEqual([amount, amount, amount]);
+  }
+});
+
+test("short tables exchange clockwise and stop with one active player", () => {
+  for (const size of [2, 3]) {
+    const g = deal(names.slice(0, size), size - 1);
+    expect(g.wall.length).toBe(108 - 13 * size - 1);
+    for (const [i, p] of g.players.entries()) {
+      p.hand.splice(0, 3, i, i, i);
+      move(g, i, "exchange", { tiles: [i, i, i] });
+    }
+    expect(g.openings.length).toBe(1);
+    expect(g.players[0].received).toEqual(Array(3).fill(size - 1));
+    for (const [i, p] of g.players.entries()) {
+      move(g, i, "missing", { missing: 2 });
+      p.hand = i === size - 1 ? [10] : [...ready];
+    }
+    move(g, size - 1, "discard", { tile: 10 });
+    for (let i = 0; i < size - 1; i++) move(g, i, "win");
+    expect(g.end).toBe("lastPlayer");
+    expect(g.ledger).toHaveLength(size - 1);
   }
 });

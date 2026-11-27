@@ -69,6 +69,30 @@ try {
   await a.getByRole("button", { name: "English" }).click();
   await a.getByRole("button", { name: "Rooms", exact: true }).click();
   await a.getByRole("button", { name: "Create room" }).click();
+  await a.getByText("Mahjong · Blood Battle", { exact: true }).waitFor();
+  await a.getByText("Waiting for players...", { exact: true }).waitFor();
+  await a
+    .locator(".table-details")
+    .getByText("Dealer", { exact: true })
+    .waitFor();
+  assert.equal(
+    await a.getByRole("button", { name: "Start game" }).isDisabled(),
+    true,
+  );
+  assert.equal(
+    await a
+      .locator(".table-buttons")
+      .getByRole("button", { name: "Give up seat" })
+      .count(),
+    1,
+  );
+  assert.equal(
+    await a
+      .locator(".table-buttons")
+      .getByRole("button", { name: "Leave room" })
+      .count(),
+    1,
+  );
   const pages = [a, b, await account("North"), await account("South")];
   for (const p of pages.slice(1)) {
     await p.getByRole("button", { name: "Join", exact: true }).click();

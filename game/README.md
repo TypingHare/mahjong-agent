@@ -9,11 +9,11 @@ SECURE_COOKIE=1, and configure NGINX to preserve Host and forward WebSocket
 Upgrade and Connection headers on /ws.
 
 Register, create a room, and have the other players join and select seats. The
-owner can start when all four seats are occupied. Exchange three same-suit tiles
+owner can start with two to four seated players. Exchange three same-suit tiles
 clockwise and choose a missing suit. Clear that suit before discarding others.
-Winners leave play. Three wins or an exhausted wall end the round. Open the
-bilingual rulebook for interactive scoring examples. Account settings and
-language selection are in the username menu.
+Winners leave play. The round ends when one player remains or the wall runs out.
+Open the bilingual rulebook for interactive scoring examples. Account settings
+and language selection are in the username menu.
 
 ## Agents and persistence
 
@@ -39,12 +39,13 @@ Send an action string in every message. Room commands are create, join (numeric
 id), seat (zero-based seat), stand, leave and start. Play commands are exchange
 (tiles array), missing (missing suit 0–2), discard (tile), pung, kong (tile on
 own turn), win, and pass. On start, echo room.startKey in key; optionally supply
-dealer (0–3). The default dealer rotates. Every play command must echo the
-current game.key. The server refuses a stale opportunity or an already-locked
-response. legalDiscards lists permitted tiles on your discard turn. Current
-rules version is sichuan-blood-battle-1. Each winner's win record is a scoring
-view, and references the shared source event; do not count its hand or wins
-array as additional physical tiles. On errors the server sends
+dealer (the occupied physical seat, 0–3). The default dealer rotates through
+occupied seats. The game’s dealer and turn index its players array. Every play
+command must echo the current game.key. The server refuses a stale opportunity
+or an already-locked response. legalDiscards lists permitted tiles on your
+discard turn. Current rules version is sichuan-blood-battle-1. Each winner's win
+record is a scoring view, and references the shared source event; do not count
+its hand or wins array as additional physical tiles. On errors the server sends
 `{"type":"error","error":"invalidMove"}`. Wait for the next snapshot before
 sending another move. Server deadlines continue across disconnects. Standard
 WebSocket ping/pong checks connection health.
