@@ -1,0 +1,454 @@
+import "dotenv/config";
+import { resolve, sep } from "node:path";
+import http from "node:http";
+import { randomInt, randomUUID } from "node:crypto";
+import {
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  renameSync,
+  existsSync,
+  readdirSync,
+} from "node:fs";
+import { WebSocketServer } from "ws";
+import { SignJWT, jwtVerify } from "jose";
+import { deal, act, automatic, options } from "./lib/engine.js";
+
+function number(key, max) {
+  const v = process.env[key];
+  if (!/^[1-9]\d*$/.test(v) || Number(v) > max) throw Error("Invalid " + key);
+  return Number(v);
+}
+const port = number("PORT", 65535),
+  turn = number("TURN_SECONDS", 86400),
+  claim = number("CLAIM_SECONDS", 86400);
+for (const k of ["DEBUG", "SECURE_COOKIE"])
+  if (!["0", "1"].includes(process.env[k])) throw Error("Invalid " + k);
+if ((process.env.JWT_SECRET || "").length < 32)
+  throw Error("Invalid JWT_SECRET");
+const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+mkdirSync(".data/games", { recursive: true });
+function load(path, fallback) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback;
+}
+function save(path, data) {
+  writeFileSync(path + ".tmp", JSON.stringify(data), { mode: 0o600 });
+  renameSync(path + ".tmp", path);
+}
+const users = new Map(Object.entries(load(".data/users.json", {}))),
+  rooms = load(".data/rooms.json", []),
+  sockets = new Map();
+const records = readdirSync(".data/games")
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => load(".data/games/" + f).record);
+const own = (n) => rooms.find((r) => r.members.includes(n));
+function check(ok, msg = "invalidMove") {
+  if (!ok) throw Error(msg);
+}
+function stamp(ms) {
+  return new Date(ms)
+    .toISOString()
+    .slice(0, 19)
+    .replace(/[-:]/g, "")
+    .replace("T", "-");
+}
+function summary(r) {
+  return {
+    id: r.id,
+    owner: r.owner,
+    seats: r.seats,
+    created: r.created,
+    playing: !!r.game,
+  };
+}
+function persist() {
+  save(".data/rooms.json", rooms);
+}
+function archive(r) {
+  const g = r.game,
+    end = Date.now(),
+    best = Math.max(...g.players.map((p) => p.score));
+  const record = {
+    id: r.id,
+    start: r.started,
+    end,
+    players: g.players.map((p) => p.name),
+    winners: g.players.filter((p) => p.score === best).map((p) => p.name),
+    scores: g.players.map((p) => p.score),
+  };
+  save(".data/games/" + stamp(r.started) + "_" + r.id + ".json", {
+    record,
+    game: g,
+  });
+  records.unshift(record);
+  r.last = record;
+  r.game = null;
+}
+function deadline(r) {
+  r.deadline = Date.now() + 1000 * (r.game.phase === "claim" ? claim : turn);
+}
+function advance(r, fn) {
+  const g = r.game,
+    phase = g.phase,
+    actor = g.turn,
+    draws = g.wall.length;
+  fn();
+  if (g.phase === "finished") archive(r);
+  else if (phase !== g.phase || actor !== g.turn || draws !== g.wall.length)
+    deadline(r);
+}
+function leave(r, n, stand) {
+  check(!r.game || !r.seats.includes(n));
+  r.seats = r.seats.map((x) => (x === n ? null : x));
+  if (!stand) r.members = r.members.filter((x) => x !== n);
+  if (n === r.owner) {
+    const others = r.members.filter((x) => x !== n);
+    if (others.length) r.owner = others[randomInt(others.length)];
+    else rooms.splice(rooms.indexOf(r), 1);
+  }
+}
+function command(n, m) {
+  const r = own(n);
+  switch (m.action) {
+    case "create": {
+      check(!r);
+      const used = new Set(rooms.map((x) => x.id)),
+        free = Array.from({ length: 9000 }, (_, i) => 1000 + i).filter(
+          (id) => !used.has(id),
+        );
+      check(free.length, "noIds");
+      rooms.push({
+        id: free[randomInt(free.length)],
+        created: Date.now(),
+        owner: n,
+        members: [n],
+        seats: [n, null, null, null],
+        game: null,
+      });
+      break;
+    }
+    case "join": {
+      const dest = rooms.find((x) => x.id === m.id);
+      check(!r && dest && !dest.game);
+      dest.members.push(n);
+      break;
+    }
+    case "leave":
+    case "stand":
+      check(r);
+      leave(r, n, m.action === "stand");
+      break;
+    case "seat":
+      check(
+        r && !r.game && Number.isInteger(m.seat) && r.seats[m.seat] === null,
+      );
+      r.seats = r.seats.map((x) => (x === n ? null : x));
+      r.seats[m.seat] = n;
+      break;
+    case "start":
+      check(
+        r && !r.game && r.owner === n && r.seats.filter(Boolean).length >= 2,
+      );
+      r.started = Date.now();
+      check(
+        !existsSync(".data/games/" + stamp(r.started) + "_" + r.id + ".json"),
+      );
+      r.game = deal(r.seats.filter(Boolean));
+      r.last = null;
+      deadline(r);
+      break;
+    default:
+      check(r?.game);
+      advance(r, () =>
+        act(
+          r.game,
+          r.game.players.findIndex((p) => p.name === n),
+          m,
+        ),
+      );
+  }
+  persist();
+  broadcast();
+}
+// Construct each snapshot for its recipient. The shuffled wall stays server-side.
+function snapshot(n) {
+  const r = own(n),
+    g = r?.game,
+    i = g?.players.findIndex((p) => p.name === n);
+  return {
+    type: "state",
+    name: n,
+    rooms: rooms.map(summary),
+    records: records
+      .filter((x) => x.players.includes(n))
+      .sort((a, b) => b.end - a.end),
+    room: r
+      ? {
+          ...summary(r),
+          members: r.members.map((name) => ({
+            name,
+            online: sockets.has(name),
+          })),
+          last: r.last,
+          game: g
+            ? {
+                phase: g.phase,
+                turn: g.turn,
+                remaining: g.wall.length,
+                deadline: r.deadline,
+                drawn:
+                  g.phase === "discard" && (i === -1 || i === g.turn)
+                    ? g.drawn
+                    : null,
+                claim: g.claim?.tile,
+                options: options(g, i),
+                players: g.players.map((p, j) => ({
+                  name: p.name,
+                  score: p.score,
+                  wins: p.wins,
+                  river: p.river,
+                  melds: p.melds,
+                  missing:
+                    g.phase === "missing" && i !== j && i !== -1
+                      ? null
+                      : p.missing,
+                  hand: i === j || i === -1 ? p.hand : undefined,
+                  count: p.hand.length,
+                })),
+              }
+            : null,
+        }
+      : null,
+  };
+}
+function log(n, d, m) {
+  if (process.env.DEBUG === "1") console.log(n, d, JSON.stringify(m));
+}
+function send(n, m) {
+  const ws = sockets.get(n);
+  if (ws?.readyState === 1) {
+    log(n, "server -> client", m);
+    ws.send(JSON.stringify(m));
+  }
+}
+function broadcast() {
+  for (const n of sockets.keys()) send(n, snapshot(n));
+}
+async function identity(req) {
+  const token = (req.headers.cookie || "")
+    .split(";")
+    .map((x) => x.trim())
+    .find((x) => x.startsWith("session="))
+    ?.slice(8);
+  try {
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ["HS256"],
+    });
+    if (users.get(payload.sub)?.version === payload.v) return payload.sub;
+  } catch {}
+}
+// Next exports the browser application at build time. Bun serves its static
+// files and the authenticated WebSocket on the same LAN-visible listener.
+const root = resolve("out"),
+  attempts = new Map();
+if (!existsSync(root + "/index.html")) throw Error("Run bun run build first");
+async function handler(req, res) {
+  let path;
+  try {
+    path = resolve(
+      root,
+      "." + decodeURIComponent(new URL(req.url, "http://localhost").pathname),
+    );
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  if (path === root) path += "/index.html";
+  if (!path.startsWith(root + sep) || !["GET", "HEAD"].includes(req.method)) {
+    res.writeHead(404).end();
+    return;
+  }
+  const file = Bun.file(path);
+  if (!(await file.exists())) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.setHeader("Content-Type", file.type);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.end(
+    req.method === "HEAD" ? undefined : Buffer.from(await file.arrayBuffer()),
+  );
+}
+function originOK(req) {
+  try {
+    return (
+      !req.headers.origin ||
+      new URL(req.headers.origin).host === req.headers.host
+    );
+  } catch {
+    return false;
+  }
+}
+const server = http.createServer(async (req, res) => {
+  const path = req.url.split("?")[0];
+  if (!path.startsWith("/auth/")) return handler(req, res);
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const n = await identity(req);
+    if (path === "/auth/me" && req.method === "GET")
+      return res.end(JSON.stringify({ name: n || null }));
+    check(
+      req.method === "POST" &&
+        originOK(req) &&
+        req.headers["content-type"]?.startsWith("application/json"),
+      "invalidRequest",
+    );
+    if (path === "/auth/logout") {
+      res.setHeader(
+        "Set-Cookie",
+        "session=; HttpOnly; Path=/; SameSite=Strict; Max-Age=0",
+      );
+      return res.end("{}");
+    }
+    const ip = req.socket.remoteAddress,
+      now = Date.now(),
+      a = attempts.get(ip);
+    if (!a || now > a.until) attempts.set(ip, { count: 0, until: now + 60000 });
+    check(++attempts.get(ip).count <= 40, "rateLimit");
+    let body = "";
+    for await (const chunk of req) {
+      body += chunk;
+      check(body.length <= 8192, "invalidRequest");
+    }
+    const { username, password, current } = JSON.parse(body);
+    check(
+      typeof password === "string" &&
+        password.length >= 6 &&
+        password.length <= 1024,
+      "credentials",
+    );
+    const user = path === "/auth/password" ? n : username;
+    check(
+      typeof user === "string" && /^[A-Za-z0-9_]{2,32}$/.test(user),
+      "credentials",
+    );
+    if (path === "/auth/signup") {
+      const hash = await Bun.password.hash(password);
+      check(!users.has(user), "unavailable");
+      users.set(user, { hash, version: randomUUID() });
+    } else {
+      const entry = users.get(user);
+      check(
+        entry &&
+          (await Bun.password.verify(
+            path === "/auth/password" ? current : password,
+            entry.hash,
+          )),
+        "credentials",
+      );
+      if (path === "/auth/password") {
+        const hash = await Bun.password.hash(password);
+        check(users.get(user) === entry, "credentials");
+        users.set(user, { hash, version: randomUUID() });
+        sockets.get(user)?.close(4002, "reauthenticate");
+      } else check(path === "/auth/login", "invalidRequest");
+    }
+    if (path !== "/auth/login")
+      save(".data/users.json", Object.fromEntries(users));
+    const token = await new SignJWT({ v: users.get(user).version })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(user)
+      .setExpirationTime("30d")
+      .sign(secret);
+    res.setHeader(
+      "Set-Cookie",
+      "session=" +
+        token +
+        "; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000" +
+        (process.env.SECURE_COOKIE === "1" ? "; Secure" : ""),
+    );
+    res.end(JSON.stringify({ name: user }));
+  } catch (e) {
+    res.statusCode = e.message === "rateLimit" ? 429 : 400;
+    res.end(
+      JSON.stringify({
+        error: ["credentials", "unavailable", "rateLimit"].includes(e.message)
+          ? e.message
+          : "invalidRequest",
+      }),
+    );
+  }
+});
+const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
+server.on("upgrade", async (req, socket, head) => {
+  if (req.url !== "/ws") return socket.destroy();
+  const n = await identity(req);
+  if (!n || !originOK(req)) {
+    socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    return;
+  }
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    if (sockets.has(n)) {
+      ws.close(4001, "duplicate");
+      return;
+    }
+    sockets.set(n, ws);
+    ws.alive = true;
+    ws.on("error", () => ws.terminate());
+    ws.on("pong", () => (ws.alive = true));
+    let windowStart = Date.now(),
+      messages = 0;
+    ws.on("message", (raw, binary) => {
+      try {
+        if (Date.now() - windowStart > 1000) {
+          windowStart = Date.now();
+          messages = 0;
+        }
+        if (++messages > 30) return ws.close(1008, "rateLimit");
+        check(!binary);
+        const m = JSON.parse(raw);
+        log(n, "client -> server", m);
+        command(n, m);
+      } catch (e) {
+        send(n, {
+          type: "error",
+          error: e.message === "noIds" ? "noIds" : "invalidMove",
+        });
+      }
+    });
+    ws.on("close", () => {
+      sockets.delete(n);
+      broadcast();
+    });
+    broadcast();
+  });
+});
+setInterval(() => {
+  for (const ws of sockets.values()) {
+    if (!ws.alive) ws.terminate();
+    else {
+      ws.alive = false;
+      ws.ping();
+    }
+  }
+  for (const [k, v] of attempts) if (v.until < Date.now()) attempts.delete(k);
+}, 30000);
+setInterval(() => {
+  for (const r of rooms)
+    if (r.game && Date.now() >= r.deadline) {
+      const g = r.game,
+        waiting = g.players
+          .map((_, i) => i)
+          .filter((i) => options(g, i).length);
+      advance(r, () => {
+        for (const i of waiting) automatic(g, i);
+      });
+      if (r.game) deadline(r);
+      persist();
+      broadcast();
+    }
+}, 250);
+server.listen(port, "0.0.0.0", () =>
+  console.log("Mahjong listening on " + port),
+);

@@ -1,0 +1,558 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+const rules = [
+  [
+    "The wall",
+    "牌墙",
+    "Four copies of ranks 1–9 in characters, bamboo and circles make 108 tiles. Each seat receives 13. Exchange three tiles of one suit in a randomly chosen direction, then declare a missing suit.",
+    "万、条、筒各有一至九，每种四张，共108张。每人起手13张，先按随机方向交换三张同花色的牌，再定缺。",
+  ],
+  [
+    "Draw and discard",
+    "摸打与鸣牌",
+    "Draw one and discard any tile. A pair may claim a discard for a pung. Three matching tiles may claim a kong. Four in hand form a concealed kong, or add the fourth to a pung. A kong draws a replacement. You cannot chow.",
+    "摸一张后可打任意牌。两张相同可碰，三张相同可直杠，手中四张可暗杠，也可补杠。杠后补摸，不可吃牌。",
+  ],
+  [
+    "Win repeatedly",
+    "一胡再胡",
+    "Clear your missing suit. Complete four sets and a pair, or seven pairs. Sequences must share a suit. Several players can win the same discard, including a robbed added kong. After winning, keep your waiting hand and discard only new draws. Play continues until the wall runs out.",
+    "胡牌时必须缺所定花色。四副面子加一对将或七对可胡。顺子须同花色。可一炮多响、抢补杠。胡后锁定听牌，只能打新摸的牌，直到牌墙摸完。",
+  ],
+  [
+    "Table scoring",
+    "本桌计分",
+    "A discard pays 1. All triplets double it, seven pairs and a pure suit each multiply by four, and each four-of-a-kind doubles it (base capped at 64). Self-draw charges each opponent double. A win on a replacement draw, its discard, or a robbed kong doubles the payment. Exposed kong earns 2 from the discarder, added kong 1 from each opponent, concealed kong 2 each.",
+    "平胡1分，对对胡翻倍，七对、清一色各乘四，每根翻倍，基础分最高64。自摸各家付双倍，杠上花、杠上炮和抢杠胡翻倍。直杠由点杠者付2分，补杠每家付1分，暗杠每家付2分。",
+  ],
+  [
+    "Settlement",
+    "结算",
+    "At exhaustion, each unwon, unready hand pays each unwon ready hand its best base value. A three-suit hand pays double. Highest total wins, including ties.",
+    "流局时，未胡未听者向未胡已听者赔其最大基础分，三门花色赔双倍。总分最高者胜，可并列。",
+  ],
+];
+const errors = {
+  invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
+  duplicate: [
+    "This account already has an open table connection.",
+    "此账号已在另一窗口连接。",
+  ],
+  credentials: ["Check your username and password.", "请检查用户名及密码。"],
+  unavailable: ["That username is taken.", "用户名已被使用。"],
+  rateLimit: ["Please wait a minute before retrying.", "请稍等一分钟再试。"],
+  noIds: ["All room numbers are in use.", "房间号已全部用完。"],
+  network: ["Connection interrupted.", "连接中断。"],
+  invalidRequest: ["Request could not be completed.", "请求未能完成。"],
+};
+export default function Page() {
+  const [zh, Z] = useState(false),
+    [name, N] = useState(null),
+    [loaded, L] = useState(false),
+    [signup, U] = useState(false),
+    [view, V] = useState("rooms"),
+    [state, S] = useState(null),
+    [err, E] = useState(""),
+    [chosen, C] = useState([]),
+    [perspective, P] = useState(0),
+    [chapter, H] = useState(0),
+    [now, T] = useState(0),
+    [retry, R] = useState(0);
+  const socket = useRef(null),
+    tr = (a, b) => (zh ? b : a);
+  const suits = [
+    tr("Characters", "万"),
+    tr("Bamboo", "条"),
+    tr("Circles", "筒"),
+  ];
+  const tileName = (t) => (t % 9) + 1 + " " + suits[Math.floor(t / 9)];
+  useEffect(() => {
+    Z(localStorage.lang === "zh");
+    fetch("/auth/me")
+      .then((r) => r.json())
+      .then((d) => N(d.name))
+      .catch(() => E("network"))
+      .finally(() => L(true));
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = zh ? "zh-CN" : "en-US";
+  }, [zh]);
+  useEffect(() => {
+    if (!name) return;
+    let closed = false,
+      timer;
+    function connect() {
+      const ws = new WebSocket(
+        (location.protocol === "https:" ? "wss://" : "ws://") +
+          location.host +
+          "/ws",
+      );
+      socket.current = ws;
+      ws.onmessage = (e) => {
+        if (closed) return;
+        const d = JSON.parse(e.data);
+        if (d.type === "state") {
+          S(d);
+          E((old) => (old === "network" ? "" : old));
+        } else E(d.error);
+      };
+      ws.onclose = (e) => {
+        if (closed) return;
+        S(null);
+        if (e.code === 4001) E("duplicate");
+        else if (e.code === 4002) {
+          N(null);
+        } else {
+          E("network");
+          timer = setTimeout(connect, 1800);
+        }
+      };
+    }
+    connect();
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      socket.current?.close();
+    };
+  }, [name, retry]);
+  const room = state?.room,
+    g = room?.game,
+    me = g?.players.findIndex((p) => p.name === name),
+    idx = me === -1 ? Math.min(perspective, g.players.length - 1) : me,
+    player = g?.players[idx];
+  useEffect(() => {
+    C([]);
+  }, [g?.phase, g?.deadline, room?.id]);
+  useEffect(() => {
+    if (!g) return;
+    T(Date.now());
+    const id = setInterval(() => T(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [!!g]);
+  const act = (action, data = {}) => {
+    E("");
+    if (socket.current?.readyState === 1)
+      socket.current.send(JSON.stringify({ action, ...data }));
+    else E("network");
+  };
+  const button = (label, fn, disabled = false) => (
+    <button disabled={disabled} onClick={fn}>
+      {label}
+    </button>
+  );
+  function tile(t, i, fn, active = false) {
+    return (
+      <button
+        type="button"
+        key={i}
+        title={tileName(t)}
+        aria-label={tileName(t)}
+        aria-pressed={active}
+        className={"tile " + (active ? "selected" : "")}
+        disabled={!fn}
+        onClick={fn}
+      >
+        <img src={"/tiles/" + t + ".svg"} alt="" />
+      </button>
+    );
+  }
+  async function auth(e, path) {
+    e?.preventDefault();
+    const form = e?.currentTarget;
+    try {
+      const r = await fetch("/auth/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          form ? Object.fromEntries(new FormData(form)) : {},
+        ),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        E(d.error);
+        return;
+      }
+      E("");
+      if (path === "logout") {
+        N(null);
+        S(null);
+      } else {
+        N(d.name);
+        if (path === "password") R((x) => x + 1);
+      }
+      V("rooms");
+    } catch {
+      E("network");
+    }
+  }
+  const labels = {
+    exchange: tr("Exchange three", "换三张"),
+    missing: tr("Choose a missing suit", "定缺"),
+    discard: tr("Discard", "出牌"),
+    claim: tr("Claim discard", "响应"),
+    pung: tr("Pung", "碰"),
+    kong: tr("Kong", "杠"),
+    win: tr("Win", "胡"),
+    pass: tr("Pass", "过"),
+  };
+  const date = (n) => new Date(n).toLocaleString(zh ? "zh-CN" : "en-US");
+  return (
+    <main>
+      <header>
+        <strong>
+          川 <span>{tr("Blood River", "血流成河")}</span>
+        </strong>
+        <div>
+          {name && <b>{name} </b>}
+          {button(zh ? "English" : "简体中文", () => {
+            Z(!zh);
+            localStorage.lang = zh ? "en" : "zh";
+          })}
+        </div>
+      </header>
+      <aside className="warning">
+        {tr(
+          "Use a wider screen for the full table.",
+          "使用宽屏可完整查看牌桌。",
+        )}
+      </aside>
+      {err && (
+        <aside role="alert">
+          {tr(...(errors[err] || errors.invalidRequest))}{" "}
+          {err === "duplicate" &&
+            button(tr("Reconnect", "重新连接"), () => R((x) => x + 1))}
+        </aside>
+      )}
+      {!loaded ? (
+        <p>…</p>
+      ) : !name ? (
+        <section className="entry">
+          <div className="cover">
+            <div className="sample" aria-hidden="true">
+              {[18, 4, 12].map((t, i) => tile(t, i))}
+            </div>
+            <h1>{tr("Sichuan Mahjong", "四川麻将")}</h1>
+            <p>{tr("Blood River", "血流成河")}</p>
+          </div>
+          <form onSubmit={(e) => auth(e, signup ? "signup" : "login")}>
+            <h2>
+              {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
+            </h2>
+            <label>
+              {tr("Username", "用户名")}
+              <input
+                name="username"
+                autoComplete="username"
+                pattern="[A-Za-z0-9_]{2,32}"
+                required
+                title={tr(
+                  "2–32 letters, digits or underscores",
+                  "2至32位字母、数字或下划线",
+                )}
+              />
+            </label>
+            <label>
+              {tr("Password", "密码")}
+              <input
+                name="password"
+                type="password"
+                minLength={6}
+                autoComplete={signup ? "new-password" : "current-password"}
+                required
+              />
+            </label>
+            <button className="primary">
+              {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                U(!signup);
+                E("");
+              }}
+            >
+              {signup
+                ? tr("Use existing account", "使用已有账号")
+                : tr("Create account", "创建账号")}
+            </button>
+          </form>
+        </section>
+      ) : (
+        <>
+          <nav>
+            {!room &&
+              [
+                ["rooms", "Rooms", "房间"],
+                ["records", "Records", "记录"],
+                ["rules", "Rulebook", "规则"],
+                ["password", "Password", "密码"],
+              ].map(([k, a, b]) => (
+                <button
+                  key={k}
+                  aria-current={view === k ? "page" : undefined}
+                  onClick={() => V(k)}
+                >
+                  {tr(a, b)}
+                </button>
+              ))}
+            {button(tr("Sign out", "退出登录"), () => auth(null, "logout"))}
+          </nav>
+          {!state ? (
+            <p>{tr("Connecting…", "连接中…")}</p>
+          ) : room ? (
+            <section>
+              <h1>
+                {tr("Table", "牌桌")} {room.id}
+              </h1>
+              <p>
+                {tr("Sichuan Blood River", "四川血流成河")} ·{" "}
+                {date(room.created)} · {tr("Owner", "房主")} {room.owner}
+              </p>
+              <div className={g ? "felt active" : "felt"}>
+                {room.seats.map((n, i) => (
+                  <div className={"seat s" + i} key={i}>
+                    {n ? (
+                      <>
+                        <b>{n}</b>
+                        {!room.members.find((m) => m.name === n)?.online &&
+                          tr(" (offline)", "（离线）")}
+                      </>
+                    ) : (
+                      button(
+                        tr("Sit here", "入座"),
+                        () => act("seat", { seat: i }),
+                        !!g,
+                      )
+                    )}
+                  </div>
+                ))}
+                <div className="center">
+                  {g ? (
+                    <>
+                      <strong>{labels[g.phase]}</strong>
+                      <div>
+                        {g.remaining} {tr("tiles left", "张剩余")} ·{" "}
+                        {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
+                      </div>
+                      {g.players[g.turn].name}
+                      {g.phase === "claim" && tile(g.claim, "claim")}
+                    </>
+                  ) : (
+                    tr("Waiting for players", "等待玩家")
+                  )}
+                </div>
+                {g && (
+                  <div className="rivers">
+                    {" "}
+                    {g.players.map((p) => (
+                      <article key={p.name}>
+                        <b>{p.name}</b> · {p.score} {tr("pts", "分")} ·{" "}
+                        {p.count} {tr("in hand", "张手牌")}{" "}
+                        {p.missing !== null &&
+                          " · " + tr("Missing ", "缺") + suits[p.missing]}
+                        <div>
+                          {tr("Discards", "牌河")}{" "}
+                          {p.river.map((t, i) => tile(t, i))}
+                        </div>
+                        {p.melds.map((m, i) => (
+                          <span key={i}>
+                            {m.size === 4 ? labels.kong : labels.pung}{" "}
+                            {tile(m.tile, i)}
+                          </span>
+                        ))}
+                        {p.wins.length > 0 && (
+                          <div>
+                            {labels.win} {p.wins.map((t, i) => tile(t, i))}
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {g ? (
+                <>
+                  {me === -1 && (
+                    <label>
+                      {tr("Perspective", "视角")}{" "}
+                      <select value={idx} onChange={(e) => P(+e.target.value)}>
+                        {g.players.map((p, i) => (
+                          <option key={p.name} value={i}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <h2>{player.name}</h2>
+                  <div className="rack">
+                    {player.hand.map((t, i) =>
+                      tile(
+                        t,
+                        i,
+                        me !== -1 && g.options.length
+                          ? () =>
+                              C((old) =>
+                                g.phase === "exchange"
+                                  ? old.includes(i)
+                                    ? old.filter((j) => j !== i)
+                                    : [...old.slice(-2), i]
+                                  : [i],
+                              )
+                          : null,
+                        chosen.includes(i),
+                      ),
+                    )}
+                  </div>
+                  {g.drawn != null && g.turn === idx && (
+                    <p>
+                      {tr("Drawn", "摸牌")} · {tileName(g.drawn)}
+                    </p>
+                  )}
+                  <div className="actions">
+                    {g.options.flatMap((a) =>
+                      a === "missing"
+                        ? suits.map((s, i) => (
+                            <button
+                              key={s}
+                              onClick={() => act(a, { missing: i })}
+                            >
+                              {s}
+                            </button>
+                          ))
+                        : [
+                            <button
+                              key={a}
+                              disabled={
+                                a === "exchange"
+                                  ? chosen.length !== 3
+                                  : (a === "discard" ||
+                                      (a === "kong" &&
+                                        g.phase === "discard")) &&
+                                    !chosen.length
+                              }
+                              onClick={() => {
+                                act(a, {
+                                  tile: player.hand[chosen[0]],
+                                  tiles: chosen.map((i) => player.hand[i]),
+                                });
+                                C([]);
+                              }}
+                            >
+                              {labels[a]}
+                            </button>,
+                          ],
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="actions">
+                  {room.owner === name &&
+                    button(
+                      tr("Start game", "开局"),
+                      () => act("start"),
+                      room.seats.filter(Boolean).length < 2,
+                    )}
+                  {room.seats.includes(name) &&
+                    button(tr("Give up seat", "让座"), () => act("stand"))}
+                </div>
+              )}
+              <p>
+                {tr("Spectators", "旁观者")} ·{" "}
+                {room.members
+                  .filter((m) => !room.seats.includes(m.name))
+                  .map(
+                    (m) =>
+                      m.name + (m.online ? "" : tr(" (offline)", "（离线）")),
+                  )
+                  .join(", ") || "—"}
+              </p>
+              {room.last && (
+                <p>
+                  {tr("Winner", "胜者")} · {room.last.winners.join(", ")}
+                </p>
+              )}
+              {(!g || me === -1) &&
+                button(tr("Leave room", "离开房间"), () => act("leave"))}
+            </section>
+          ) : view === "rooms" ? (
+            <section>
+              <h1>{tr("Room list", "房间列表")}</h1>
+              {button(tr("Create room", "创建房间"), () => act("create"))}
+              {!state.rooms.length && (
+                <p>{tr("No rooms yet.", "暂无房间。")}</p>
+              )}
+              {state.rooms.map((r) => (
+                <article key={r.id}>
+                  <b>#{r.id}</b> · {r.owner} · {r.seats.filter(Boolean).length}
+                  /4{" "}
+                  {button(
+                    r.playing ? tr("Playing", "对局中") : tr("Join", "加入"),
+                    () => act("join", { id: r.id }),
+                    r.playing,
+                  )}
+                </article>
+              ))}
+            </section>
+          ) : view === "records" ? (
+            <section>
+              <h1>{tr("Records", "对局记录")}</h1>
+              {!state.records.length && (
+                <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
+              )}
+              {state.records.map((r) => (
+                <article key={r.start + "-" + r.id}>
+                  <b>#{r.id}</b> · {date(r.start)} — {date(r.end)} (
+                  {Math.round((r.end - r.start) / 1000)}s)
+                  <p>
+                    {r.players.map((n, i) => n + " " + r.scores[i]).join(" · ")}
+                  </p>
+                  {tr("Winner", "胜者")} · {r.winners.join(", ")}
+                </article>
+              ))}
+            </section>
+          ) : view === "rules" ? (
+            <section>
+              <h1>{tr("Rulebook", "规则")}</h1>
+              <h2>{tr(...rules[chapter].slice(0, 2))}</h2>
+              <p>{tr(...rules[chapter].slice(2))}</p>
+              {button(
+                tr("Previous", "上一页"),
+                () => H(chapter - 1),
+                !chapter,
+              )}{" "}
+              {chapter + 1}/5{" "}
+              {button(
+                tr("Next", "下一页"),
+                () => H(chapter + 1),
+                chapter === 4,
+              )}
+            </section>
+          ) : (
+            <form onSubmit={(e) => auth(e, "password")}>
+              <h2>{tr("Change password", "修改密码")}</h2>
+              {[
+                ["current", "Current password", "当前密码"],
+                ["password", "New password", "新密码"],
+              ].map(([k, a, b]) => (
+                <label key={k}>
+                  {tr(a, b)}
+                  <input
+                    type="password"
+                    name={k}
+                    minLength={6}
+                    required
+                    autoComplete={
+                      k === "current" ? "current-password" : "new-password"
+                    }
+                  />
+                </label>
+              ))}
+              <button>{tr("Save password", "保存密码")}</button>
+            </form>
+          )}
+        </>
+      )}
+    </main>
+  );
+}

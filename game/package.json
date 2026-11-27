@@ -1,0 +1,22 @@
+{
+  "name": "blood-river",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build && bun server.js",
+    "build": "node node_modules/next/dist/bin/next build --webpack",
+    "start": "bun server.js",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "dotenv": "latest",
+    "ws": "latest",
+    "jose": "latest"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
