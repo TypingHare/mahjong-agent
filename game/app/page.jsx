@@ -1,4 +1,5 @@
 "use client";
+import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
@@ -38,7 +39,7 @@ export default function Page() {
   const tileName = (t) => (t % 9) + 1 + " " + suits[Math.floor(t / 9)];
   useEffect(() => {
     Z(localStorage.lang === "zh");
-    fetch("/auth/me")
+    fetch(gameUrl("/auth/me"))
       .then((r) => r.json())
       .then((d) => N(d.name))
       .catch(() => E("network"))
@@ -55,7 +56,7 @@ export default function Page() {
       const ws = new WebSocket(
         (location.protocol === "https:" ? "wss://" : "ws://") +
           location.host +
-          "/ws",
+          gameUrl("/ws"),
       );
       socket.current = ws;
       ws.onmessage = (e) => {
@@ -124,7 +125,7 @@ export default function Page() {
         disabled={!fn}
         onClick={fn}
       >
-        <img src={"/tiles/" + t + ".svg"} alt="" />
+        <img src={gameUrl("/tiles/" + t + ".svg")} alt="" />
       </button>
     );
   }
@@ -132,7 +133,7 @@ export default function Page() {
     e?.preventDefault();
     const form = e?.currentTarget;
     try {
-      const r = await fetch("/auth/" + path, {
+      const r = await fetch(gameUrl("/auth/" + path), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -517,7 +518,7 @@ export default function Page() {
                 </div>
                 <div className="lobbyArt" aria-hidden="true">
                   {[1, 4, 7, 10, 13, 16].map((t) => (
-                    <img key={t} src={"/tiles/" + t + ".svg"} alt="" />
+                    <img key={t} src={gameUrl("/tiles/" + t + ".svg")} alt="" />
                   ))}
                 </div>
               </div>

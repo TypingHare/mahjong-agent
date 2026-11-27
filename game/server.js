@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { readBasePath } from "./lib/base-path.mjs";
 import { resolve, sep } from "node:path";
 import http from "node:http";
 import { randomInt, randomUUID } from "node:crypto";
@@ -309,16 +310,15 @@ async function identity(req) {
 }
 // Next exports the browser application at build time. Bun serves its static
 // files and the authenticated WebSocket on the same LAN-visible listener.
+const basePath = readBasePath(process.env.BASE_PATH);
+const cookiePath = basePath + "/";
 const root = resolve("out"),
   attempts = new Map();
 if (!existsSync(root + "/index.html")) throw Error("Run bun run build first");
-async function handler(req, res) {
+async function handler(req, res, pathname) {
   let path;
   try {
-    path = resolve(
-      root,
-      "." + decodeURIComponent(new URL(req.url, "http://localhost").pathname),
-    );
+    path = resolve(root, "." + decodeURIComponent(pathname));
   } catch {
     res.writeHead(400).end();
     return;
@@ -350,8 +350,12 @@ function originOK(req) {
   }
 }
 const server = http.createServer(async (req, res) => {
-  const path = req.url.split("?")[0];
-  if (!path.startsWith("/auth/")) return handler(req, res);
+  const pathname = req.url.split("?")[0];
+  if (basePath && pathname === basePath)
+    return res.writeHead(308, { Location: basePath + "/" }).end();
+  if (!pathname.startsWith(basePath + "/")) return res.writeHead(404).end();
+  const path = pathname.slice(basePath.length);
+  if (!path.startsWith("/auth/")) return handler(req, res, path);
   res.setHeader("Content-Type", "application/json");
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -367,7 +371,7 @@ const server = http.createServer(async (req, res) => {
     if (path === "/auth/logout") {
       res.setHeader(
         "Set-Cookie",
-        "session=; HttpOnly; Path=/; SameSite=Strict; Max-Age=0",
+        `session=; HttpOnly; Path=${cookiePath}; SameSite=Strict; Max-Age=0`,
       );
       return res.end("{}");
     }
@@ -425,7 +429,7 @@ const server = http.createServer(async (req, res) => {
       "Set-Cookie",
       "session=" +
         token +
-        "; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000" +
+        `; Path=${cookiePath}; HttpOnly; SameSite=Strict; Max-Age=2592000` +
         (process.env.SECURE_COOKIE === "1" ? "; Secure" : ""),
     );
     res.end(JSON.stringify({ name: user }));
@@ -442,7 +446,7 @@ const server = http.createServer(async (req, res) => {
 });
 const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
 server.on("upgrade", async (req, socket, head) => {
-  if (req.url !== "/ws") return socket.destroy();
+  if (req.url !== basePath + "/ws") return socket.destroy();
   const n = await identity(req);
   if (!n || !originOK(req)) {
     socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");

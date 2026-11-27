@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 const dir = mkdtempSync(resolve(".browser-test-"));
 symlinkSync(resolve("out"), dir + "/out");
+const basePath = process.env.BASE_PATH ?? "";
 const port = 20000 + Math.floor(Math.random() * 30000);
 const proc = Bun.spawn(["bun", resolve("server.js")], {
   cwd: dir,
@@ -28,7 +29,7 @@ try {
   async function account(name) {
     const page = await browser.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("http://127.0.0.1:" + port);
+    await page.goto("http://127.0.0.1:" + port + basePath + "/");
     await page.getByRole("button", { name: "Create account" }).click();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Password").fill("table123");

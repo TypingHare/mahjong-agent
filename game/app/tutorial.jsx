@@ -1,4 +1,5 @@
 "use client";
+import { gameUrl } from "./url";
 import { useState } from "react";
 import { evaluate } from "../lib/scoring.js";
 export const patterns = {
@@ -148,7 +149,7 @@ export function Tutorial({ tr, zh }) {
       {hand.map((t, i) => (
         <img
           key={i}
-          src={"/tiles/" + t + ".svg"}
+          src={gameUrl("/tiles/" + t + ".svg")}
           alt={
             (t % 9) +
             1 +

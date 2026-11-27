@@ -8,6 +8,12 @@ device. The listener serves one shared lobby. Use HTTPS in production, set
 SECURE_COOKIE=1, and configure NGINX to preserve Host and forward WebSocket
 Upgrade and Connection headers on /ws.
 
+To serve at `/mahjong/`, set `BASE_PATH=/mahjong` and `PORT=3166` in `.env`,
+then rebuild and restart. Keep the NGINX upstream as
+`proxy_pass http://127.0.0.1:3166;` so it forwards the prefix. Use the same
+`BASE_PATH` for the build and the server. Agent login and WebSocket URLs also
+start with this prefix.
+
 Register, create a room, and have the other players join and select seats. The
 owner can start with two to four seated players. Exchange three same-suit tiles
 clockwise and choose a missing suit. Clear that suit before discarding others.
