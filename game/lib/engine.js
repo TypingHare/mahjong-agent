@@ -150,10 +150,6 @@ function next(g) {
   } while (g.players[i].win);
   draw(g, i);
 }
-export function discards(p) {
-  const missing = p.hand.filter((t) => suit(t) === p.missing);
-  return missing.length ? missing : p.hand;
-}
 function kongs(p) {
   return p.hand.filter(
     (t) =>
@@ -293,7 +289,7 @@ export function act(g, i, m) {
         ),
     );
   if (action === "missing") check([0, 1, 2].includes(missing));
-  if (action === "discard") check(discards(p).includes(tile));
+  if (action === "discard") check(p.hand.includes(tile));
   if (action === "kong" && phase === "discard") check(kongs(p).includes(tile));
   g.decisions.push({ seat: i, action, tile, tiles: send, missing, key: m.key });
   if (action === "exchange") {
@@ -373,7 +369,8 @@ export function automatic(g, i) {
   else if (moves.includes("pass")) m.action = "pass";
   else {
     m.action = "discard";
-    const legal = discards(p);
+    const missingTiles = p.hand.filter((tile) => suit(tile) === p.missing);
+    const legal = missingTiles.length ? missingTiles : p.hand;
     m.tile = legal[randomInt(legal.length)];
   }
   act(g, i, m);

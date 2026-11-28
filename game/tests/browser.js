@@ -106,6 +106,8 @@ try {
   await a.getByRole("button", { name: "Create room" }).click();
   await a.getByText("Mahjong · Blood Battle", { exact: true }).waitFor();
   await a.getByText("Waiting for players...", { exact: true }).waitFor();
+  assert.equal(await a.locator(".table-spectators").count(), 0);
+  await a.getByRole("status", { name: "Your round points 0" }).waitFor();
   await a
     .locator(".table-details")
     .getByText("Dealer", { exact: true })
@@ -158,6 +160,28 @@ try {
   await a.locator(".rack .tile").first().click();
   await a.getByRole("button", { name: "Discard", exact: true }).click();
   await a.locator("article .tile").first().waitFor();
+  await Promise.all(
+    pages.slice(1).map(async (page) => {
+      const pass = page.getByRole("button", { name: "Pass", exact: true });
+      if (
+        await pass.waitFor({ timeout: 1500 }).then(
+          () => true,
+          () => false,
+        )
+      )
+        await pass.click();
+    }),
+  );
+  const drawn = b.locator(".rack .drawn-tile");
+  await drawn.waitFor();
+  assert.equal(
+    await drawn
+      .getAttribute("aria-label")
+      .then((label) => label.startsWith("Just drawn")),
+    true,
+  );
+  assert.equal(await a.locator(".rack .drawn-tile").count(), 0);
+
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();
   await b.getByRole("button", { name: /Guest ▾/ }).click();

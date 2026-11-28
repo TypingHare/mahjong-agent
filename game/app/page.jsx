@@ -3,7 +3,7 @@ import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
-import { RoundResult } from "./round-result";
+import { RoundResult, signedScore } from "./round-result";
 import { Audit } from "./audit";
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
@@ -92,6 +92,22 @@ export default function Page() {
     me = g?.players.findIndex((p) => p.name === name),
     idx = me === -1 ? Math.min(perspective, g.players.length - 1) : me,
     player = g?.players[idx];
+  const spectators =
+    room?.members.filter((member) => !room.seats.includes(member.name)) ?? [];
+  const seated = room?.seats.includes(name);
+  const score =
+    (me >= 0
+      ? player.score
+      : room?.last?.scores[room.last.players.indexOf(name)]) ?? 0;
+  const canReplay =
+    room?.owner === name && room.seats.filter(Boolean).length >= 2;
+  const hand = player?.hand ?? player?.win?.hand ?? [];
+  // A snapshot includes the drawn tile in the sorted hand. Move one matching
+  // copy to the draw slot while keeping the original indices for selections.
+  const drawnIndex =
+    g?.drawn != null && idx === g.turn ? hand.lastIndexOf(g.drawn) : -1;
+  const rack = hand.map((face, index) => ({ face, index }));
+  if (drawnIndex !== -1) rack.push(...rack.splice(drawnIndex, 1));
   useEffect(() => {
     C([]);
   }, [g?.phase, g?.deadline, room?.id]);
@@ -114,15 +130,20 @@ export default function Page() {
       {label}
     </button>
   );
-  function tile(t, i, fn, active = false) {
+  function tile(t, i, fn, active = false, drawn = false) {
+    const label = drawn
+      ? tr("Just drawn", "刚摸到") + " · " + tileName(t)
+      : tileName(t);
     return (
       <button
         type="button"
         key={i}
-        title={tileName(t)}
-        aria-label={tileName(t)}
+        title={label}
+        aria-label={label}
         aria-pressed={active}
-        className={"tile " + (active ? "selected" : "")}
+        className={["tile", active && "selected", drawn && "drawn-tile"]
+          .filter(Boolean)
+          .join(" ")}
         disabled={!fn}
         onClick={fn}
       >
@@ -175,16 +196,30 @@ export default function Page() {
       <header>
         <strong>{tr("Mahjong · Blood Battle", "麻将·血战到底")}</strong>
         {name && (
-          <Account
-            name={name}
-            tr={tr}
-            language={(value) => {
-              Z(value);
-              localStorage.lang = value ? "zh" : "en";
-            }}
-            password={() => V("password")}
-            logout={() => auth(null, "logout")}
-          />
+          <div className="header-player">
+            {state && (
+              <span
+                className="player-points"
+                role="status"
+                aria-label={
+                  tr("Your round points ", "本局得分 ") + signedScore(score)
+                }
+              >
+                <img src={gameUrl("/tiles/points.svg")} alt="" />
+                {signedScore(score)}
+              </span>
+            )}
+            <Account
+              name={name}
+              tr={tr}
+              language={(value) => {
+                Z(value);
+                localStorage.lang = value ? "zh" : "en";
+              }}
+              password={() => V("password")}
+              logout={() => auth(null, "logout")}
+            />
+          </div>
         )}
       </header>
       <aside className="warning">
@@ -443,9 +478,9 @@ export default function Page() {
                     </p>
                   )}
                   <div className="rack">
-                    {(player.hand ?? player.win?.hand ?? []).map((t, i) =>
+                    {rack.map(({ face, index: i }) =>
                       tile(
-                        t,
+                        face,
                         i,
                         me !== -1 && g.options.length
                           ? () =>
@@ -458,14 +493,10 @@ export default function Page() {
                               )
                           : null,
                         chosen.includes(i),
+                        i === drawnIndex,
                       ),
                     )}
                   </div>
-                  {g.drawn != null && g.turn === idx && (
-                    <p>
-                      {tr("Drawn", "摸牌")} · {tileName(g.drawn)}
-                    </p>
-                  )}
                   <div className="actions">
                     {g.options.flatMap((a) =>
                       a === "missing"
@@ -514,18 +545,20 @@ export default function Page() {
                 </>
               ) : null}
               <div className="table-controls">
-                <div className="table-spectators">
-                  <strong>{tr("Spectators", "旁观者")}</strong>{" "}
-                  {room.members
-                    .filter((m) => !room.seats.includes(m.name))
-                    .map(
-                      (m) =>
-                        m.name + (m.online ? "" : tr(" (offline)", "（离线）")),
-                    )
-                    .join(", ") || tr("None", "暂无")}
-                </div>
+                {spectators.length > 0 && (
+                  <div className="table-spectators">
+                    <strong>{tr("Spectators", "旁观者")}</strong>{" "}
+                    {spectators
+                      .map(
+                        (m) =>
+                          m.name +
+                          (m.online ? "" : tr(" (offline)", "（离线）")),
+                      )
+                      .join(", ")}
+                  </div>
+                )}
                 <div className="table-buttons">
-                  {!g && room.owner === name && (
+                  {!g && room.owner === name && (!room.last || !canReplay) && (
                     <button
                       className="primary"
                       disabled={room.seats.filter(Boolean).length < 2}
@@ -535,7 +568,7 @@ export default function Page() {
                     </button>
                   )}
                   {!g &&
-                    room.seats.includes(name) &&
+                    seated &&
                     button(tr("Give up seat", "让座"), () => act("stand"))}
                   {(!g || me === -1) &&
                     button(tr("Leave room", "离开房间"), () => act("leave"))}
@@ -547,6 +580,8 @@ export default function Page() {
                   tr={tr}
                   tile={tile}
                   heading={tr("Round complete", "本局结束")}
+                  name={name}
+                  onReplay={canReplay ? () => act("start") : undefined}
                 />
               )}
             </section>
@@ -602,6 +637,7 @@ export default function Page() {
                 <RoundResult
                   key={r.start + "-" + r.id}
                   record={r}
+                  name={name}
                   tr={tr}
                   tile={tile}
                   heading={

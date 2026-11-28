@@ -156,7 +156,7 @@ test("all three kong types collect exact payments and replace from the tail", ()
     );
   }
 });
-test("clearing is compulsory and passing an opening win is legal", () => {
+test("any held tile can be discarded, but winning still requires clearing the missing suit", () => {
   const g = fresh();
   g.phase = "discard";
   g.source = "dealer";
@@ -165,9 +165,11 @@ test("clearing is compulsory and passing an opening win is legal", () => {
   p.missing = 2;
   expect(options(g, 0)).toContain("win");
   p.hand[0] = 18;
-  expect(() => move(g, 0, "discard", { tile: 10 })).toThrow();
+  expect(options(g, 0)).not.toContain("win");
+  expect(() => move(g, 0, "discard", { tile: 26 })).toThrow();
   const before = g.decisions.length;
-  move(g, 0, "discard", { tile: 18 });
+  move(g, 0, "discard", { tile: 10 });
+  expect(p.hand).toContain(18);
   expect(g.decisions.length).toBe(before + 1);
 });
 test("heaven and earth are bases; a replacement doubles its structural score", () => {

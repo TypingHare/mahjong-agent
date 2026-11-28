@@ -276,7 +276,7 @@ function snapshot(n) {
                 received: g.players[i]?.received,
                 legalDiscards:
                   g.version && g.turn === i && g.phase === "discard"
-                    ? battle.discards(g.players[i])
+                    ? g.players[i].hand
                     : [],
                 options: engine(g).options(g, i),
                 players: g.players.map((p, j) => ({

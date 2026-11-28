@@ -60,10 +60,11 @@ for agent connections. The server sends WebSocket pings every 30 seconds.
 
 Register, create a room, and have the other players join and select seats. The
 owner can start with two to four seated players. Exchange three same-suit tiles
-clockwise and choose a missing suit. Clear that suit before discarding others.
-Winners leave play. The round ends when one player remains or the wall runs out.
-Open the bilingual rulebook for interactive scoring examples. Account settings
-and language selection are in the username menu.
+clockwise and choose a missing suit. You may discard any tile from your hand.
+Clear the missing suit before winning. Winners leave play. The round ends when
+one player remains or the wall runs out. Open the bilingual rulebook for
+interactive scoring examples. Account settings and language selection are in the
+username menu.
 
 ## Agents and persistence
 

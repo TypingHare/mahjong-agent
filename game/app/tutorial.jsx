@@ -89,8 +89,8 @@ const chapters = [
     "定缺与出牌",
     "After seeing your exchange, lock any missing suit, even an absent suit or a different suit from the exchange. Reveal all choices together. The dealer plays the opening 14 without drawing again.",
     "看过换入牌后，锁定任意缺门，可与换出花色不同，也可选手中没有的花色。所有玩家锁定后同时公开。庄家直接用14张起手牌行动。",
-    "Draw from the front of the wall. While any missing-suit tiles remain, discard one of them. Never pung or kong that suit. Other suits may still be claimed. No chow. A winning hand, including all melds, must be clear.",
-    "正常从墙头摸牌。有缺打缺，不可碰杠缺门，但仍可碰杠其他花色。不可吃。胡牌时手牌和副露均不能有缺门。",
+    "Draw from the front of the wall. You may discard any tile from your hand. Never pung or kong that suit. Other suits may still be claimed. No chow. A winning hand, including all melds, must be clear.",
+    "正常从墙头摸牌。可弃手中任意牌，不可碰杠缺门，但仍可碰杠其他花色。不可吃。胡牌时手牌和副露均不能有缺门。",
   ],
   [
     "Claims and kongs",
