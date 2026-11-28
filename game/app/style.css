@@ -244,55 +244,6 @@ aside {
     padding: 0 0.6rem 2rem;
   }
 }
-.felt.active {
-  display: grid;
-  grid-template-columns: minmax(4rem, 1fr) minmax(0, 5fr) minmax(4rem, 1fr);
-  grid-template-rows: auto auto auto auto;
-  align-items: center;
-  gap: 0.4rem;
-  height: auto;
-  min-height: 290px;
-  padding: 0.45rem;
-}
-.active .seat,
-.active .center {
-  position: static;
-  transform: none;
-}
-.active .s0 {
-  grid-area: 4/2;
-}
-.active .s1 {
-  grid-area: 2/3/4/4;
-}
-.active .s2 {
-  grid-area: 1/2;
-}
-.active .s3 {
-  grid-area: 2/1/4/2;
-}
-.active .center {
-  grid-area: 2/2;
-}
-.rivers {
-  grid-area: 3/2;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
-  gap: 0.5rem;
-}
-.rivers article {
-  font-size: 16pt;
-  border-color: #81ad99;
-  padding: 0.3rem 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.rivers .tile {
-  width: 32px;
-  margin: 2px 1px;
-  color: #183e30;
-}
-
 /* Indigo lacquer, pale paper and brass carry through the lobby and table. */
 html,
 body {
@@ -379,21 +330,6 @@ button[aria-current],
   top: 0;
   left: 100%;
 }
-.bookGrid {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) 3fr;
-  gap: 2rem;
-}
-.bookGrid nav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  align-self: start;
-  margin: 0;
-}
-.bookGrid nav button {
-  text-align: left;
-}
 .lessonDemo {
   padding: 1.2rem;
   border-radius: 12px;
@@ -429,9 +365,6 @@ button[aria-current],
 .audit {
   margin: 0.8rem 0;
 }
-.audit summary {
-  cursor: pointer;
-}
 .audit .tile {
   width: 36px;
 }
@@ -443,17 +376,7 @@ button[aria-current],
   right: 1rem;
   left: auto;
 }
-.active .s1 {
-  grid-column: 1;
-}
-.active .s3 {
-  grid-column: 3;
-}
 @media (max-width: 740px) {
-  .bookGrid {
-    grid-template-columns: 1fr;
-    gap: 0.7rem;
-  }
   .dropdown {
     transform: translateX(-3.3rem);
   }
@@ -589,20 +512,6 @@ button[aria-current],
   margin-inline-start: auto;
 }
 
-.active .current-seat b {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 0.35rem;
-  background: #ffedba;
-  color: #243b50;
-}
-.rivers .river {
-  min-width: 0;
-  padding: 0.55rem;
-  border: 1px solid #acc0c54d;
-  border-radius: 0.45rem;
-  background: #102b40a8;
-}
 .river-heading {
   display: flex;
   align-items: baseline;
@@ -640,7 +549,7 @@ button[aria-current],
   border-radius: 0.25rem;
   background: #091e30;
 }
-.rivers .tile,
+.river .tile,
 .tile-back {
   width: clamp(20px, 2.3vw, 32px);
   margin: 0;
@@ -673,7 +582,6 @@ button[aria-current],
   height: 1.35rem;
 }
 .rack .drawn-tile {
-  margin-inline-start: clamp(0.45rem, 2vw, 1rem);
   border-color: #aa7628;
   outline: 2px solid #b97921;
   outline-offset: 2px;
@@ -823,4 +731,242 @@ button[aria-current],
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.rulebook-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: clamp(0.4rem, 2vh, 1.25rem);
+}
+.rulebook-page > nav {
+  margin-block: 0.5rem;
+}
+.rulebook-page > .warning {
+  display: none;
+}
+.book {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0 auto;
+  border: 1px solid #adbac2;
+  border-radius: 0.8rem;
+  background: #fffef8;
+  overflow: hidden;
+}
+.book h1 {
+  font-size: clamp(1.5rem, 4vw, 2.7rem);
+  margin: 0.6em 0.65em 0.35em;
+}
+.book-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+  border-top: 1px solid #c1ccd3;
+}
+.book-lessons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow: auto;
+  margin: 0;
+  padding: 0.65rem;
+  background: #edf2f4;
+  border-inline-end: 1px solid #c1ccd3;
+}
+.book-lessons button {
+  text-align: start;
+}
+.book-lessons button[aria-current]:hover {
+  background: #d9e7ee;
+  color: #17354e;
+}
+.book-content {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(0.65rem, 2.5vw, 1.6rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.book-content h2 {
+  margin-block-start: 0;
+}
+.book-content .lessonDemo {
+  padding: clamp(0.5rem, 2vw, 1.2rem);
+}
+.book-content .demoRack img {
+  width: clamp(1.3rem, 5%, 2.55rem);
+}
+@media (max-width: 740px) {
+  .book-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .book-lessons {
+    flex-direction: row;
+    border-inline-end: 0;
+    border-bottom: 1px solid #c1ccd3;
+  }
+  .book-lessons button {
+    flex: 0 0 auto;
+  }
+  .book-content {
+    border: 0;
+  }
+}
+@media (max-height: 520px) {
+  .rulebook-page header {
+    padding-block: 0.35rem;
+  }
+  .book h1 {
+    margin-block: 0.25em;
+  }
+}
+
+.audit-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  text-align: start;
+  border-color: #acbeca;
+  background: #f1f5f7;
+  color: #233449;
+}
+.audit-toggle:hover:enabled {
+  background: #dce7ed;
+}
+.audit-toggle span {
+  width: 0.48em;
+  height: 0.48em;
+  border: solid currentColor;
+  border-width: 0 0.09em 0.09em 0;
+  transform: translateY(-0.11em) rotate(45deg);
+  transition: transform 220ms ease;
+}
+.audit[data-open="true"] .audit-toggle span {
+  transform: translateY(0.11em) rotate(225deg);
+}
+.audit-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms ease,
+    opacity 180ms ease;
+}
+.audit[data-open="true"] .audit-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.audit-content {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .audit-panel,
+  .audit-toggle span {
+    transition: none;
+  }
+}
+
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". north ." "west wall east" ". south .";
+  align-items: center;
+  height: auto;
+  min-height: clamp(14rem, 48vh, 28rem);
+  gap: clamp(0.25rem, 1vw, 0.65rem);
+  padding: clamp(0.3rem, 1.5vw, 0.85rem);
+}
+.board-seat-0 {
+  grid-area: south;
+}
+.board-seat-1 {
+  grid-area: west;
+}
+.board-seat-2 {
+  grid-area: north;
+}
+.board-seat-3 {
+  grid-area: east;
+}
+.game-board .river {
+  min-width: 0;
+  border: 1px solid #acc0c586;
+  border-radius: 0.5rem;
+  margin: 0;
+  padding: clamp(0.25rem, 0.8vw, 0.45rem);
+  background: #102b40;
+}
+.game-board .river[aria-current="true"] {
+  border-color: #e1b86a;
+}
+.wall-count {
+  grid-area: wall;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  color: #ffedba;
+  font-variant-numeric: tabular-nums;
+}
+.wall-icon {
+  width: 0.65em;
+  height: 0.78em;
+  border: 0.08em solid currentColor;
+  border-radius: 0.12em;
+  box-shadow: 0.14em 0.13em currentColor;
+  margin-inline-end: 0.1em;
+}
+.turn-timer,
+.offline-dot {
+  display: inline-block;
+}
+.turn-timer {
+  padding: 0 0.35em;
+  border-radius: 0.3em;
+  background: #f8dfa7;
+  color: #493418;
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+}
+.offline-dot {
+  width: 0.38em;
+  height: 0.38em;
+  background: #f1a19b;
+  border-radius: 50%;
+}
+.game-board .tile,
+.game-board .tile-back {
+  width: clamp(0.85rem, 2.2vw, 1.4rem);
+  min-height: 0;
+}
+.game-board .discard-grid {
+  min-height: 0;
+}
+@media (max-width: 540px) {
+  .game-board .river-heading {
+    font-size: 0.75em;
+  }
+  .game-board .meld-group {
+    padding-inline: 0.09rem;
+    gap: 0.07rem;
+  }
 }

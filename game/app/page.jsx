@@ -1,4 +1,5 @@
 "use client";
+import { formatDate } from "./date";
 import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
@@ -110,15 +111,25 @@ export default function Page() {
   const canReplay =
     room?.owner === name && room.seats.filter(Boolean).length >= 2;
   const hand = player?.hand ?? player?.win?.hand ?? [];
-  // A snapshot includes the drawn tile in the sorted hand. Move one matching
-  // copy to the draw slot while keeping the original indices for selections.
+  // Identical tiles are interchangeable. Highlight one copy in suit order.
   const drawnIndex =
     g?.drawn != null && idx === g.turn ? hand.lastIndexOf(g.drawn) : -1;
-  const rack = hand.map((face, index) => ({ face, index }));
-  if (drawnIndex !== -1) rack.push(...rack.splice(drawnIndex, 1));
+  const preselected =
+    drawnIndex !== -1 &&
+    g.options.includes("discard") &&
+    !hand.some((face) => Math.floor(face / 9) === player.missing)
+      ? drawnIndex
+      : -1;
+  const timerSeat = g
+    ? g.phase === "discard" || me === -1
+      ? g.turn
+      : g.options.length
+        ? me
+        : -1
+    : -1;
   useEffect(() => {
-    C([]);
-  }, [g?.phase, g?.deadline, room?.id]);
+    C(preselected === -1 ? [] : [preselected]);
+  }, [g?.key, g?.phase, g?.deadline, room?.id, preselected]);
   useEffect(() => {
     if (!g) return;
     T(Date.now());
@@ -198,9 +209,9 @@ export default function Page() {
     win: tr("Win", "胡"),
     pass: tr("Pass", "过"),
   };
-  const date = (n) => new Date(n).toLocaleString(zh ? "zh-CN" : "en-US");
+  const reading = state && !room && view === "rules";
   return (
-    <main>
+    <main className={reading ? "rulebook-page" : undefined}>
       <header>
         <strong>{tr("Mahjong · Blood Battle", "麻将·血战到底")}</strong>
         {name && (
@@ -335,129 +346,138 @@ export default function Page() {
                     <dt>{tr("Created", "创建时间")}</dt>
                     <dd>
                       <time dateTime={new Date(room.created).toISOString()}>
-                        {date(room.created)}
+                        {formatDate(room.created)}
                       </time>
                     </dd>
                   </div>
                 </dl>
               </div>
-              <div className={g ? "felt active" : "felt"}>
-                {room.seats.map((n, i) => (
+              {g ? (
+                <div className="felt game-board">
                   <div
-                    className={
-                      "seat s" +
-                      i +
-                      (g?.players[g.turn].name === n ? " current-seat" : "")
-                    }
-                    key={i}
+                    className="wall-count"
+                    aria-label={tr("Tiles left ", "剩余牌数 ") + g.remaining}
                   >
-                    {n ? (
-                      <>
-                        <b>{n}</b>
-                        {!room.members.find((m) => m.name === n)?.online &&
-                          tr(" (offline)", "（离线）")}
-                      </>
-                    ) : (
-                      !g &&
-                      button(tr("Sit here", "入座"), () =>
-                        act("seat", { seat: i }),
-                      )
-                    )}
+                    <span className="wall-icon" aria-hidden="true" />
+                    <strong>{g.remaining}</strong>
+                    {g.phase === "claim" && tile(g.claim, "claim")}
                   </div>
-                ))}
-                <div className="center">
-                  {g ? (
-                    <>
-                      <strong>{labels[g.phase]}</strong>
-                      <div>
-                        {g.remaining} {tr("tiles left", "张剩余")} ·{" "}
-                        {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
-                      </div>
-                      {g.phase === "claim" && (
-                        <>
-                          {g.claimKind === "addedKong" &&
-                            tr("Rob added kong", "抢补杠")}
-                          {tile(g.claim, "claim")}
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    tr("Waiting for players...", "等待玩家……")
-                  )}
-                </div>
-                {g && (
-                  <div className="rivers">
-                    {g.players.map((p) => (
-                      <article className="river" key={p.name}>
-                        <div className="river-heading">
-                          <b>{p.name}</b>
-                          {p.missing != null && (
-                            <span
-                              className="missing-suit"
-                              title={tr("Missing suit", "定缺")}
-                            >
-                              {suits[p.missing]}
-                            </span>
-                          )}
-                          {(p.win || p.wins.length > 0) && (
-                            <span className="win-mark">
-                              {tr("Won", "已胡")}
-                            </span>
-                          )}
-                          <strong
-                            className="river-score"
-                            aria-label={tr("Score ", "得分 ") + p.score}
-                          >
-                            {p.score > 0 ? "+" : ""}
-                            {p.score}
-                          </strong>
-                        </div>
-                        <div
-                          className="discard-grid"
-                          role="group"
-                          aria-label={tr("Discards", "牌河")}
-                        >
-                          {p.river.map((t, i) => tile(t, i))}
-                        </div>
-                        {p.melds.length > 0 && (
-                          <div
-                            className="meld-area"
-                            role="group"
-                            aria-label={tr("Melds", "副露")}
-                          >
-                            {p.melds.map((m, i) => (
-                              <div
-                                className="meld-group"
-                                key={i}
-                                role="group"
-                                aria-label={
-                                  m.tile == null
-                                    ? tr("Concealed kong", "暗杠")
-                                    : m.size === 4
-                                      ? labels.kong
-                                      : labels.pung
-                                }
-                              >
-                                {Array.from({ length: m.size }, (_, j) =>
-                                  m.tile == null ? (
-                                    <span
-                                      className="tile-back"
-                                      aria-hidden="true"
-                                      key={j}
-                                    />
-                                  ) : (
-                                    tile(m.tile, j)
-                                  ),
-                                )}
-                              </div>
-                            ))}
-                          </div>
+                  {g.players.map((p, index) => (
+                    <article
+                      className={
+                        "river board-seat-" + room.seats.indexOf(p.name)
+                      }
+                      key={p.name}
+                      aria-current={
+                        g.phase === "discard" && index === g.turn
+                          ? "true"
+                          : undefined
+                      }
+                    >
+                      <div className="river-heading">
+                        <b>{p.name}</b>
+                        {!room.members.find((member) => member.name === p.name)
+                          ?.online && (
+                          <span
+                            className="offline-dot"
+                            role="img"
+                            aria-label={tr("Offline", "离线")}
+                          />
                         )}
-                      </article>
-                    ))}
+                        {index === timerSeat && (
+                          <span
+                            className="turn-timer"
+                            aria-label={tr("Seconds remaining", "剩余秒数")}
+                          >
+                            {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
+                          </span>
+                        )}
+                        {p.missing != null && (
+                          <span
+                            className="missing-suit"
+                            title={tr("Missing suit", "定缺")}
+                          >
+                            {suits[p.missing]}
+                          </span>
+                        )}
+                        {(p.win || p.wins.length > 0) && (
+                          <span className="win-mark">{tr("Won", "已胡")}</span>
+                        )}
+                        <strong
+                          className="river-score"
+                          aria-label={tr("Score ", "得分 ") + p.score}
+                        >
+                          {p.score > 0 ? "+" : ""}
+                          {p.score}
+                        </strong>
+                      </div>
+                      <div
+                        className="discard-grid"
+                        role="group"
+                        aria-label={tr("Discards", "牌河")}
+                      >
+                        {p.river.map((t, i) => tile(t, i))}
+                      </div>
+                      {p.melds.length > 0 && (
+                        <div
+                          className="meld-area"
+                          role="group"
+                          aria-label={tr("Melds", "副露")}
+                        >
+                          {p.melds.map((m, i) => (
+                            <div
+                              className="meld-group"
+                              key={i}
+                              role="group"
+                              aria-label={
+                                m.tile == null
+                                  ? tr("Concealed kong", "暗杠")
+                                  : m.size === 4
+                                    ? labels.kong
+                                    : labels.pung
+                              }
+                            >
+                              {Array.from({ length: m.size }, (_, j) =>
+                                m.tile == null ? (
+                                  <span
+                                    className="tile-back"
+                                    aria-hidden="true"
+                                    key={j}
+                                  />
+                                ) : (
+                                  tile(m.tile, j)
+                                ),
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="felt">
+                  {room.seats.map((seatedName, index) => (
+                    <div className={"seat s" + index} key={index}>
+                      {seatedName ? (
+                        <>
+                          <b>{seatedName}</b>
+                          {!room.members.find(
+                            (member) => member.name === seatedName,
+                          )?.online && tr(" (offline)", "（离线）")}
+                        </>
+                      ) : (
+                        button(tr("Sit here", "入座"), () =>
+                          act("seat", { seat: index }),
+                        )
+                      )}
+                    </div>
+                  ))}
+                  <div className="center">
+                    {tr("Waiting for players...", "等待玩家……")}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
               {g ? (
                 <>
                   {me === -1 && (
@@ -473,7 +493,6 @@ export default function Page() {
                     </label>
                   )}
                   <Audit game={g} tr={tr} tile={tile} />
-                  <h2>{player.name}</h2>
                   {g.redeals > 0 && (
                     <p>
                       {tr("Exchange redeals", "撞牌重开")} · {g.redeals}
@@ -486,7 +505,7 @@ export default function Page() {
                     </p>
                   )}
                   <div className="rack">
-                    {rack.map(({ face, index: i }) =>
+                    {hand.map((face, i) =>
                       tile(
                         face,
                         i,
@@ -597,11 +616,8 @@ export default function Page() {
             <section>
               <div className="lobbyLead">
                 <div>
-                  <h1>{tr("Room list", "房间列表")}</h1>
-                  <p>
-                    {tr("Sichuan Blood Battle", "四川血战到底")} ·{" "}
-                    {tr("2–4 players", "2–4 人")}
-                  </p>
+                  <h1>{tr("Sichuan Blood Battle", "四川血战到底")}</h1>
+                  <p>{tr("2–4 players", "2–4 人")}</p>
                   {button(tr("Create room", "创建房间"), () => act("create"))}
                 </div>
                 <div className="lobbyArt" aria-hidden="true">
@@ -652,7 +668,7 @@ export default function Page() {
                     <>
                       #{r.id}{" "}
                       <time dateTime={new Date(r.end).toISOString()}>
-                        {date(r.end)}
+                        {formatDate(r.end)}
                       </time>
                     </>
                   }

@@ -165,8 +165,8 @@ export function Tutorial({ tr, zh }) {
   return (
     <section className="book">
       <h1>{tr("Rulebook", "规则")}</h1>
-      <div className="bookGrid">
-        <nav aria-label={tr("Lessons", "课程")}>
+      <div className="book-layout">
+        <nav className="book-lessons" aria-label={tr("Lessons", "课程")}>
           {chapters.map(([a, b], i) => (
             <button
               key={a}
@@ -180,8 +180,13 @@ export function Tutorial({ tr, zh }) {
             </button>
           ))}
         </nav>
-        <div>
-          <h2>{tr(c[0], c[1])}</h2>
+        <article
+          key={page}
+          className="book-content"
+          tabIndex={0}
+          aria-labelledby="lesson-title"
+        >
+          <h2 id="lesson-title">{tr(c[0], c[1])}</h2>
           <div className="lessonDemo">
             {page === 0 && (
               <>
@@ -338,7 +343,7 @@ export function Tutorial({ tr, zh }) {
             .map((t) => (
               <p key={t}>{t}</p>
             ))}
-        </div>
+        </article>
       </div>
     </section>
   );

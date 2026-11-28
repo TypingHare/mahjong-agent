@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { patterns } from "./tutorial";
 const reasons = {
   added: ["Added kong", "补杠"],
@@ -13,72 +14,94 @@ const reasons = {
   ...patterns,
 };
 export function Audit({ game, tr, tile }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   if (!game?.ledger) return null;
   const text = (k) => (reasons[k] ? tr(...reasons[k]) : k);
   return (
-    <details className="audit">
-      <summary>{tr("Hands and payments", "亮牌与收支")}</summary>
-      <div className="audit-hands">
-        {(game.results ?? game.players)
-          .filter((p) => p.win || p.status)
-          .map((p) => (
-            <div className="audit-hand" key={p.name}>
-              <>
-                <b>{p.name}</b>{" "}
-                {p.win
-                  ? text(p.win.pattern) +
-                    " ×" +
-                    p.win.base +
-                    " · " +
-                    tr("roots", "根") +
-                    " " +
-                    p.win.roots +
-                    " · " +
-                    text(p.win.event)
-                  : tr(
-                      ...({
-                        ready: ["Ready", "已听"],
-                        unready: ["Unready", "未听"],
-                        pig: ["Flower pig", "花猪"],
-                      }[p.status] ?? ["Won", "已胡"]),
-                    )}
-                <div>
-                  {(p.win?.hand ?? p.hand)?.map((t, i) => tile(t, i))}{" "}
-                  {(p.win?.melds ?? p.melds)?.map((m, i) => (
-                    <span key={i}>
-                      {tile(m.tile, i)} ×{m.size}{" "}
-                    </span>
-                  ))}
+    <div className="audit" data-open={open}>
+      <button
+        type="button"
+        className="audit-toggle"
+        id={id + "-trigger"}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      >
+        {tr("Hands and payments", "亮牌与收支")}
+        <span aria-hidden="true" />
+      </button>
+      <div
+        className="audit-panel"
+        id={id}
+        role="region"
+        aria-labelledby={id + "-trigger"}
+        inert={!open}
+      >
+        <div className="audit-content">
+          <div className="audit-hands">
+            {(game.results ?? game.players)
+              .filter((p) => p.win || p.status)
+              .map((p) => (
+                <div className="audit-hand" key={p.name}>
+                  <>
+                    <b>{p.name}</b>{" "}
+                    {p.win
+                      ? text(p.win.pattern) +
+                        " ×" +
+                        p.win.base +
+                        " · " +
+                        tr("roots", "根") +
+                        " " +
+                        p.win.roots +
+                        " · " +
+                        text(p.win.event)
+                      : tr(
+                          ...({
+                            ready: ["Ready", "已听"],
+                            unready: ["Unready", "未听"],
+                            pig: ["Flower pig", "花猪"],
+                          }[p.status] ?? ["Won", "已胡"]),
+                        )}
+                    <div>
+                      {(p.win?.hand ?? p.hand)?.map((t, i) => tile(t, i))}{" "}
+                      {(p.win?.melds ?? p.melds)?.map((m, i) => (
+                        <span key={i}>
+                          {tile(m.tile, i)} ×{m.size}{" "}
+                        </span>
+                      ))}
+                    </div>
+                    {p.waits?.map((w) => (
+                      <span key={w.tile}>
+                        {tile(w.tile, w.tile)} {w.amount}{" "}
+                      </span>
+                    ))}
+                  </>
                 </div>
-                {p.waits?.map((w) => (
-                  <span key={w.tile}>
-                    {tile(w.tile, w.tile)} {w.amount}{" "}
+              ))}
+          </div>
+          {game.ledger.length > 0 && (
+            <ul className="payments" aria-label={tr("Payments", "收支")}>
+              {game.ledger.map((payment) => (
+                <li key={payment.id}>
+                  <span>
+                    {payment.from} <span aria-hidden="true">→</span>
+                    <span className="visually-hidden">
+                      {tr(" pays ", " 支付给 ")}
+                    </span>{" "}
+                    {payment.to}
                   </span>
-                ))}
-              </>
-            </div>
-          ))}
+                  <small>
+                    {payment.refundOf ? tr("Refund", "退税") + " · " : ""}
+                    {text(payment.reason)}
+                  </small>
+                  <b>{payment.amount}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
-      {game.ledger.length > 0 && (
-        <ul className="payments" aria-label={tr("Payments", "收支")}>
-          {game.ledger.map((payment) => (
-            <li key={payment.id}>
-              <span>
-                {payment.from} <span aria-hidden="true">→</span>
-                <span className="visually-hidden">
-                  {tr(" pays ", " 支付给 ")}
-                </span>{" "}
-                {payment.to}
-              </span>
-              <small>
-                {payment.refundOf ? tr("Refund", "退税") + " · " : ""}
-                {text(payment.reason)}
-              </small>
-              <b>{payment.amount}</b>
-            </li>
-          ))}
-        </ul>
-      )}
-    </details>
+    </div>
   );
 }

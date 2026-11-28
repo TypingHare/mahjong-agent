@@ -58,7 +58,7 @@ try {
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Password").fill("table123");
     await page.getByRole("button", { name: "Create account" }).click();
-    await page.getByRole("heading", { name: "Room list" }).waitFor();
+    await page.getByRole("heading", { name: "Sichuan Blood Battle" }).waitFor();
     return page;
   }
   const a = await account("Dealer"),
@@ -71,11 +71,46 @@ try {
     ["+2", "+2", "-4"],
   );
   assert.equal(await result.locator(".winner").count(), 2);
-  await result.getByText("Hands and payments", { exact: false }).click();
-  assert.equal(await result.locator("details[open]").count(), 1);
+  assert.match(
+    await result.locator("time").textContent(),
+    /\w+ \d{1,2}, \d{4} \| \d{1,2}:\d{2} [ap]\.m\./,
+  );
+  const accordion = result.getByRole("button", { name: "Hands and payments" });
+  assert.equal(await accordion.getAttribute("aria-expanded"), "false");
+  await accordion.press("Enter");
+  await result.getByRole("region", { name: "Hands and payments" }).waitFor();
+  assert.equal(await accordion.getAttribute("aria-expanded"), "true");
+  await accordion.press("Enter");
+  assert.equal(await accordion.getAttribute("aria-expanded"), "false");
   await a.getByRole("button", { name: "Rulebook" }).click();
   const lesson = a.locator(".lessonDemo");
   await lesson.getByRole("button", { name: "Pass the tiles" }).click();
+  const viewport = a.viewportSize();
+  for (const size of [
+    { width: 400, height: 600 },
+    { width: 1100, height: 700 },
+  ]) {
+    await a.setViewportSize(size);
+    assert.equal(
+      await a.evaluate(
+        () => document.documentElement.scrollHeight <= innerHeight,
+      ),
+      true,
+    );
+    assert.equal(
+      await a
+        .locator(".book-content")
+        .evaluate((node) => node.scrollHeight > node.clientHeight),
+      true,
+    );
+  }
+  await a.setViewportSize(viewport);
+  const selectedLesson = a.locator(".book-lessons button[aria-current]");
+  await selectedLesson.hover();
+  assert.equal(
+    await selectedLesson.evaluate((node) => getComputedStyle(node).color),
+    "rgb(23, 53, 78)",
+  );
   await a.getByRole("button", { name: "Build a winning hand" }).click();
   const select = lesson.getByRole("combobox");
   const patterns = await select
@@ -181,6 +216,25 @@ try {
     true,
   );
   assert.equal(await a.locator(".rack .drawn-tile").count(), 0);
+  const playedHand = await b
+    .locator(".rack .tile")
+    .evaluateAll((nodes) =>
+      nodes.map((node) =>
+        Number(node.querySelector("img").src.match(/\/(\d+)\.svg$/)[1]),
+      ),
+    );
+  assert.deepEqual(
+    playedHand,
+    playedHand.toSorted((x, y) => x - y),
+  );
+  assert.equal(
+    await drawn.getAttribute("aria-pressed"),
+    String(playedHand.every((face) => face >= 9)),
+  );
+  const board = b.locator(".game-board");
+  assert.equal(await board.getByText("Guest", { exact: true }).count(), 1);
+  assert.equal(await board.locator(".board-seat-1 .turn-timer").count(), 1);
+  assert.equal(await board.locator(".wall-count").count(), 1);
 
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();

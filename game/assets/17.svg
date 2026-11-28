@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">
-  <defs><g id="stalk"><rect x="-3" y="-10" width="6" height="20" rx="2.5" fill="currentColor"/><path d="M-4-5h8M-4 5h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M0-3v6" stroke="#fff9e7" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/></g></defs>
-  <g transform="translate(13 15) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
-  <g transform="translate(30 15) rotate(0) scale(0.83)" color="#a9363e"><use href="#stalk"/></g>
-  <g transform="translate(47 15) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
-  <g transform="translate(13 40) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
-  <g transform="translate(30 40) rotate(0) scale(0.83)" color="#a9363e"><use href="#stalk"/></g>
-  <g transform="translate(47 40) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
-  <g transform="translate(13 65) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
-  <g transform="translate(30 65) rotate(0) scale(0.83)" color="#a9363e"><use href="#stalk"/></g>
-  <g transform="translate(47 65) rotate(0) scale(0.83)" color="#177158"><use href="#stalk"/></g>
+  <text x="7" y="16" fill="#ab3038" font-family="sans-serif" font-size="14" font-weight="800">9</text>
+  <defs><g id="bamboo">
+    <path d="M-4-10h8a2 2 0 0 1 0 4H3v4h1a2 2 0 0 1 0 4H3v4h1a2 2 0 0 1 0 4h-8a2 2 0 0 1 0-4h1V2h-1a2 2 0 0 1 0-4h1v-4h-1a2 2 0 0 1 0-4Z" fill="currentColor"/>
+    <path d="M0-6v3m-2 3h4M0 3v3" stroke="#fff9e7" stroke-width="1.35" stroke-linecap="round"/>
+  </g></defs>
+  <use href="#bamboo" color="#205b44" transform="translate(15 24) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#ab3038" transform="translate(30 24) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#205b44" transform="translate(45 24) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#205b44" transform="translate(15 45) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#ab3038" transform="translate(30 45) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#205b44" transform="translate(45 45) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#205b44" transform="translate(15 66) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#ab3038" transform="translate(30 66) rotate(0) scale(0.8)"/>
+  <use href="#bamboo" color="#205b44" transform="translate(45 66) rotate(0) scale(0.8)"/>
 </svg>
