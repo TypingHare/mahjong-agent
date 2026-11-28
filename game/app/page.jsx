@@ -16,6 +16,14 @@ const errors = {
   rateLimit: ["Please wait a minute before retrying.", "请稍等一分钟再试。"],
   noIds: ["All room numbers are in use.", "房间号已全部用完。"],
   network: ["Connection interrupted.", "连接中断。"],
+  originMismatch: [
+    "Open the game at its configured public address.",
+    "请通过配置的公开地址打开游戏。",
+  ],
+  authUnavailable: [
+    "The server could not complete sign-in or registration. Try again shortly.",
+    "服务器暂时无法登录或注册，请稍后重试。",
+  ],
   invalidRequest: ["Request could not be completed.", "请求未能完成。"],
 };
 export default function Page() {

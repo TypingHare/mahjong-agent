@@ -63,6 +63,11 @@ const users = new Map(Object.entries(load(".data/users.json", {}))),
 const records = readdirSync(".data/games")
   .filter((f) => f.endsWith(".json"))
   .map((f) => load(".data/games/" + f).record);
+// Publish the account only after its new credentials have been saved.
+function saveUser(name, entry) {
+  save(".data/users.json", { ...Object.fromEntries(users), [name]: entry });
+  users.set(name, entry);
+}
 const own = (n) => rooms.find((r) => r.members.includes(n));
 function check(ok, msg = "invalidMove") {
   if (!ok) throw Error(msg);
@@ -395,10 +400,10 @@ const server = http.createServer(
         return res.end(JSON.stringify({ name: n || null }));
       check(
         req.method === "POST" &&
-          originOK(req) &&
           req.headers["content-type"]?.startsWith("application/json"),
         "invalidRequest",
       );
+      check(originOK(req), "originMismatch");
       if (path === "/auth/logout") {
         res.setHeader("Set-Cookie", `session=; ${cookieAttributes}; Max-Age=0`);
         return res.end("{}");
@@ -422,7 +427,17 @@ const server = http.createServer(
         body += chunk;
         check(body.length <= 8192, "invalidRequest");
       }
-      const { username, password, current } = JSON.parse(body);
+      let payload;
+      try {
+        payload = JSON.parse(body);
+      } catch {
+        throw Error("invalidRequest");
+      }
+      check(
+        payload && typeof payload === "object" && !Array.isArray(payload),
+        "invalidRequest",
+      );
+      const { username, password, current } = payload;
       check(
         typeof password === "string" &&
           password.length >= 6 &&
@@ -435,11 +450,16 @@ const server = http.createServer(
         "credentials",
       );
       if (path === "/auth/signup") {
+        check(!users.has(user), "unavailable");
         const hash = await Bun.password.hash(password);
         check(!users.has(user), "unavailable");
-        users.set(user, { hash, version: randomUUID() });
+        saveUser(user, { hash, version: randomUUID() });
       } else {
         const entry = users.get(user);
+        check(
+          path !== "/auth/password" || typeof current === "string",
+          "credentials",
+        );
         check(
           entry &&
             (await Bun.password.verify(
@@ -451,12 +471,10 @@ const server = http.createServer(
         if (path === "/auth/password") {
           const hash = await Bun.password.hash(password);
           check(users.get(user) === entry, "credentials");
-          users.set(user, { hash, version: randomUUID() });
+          saveUser(user, { hash, version: randomUUID() });
           sockets.get(user)?.close(4002, "reauthenticate");
         } else check(path === "/auth/login", "invalidRequest");
       }
-      if (path !== "/auth/login")
-        save(".data/users.json", Object.fromEntries(users));
       const token = await new SignJWT({ v: users.get(user).version })
         .setProtectedHeader({ alg: "HS256" })
         .setSubject(user)
@@ -468,13 +486,18 @@ const server = http.createServer(
       );
       res.end(JSON.stringify({ name: user }));
     } catch (e) {
-      res.statusCode = e.message === "rateLimit" ? 429 : 400;
+      const status = new Map([
+        ["invalidRequest", 400],
+        ["credentials", 400],
+        ["unavailable", 400],
+        ["originMismatch", 403],
+        ["rateLimit", 429],
+      ]).get(e.message);
+      if (!status)
+        console.error("Authentication failed", { code: e.code ?? e.name });
+      res.statusCode = status ?? 500;
       res.end(
-        JSON.stringify({
-          error: ["credentials", "unavailable", "rateLimit"].includes(e.message)
-            ? e.message
-            : "invalidRequest",
-        }),
+        JSON.stringify({ error: status ? e.message : "authUnavailable" }),
       );
     } finally {
       if (admitted) authInFlight--;
@@ -551,5 +574,7 @@ setInterval(() => {
     }
 }, 250);
 server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () =>
-  console.log(`Mahjong listening on ${port} at ${basePath || ""}/`),
+  console.log(
+    `Mahjong listening on ${port} at ${basePath || ""}/${publicOrigin ? " for " + publicOrigin : ""}`,
+  ),
 );

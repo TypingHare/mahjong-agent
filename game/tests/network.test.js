@@ -1,6 +1,7 @@
 import { test, expect } from "bun:test";
 import {
   mkdtempSync,
+  mkdirSync,
   symlinkSync,
   rmSync,
   readFileSync,
@@ -47,9 +48,10 @@ test("real clients complete a recorded round and reconnect with private hands", 
       },
       body: JSON.stringify({ username: "Blocked", password: "abcdef" }),
     });
-    expect(rejected.status).toBe(400);
-    async function signup(username) {
-      const r = await fetch(url + "/auth/signup", {
+    expect(rejected.status).toBe(403);
+    expect(await rejected.json()).toEqual({ error: "originMismatch" });
+    async function signupRequest(username) {
+      return fetch(url + "/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,6 +60,9 @@ test("real clients complete a recorded round and reconnect with private hands", 
         },
         body: JSON.stringify({ username, password: "abcdef" }),
       });
+    }
+    async function signup(username) {
+      const r = await signupRequest(username);
       expect(r.status).toBe(200);
       const cookie = r.headers.get("set-cookie");
       expect(cookie).toContain("HttpOnly; SameSite=Strict; Secure");
@@ -93,6 +98,13 @@ test("real clients complete a recorded round and reconnect with private hands", 
       }
       throw Error("Timed out: " + fn);
     }
+    // Force a write error even when the tests run with elevated privileges.
+    const blockedPath = cwd + "/.data/users.json.tmp";
+    mkdirSync(blockedPath);
+    const failed = await signupRequest("East");
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toEqual({ error: "authUnavailable" });
+    rmSync(blockedPath, { recursive: true });
     const ca = await signup("East"),
       cb = await signup("West"),
       a = connect(ca);
