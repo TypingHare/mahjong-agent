@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "blood-river",
+      "name": "blood-battle",
       "dependencies": {
         "dotenv": "latest",
         "jose": "latest",

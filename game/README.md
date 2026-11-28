@@ -4,15 +4,59 @@ From this directory, install Bun and a current Node.js release (Node runs the
 Next.js production compiler). Run `bun install`, copy `.env.example` to `.env`,
 and set a random JWT secret of at least 32 characters. Run `bun run build` and
 `bun start`. Browse to the host’s LAN address and configured port from each
-device. The listener serves one shared lobby. Use HTTPS in production, set
-SECURE_COOKIE=1, and configure NGINX to preserve Host and forward WebSocket
-Upgrade and Connection headers on /ws.
+device. The listener serves one shared lobby.
 
-To serve at `/mahjong/`, set `BASE_PATH=/mahjong` and `PORT=3166` in `.env`,
-then rebuild and restart. Keep the NGINX upstream as
-`proxy_pass http://127.0.0.1:3166;` so it forwards the prefix. Use the same
-`BASE_PATH` for the build and the server. Agent login and WebSocket URLs also
-start with this prefix.
+## NGINX deployment
+
+Run NGINX and Bun on the same host. Configure TLS in NGINX and set these values
+in `game/.env`, then rebuild and restart the game.
+
+```dotenv
+PORT=3166
+BASE_PATH=/mahjong
+PUBLIC_ORIGIN=https://app.example.com
+SECURE_COOKIE=1
+DEBUG=0
+```
+
+`PUBLIC_ORIGIN` uses the browser’s HTTPS origin, without the path. It binds Bun
+to loopback, checks browser request origins and enables per-client rate limiting
+using the overwritten `X-Real-IP` header. Keep `.env` and `.data` private and
+run the game as an unprivileged service user. For direct LAN play over HTTP,
+omit `PUBLIC_ORIGIN` and use `SECURE_COOKIE=0`.
+
+Add the map in the NGINX `http` context if it does not already exist.
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+```
+
+Add the location to the HTTPS server block. Keep the upstream URI suffix empty
+so the browser, game and agent endpoints retain the same prefix.
+
+```nginx
+location /mahjong/ {
+    proxy_pass http://127.0.0.1:3166;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_read_timeout 75s;
+    proxy_send_timeout 75s;
+    proxy_buffering off;
+}
+```
+
+Run `nginx -t` before reloading NGINX. Sign in at
+`https://app.example.com/mahjong/` and use `wss://app.example.com/mahjong/ws`
+for agent connections. The server sends WebSocket pings every 30 seconds.
+[NGINX WebSocket proxying reference](https://nginx.org/en/docs/http/websocket.html).
+
+## Play
 
 Register, create a room, and have the other players join and select seats. The
 owner can start with two to four seated players. Exchange three same-suit tiles
@@ -63,8 +107,8 @@ private archive contains every opening wall (including redeals), ordered
 decisions and payment ledger. Ledger event numbers reference the resolving
 decision (one-based); refundOf references an original ledger entry. Final public
 results include each net score, revealed hands and structural waits on
-exhaustion. Existing in-progress Blood River games finish with their original
-engine. Production needs write access here. DEBUG logs contain private hands.
+exhaustion. Existing unversioned rounds finish with their original engine.
+Production needs write access here. DEBUG logs contain private hands.
 
 After building, run `bun test` for engine and live WebSocket tests. Run
 `CHROME_PATH=/path/to/chrome bun tests/browser.js` for four-browser play. Both

@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80"><circle cx="16.0" cy="21.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="16.0" cy="21.0" r="1.5" fill="#294c86"/><circle cx="30.0" cy="21.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="30.0" cy="21.0" r="1.5" fill="#294c86"/><circle cx="44.0" cy="21.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="44.0" cy="21.0" r="1.5" fill="#294c86"/><circle cx="30.0" cy="39.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="30.0" cy="39.0" r="1.5" fill="#294c86"/><circle cx="16.0" cy="57.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="16.0" cy="57.0" r="1.5" fill="#294c86"/><circle cx="30.0" cy="57.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="30.0" cy="57.0" r="1.5" fill="#294c86"/><circle cx="44.0" cy="57.0" r="5" stroke="#294c86" stroke-width="3" fill="none"/><circle cx="44.0" cy="57.0" r="1.5" fill="#294c86"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">
+  <defs><g id="ring"><circle r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle r="4.2" fill="none" stroke="currentColor" stroke-width="1"/><circle r="2" fill="currentColor"/></g></defs>
+  <g transform="translate(12 18) scale(0.875)" color="#177158"><use href="#ring"/></g>
+  <g transform="translate(30 23) scale(0.875)" color="#177158"><use href="#ring"/></g>
+  <g transform="translate(48 28) scale(0.875)" color="#177158"><use href="#ring"/></g>
+  <g transform="translate(18 47) scale(0.875)" color="#274e78"><use href="#ring"/></g>
+  <g transform="translate(42 47) scale(0.875)" color="#274e78"><use href="#ring"/></g>
+  <g transform="translate(18 65) scale(0.875)" color="#274e78"><use href="#ring"/></g>
+  <g transform="translate(42 65) scale(0.875)" color="#274e78"><use href="#ring"/></g>
+</svg>

@@ -14,14 +14,16 @@ test("real clients complete a recorded round and reconnect with private hands", 
   const cwd = mkdtempSync(resolve(".network-test-"));
   symlinkSync(resolve("out"), cwd + "/out");
   const port = 20000 + Math.floor(Math.random() * 30000),
-    url = "http://127.0.0.1:" + port;
+    url = "http://127.0.0.1:" + port + (process.env.BASE_PATH ?? ""),
+    origin = "https://mahjong.example.test";
   const proc = Bun.spawn(["bun", resolve("server.js")], {
     cwd,
     env: {
       ...process.env,
       PORT: String(port),
       JWT_SECRET: "test-only-secret".repeat(3),
-      SECURE_COOKIE: "0",
+      SECURE_COOKIE: "1",
+      PUBLIC_ORIGIN: origin,
       DEBUG: "0",
       TURN_SECONDS: "1",
       CLAIM_SECONDS: "1",
@@ -35,18 +37,35 @@ test("real clients complete a recorded round and reconnect with private hands", 
     expect(new TextDecoder().decode(ready.value)).toContain("listening");
     expect((await fetch(url + "/")).status).toBe(200);
     expect((await fetch(url + "/tiles/1.svg")).status).toBe(200);
+    // Simulate TLS termination: the upstream is plain HTTP and sees the
+    // browser's public HTTPS Origin.
+    const rejected = await fetch(url + "/auth/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://other.example.test",
+      },
+      body: JSON.stringify({ username: "Blocked", password: "abcdef" }),
+    });
+    expect(rejected.status).toBe(400);
     async function signup(username) {
       const r = await fetch(url + "/auth/signup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Origin: origin,
+          "X-Real-IP": "192.0.2.1",
+        },
         body: JSON.stringify({ username, password: "abcdef" }),
       });
       expect(r.status).toBe(200);
-      return r.headers.get("set-cookie").split(";")[0];
+      const cookie = r.headers.get("set-cookie");
+      expect(cookie).toContain("HttpOnly; SameSite=Strict; Secure");
+      return cookie.split(";")[0];
     }
     function connect(cookie) {
       const ws = new WebSocket(url.replace("http", "ws") + "/ws", {
-        headers: { Cookie: cookie },
+        headers: { Cookie: cookie, Origin: origin },
       });
       clients.push(ws);
       const c = {

@@ -1,10 +1,33 @@
 // Run after building, with CHROME_PATH pointing to a Chromium executable.
 import { chromium } from "playwright-core";
-import { mkdtempSync, symlinkSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  symlinkSync,
+  rmSync,
+  mkdirSync,
+  writeFileSync,
+} from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 const dir = mkdtempSync(resolve(".browser-test-"));
 symlinkSync(resolve("out"), dir + "/out");
+// Cover the same result component that appears after live settlement.
+mkdirSync(dir + "/.data/games", { recursive: true });
+writeFileSync(
+  dir + "/.data/games/20261127-120000_1234.json",
+  JSON.stringify({
+    record: {
+      id: 1234,
+      start: Date.UTC(2026, 10, 27, 12),
+      end: Date.UTC(2026, 10, 27, 12, 1),
+      players: ["Dealer", "Guest", "North"],
+      scores: [2, 2, -4],
+      winners: ["Dealer", "Guest"],
+      ledger: [],
+      results: [],
+    },
+  }),
+);
 const basePath = process.env.BASE_PATH ?? "";
 const port = 20000 + Math.floor(Math.random() * 30000);
 const proc = Bun.spawn(["bun", resolve("server.js")], {
@@ -14,6 +37,7 @@ const proc = Bun.spawn(["bun", resolve("server.js")], {
     PORT: String(port),
     JWT_SECRET: "browser-test-only".repeat(3),
     SECURE_COOKIE: "0",
+    PUBLIC_ORIGIN: "",
     DEBUG: "0",
     TURN_SECONDS: "60",
     CLAIM_SECONDS: "20",
@@ -39,6 +63,16 @@ try {
   }
   const a = await account("Dealer"),
     b = await account("Guest");
+  await a.getByRole("button", { name: "Records" }).click();
+  const result = a.locator(".round-result");
+  await result.waitFor();
+  assert.deepEqual(
+    await result.locator(".round-scores strong").allTextContents(),
+    ["+2", "+2", "-4"],
+  );
+  assert.equal(await result.locator(".winner").count(), 2);
+  await result.getByText("Hands and payments", { exact: false }).click();
+  assert.equal(await result.locator("details[open]").count(), 1);
   await a.getByRole("button", { name: "Rulebook" }).click();
   const lesson = a.locator(".lessonDemo");
   await lesson.getByRole("button", { name: "Pass the tiles" }).click();

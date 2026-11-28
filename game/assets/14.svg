@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80"><path d="M21.0 15.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/><path d="M35.0 15.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/><path d="M21.0 33.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/><path d="M35.0 33.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/><path d="M21.0 51.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/><path d="M35.0 51.0l4 12m-5-7l6-2" fill="none" stroke="#126454" stroke-width="4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">
+  <defs><g id="stalk"><rect x="-3" y="-10" width="6" height="20" rx="2.5" fill="currentColor"/><path d="M-4-5h8M-4 5h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M0-3v6" stroke="#fff9e7" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/></g></defs>
+  <g transform="translate(13 22) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+  <g transform="translate(30 22) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+  <g transform="translate(47 22) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+  <g transform="translate(13 58) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+  <g transform="translate(30 58) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+  <g transform="translate(47 58) rotate(0) scale(1)" color="#177158"><use href="#stalk"/></g>
+</svg>

@@ -2,6 +2,7 @@ import "dotenv/config";
 import { readBasePath } from "./lib/base-path.mjs";
 import { resolve, sep } from "node:path";
 import http from "node:http";
+import { isIP } from "node:net";
 import { randomInt, randomUUID } from "node:crypto";
 import {
   mkdirSync,
@@ -15,7 +16,7 @@ import { WebSocketServer } from "ws";
 import { SignJWT, jwtVerify } from "jose";
 import * as battle from "./lib/engine.js";
 import * as legacy from "./lib/legacy.js";
-// Finish saved Blood River rounds under the rules with which they began.
+// Resume unversioned saves with the engine that wrote them.
 const engine = (g) => (g.version === battle.VERSION ? battle : legacy);
 
 function number(key, max) {
@@ -31,6 +32,23 @@ for (const k of ["DEBUG", "SECURE_COOKIE"])
 if ((process.env.JWT_SECRET || "").length < 32)
   throw Error("Invalid JWT_SECRET");
 const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+// Proxy mode only listens on loopback. NGINX terminates TLS and overwrites
+// X-Real-IP, so browser-supplied forwarding headers cannot set rate-limit keys.
+const publicOrigin = process.env.PUBLIC_ORIGIN || "";
+const secureCookie = process.env.SECURE_COOKIE === "1";
+if (publicOrigin) {
+  const url = URL.parse(publicOrigin);
+  if (
+    !url ||
+    url.protocol !== "https:" ||
+    url.origin !== publicOrigin ||
+    !secureCookie
+  )
+    throw Error(
+      "PUBLIC_ORIGIN requires a canonical HTTPS origin and SECURE_COOKIE=1",
+    );
+}
+
 mkdirSync(".data/games", { recursive: true });
 function load(path, fallback) {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback;
@@ -288,6 +306,7 @@ function log(n, d, m) {
 function send(n, m) {
   const ws = sockets.get(n);
   if (ws?.readyState === 1) {
+    if (ws.bufferedAmount > 1024 * 1024) return ws.terminate();
     log(n, "server -> client", m);
     ws.send(JSON.stringify(m));
   }
@@ -312,13 +331,17 @@ async function identity(req) {
 // files and the authenticated WebSocket on the same LAN-visible listener.
 const basePath = readBasePath(process.env.BASE_PATH);
 const cookiePath = basePath + "/";
+const cookieAttributes = `Path=${cookiePath}; HttpOnly; SameSite=Strict${secureCookie ? "; Secure" : ""}`;
+let authInFlight = 0;
 const root = resolve("out"),
   attempts = new Map();
 if (!existsSync(root + "/index.html")) throw Error("Run bun run build first");
 async function handler(req, res, pathname) {
   let path;
   try {
-    path = resolve(root, "." + decodeURIComponent(pathname));
+    const decoded = decodeURIComponent(pathname);
+    if (decoded.includes("\0")) return res.writeHead(400).end();
+    path = resolve(root, "." + decoded);
   } catch {
     res.writeHead(400).end();
     return;
@@ -334,121 +357,135 @@ async function handler(req, res, pathname) {
     return;
   }
   res.setHeader("Content-Type", file.type);
-  res.setHeader("X-Content-Type-Options", "nosniff");
   res.end(
     req.method === "HEAD" ? undefined : Buffer.from(await file.arrayBuffer()),
   );
 }
+// Agents can authenticate without an Origin header. Browsers must use the
+// configured public HTTPS origin, or the same local origin in LAN mode.
 function originOK(req) {
-  try {
-    return (
-      !req.headers.origin ||
-      new URL(req.headers.origin).host === req.headers.host
-    );
-  } catch {
-    return false;
-  }
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  return (
+    origin ===
+    (publicOrigin || `${secureCookie ? "https" : "http"}://${req.headers.host}`)
+  );
 }
-const server = http.createServer(async (req, res) => {
-  const pathname = req.url.split("?")[0];
-  if (basePath && pathname === basePath)
-    return res.writeHead(308, { Location: basePath + "/" }).end();
-  if (!pathname.startsWith(basePath + "/")) return res.writeHead(404).end();
-  const path = pathname.slice(basePath.length);
-  if (!path.startsWith("/auth/")) return handler(req, res, path);
-  res.setHeader("Content-Type", "application/json");
-  res.setHeader("Cache-Control", "no-store");
-  try {
-    const n = await identity(req);
-    if (path === "/auth/me" && req.method === "GET")
-      return res.end(JSON.stringify({ name: n || null }));
-    check(
-      req.method === "POST" &&
-        originOK(req) &&
-        req.headers["content-type"]?.startsWith("application/json"),
-      "invalidRequest",
+const server = http.createServer(
+  { requestTimeout: 15000, headersTimeout: 10000, maxHeaderSize: 16384 },
+  async (req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Security-Policy",
+      "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
     );
-    if (path === "/auth/logout") {
-      res.setHeader(
-        "Set-Cookie",
-        `session=; HttpOnly; Path=${cookiePath}; SameSite=Strict; Max-Age=0`,
-      );
-      return res.end("{}");
-    }
-    const ip = req.socket.remoteAddress,
-      now = Date.now(),
-      a = attempts.get(ip);
-    if (!a || now > a.until) attempts.set(ip, { count: 0, until: now + 60000 });
-    check(++attempts.get(ip).count <= 40, "rateLimit");
-    let body = "";
-    for await (const chunk of req) {
-      body += chunk;
-      check(body.length <= 8192, "invalidRequest");
-    }
-    const { username, password, current } = JSON.parse(body);
-    check(
-      typeof password === "string" &&
-        password.length >= 6 &&
-        password.length <= 1024,
-      "credentials",
-    );
-    const user = path === "/auth/password" ? n : username;
-    check(
-      typeof user === "string" && /^[A-Za-z0-9_]{2,32}$/.test(user),
-      "credentials",
-    );
-    if (path === "/auth/signup") {
-      const hash = await Bun.password.hash(password);
-      check(!users.has(user), "unavailable");
-      users.set(user, { hash, version: randomUUID() });
-    } else {
-      const entry = users.get(user);
+    res.setHeader("Referrer-Policy", "same-origin");
+    const pathname = req.url.split("?")[0];
+    if (basePath && pathname === basePath)
+      return res.writeHead(308, { Location: basePath + "/" }).end();
+    if (!pathname.startsWith(basePath + "/")) return res.writeHead(404).end();
+    const path = pathname.slice(basePath.length);
+    if (!path.startsWith("/auth/")) return handler(req, res, path);
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+    let admitted = false;
+    try {
+      const n = await identity(req);
+      if (path === "/auth/me" && req.method === "GET")
+        return res.end(JSON.stringify({ name: n || null }));
       check(
-        entry &&
-          (await Bun.password.verify(
-            path === "/auth/password" ? current : password,
-            entry.hash,
-          )),
+        req.method === "POST" &&
+          originOK(req) &&
+          req.headers["content-type"]?.startsWith("application/json"),
+        "invalidRequest",
+      );
+      if (path === "/auth/logout") {
+        res.setHeader("Set-Cookie", `session=; ${cookieAttributes}; Max-Age=0`);
+        return res.end("{}");
+      }
+      const proxyIp = req.headers["x-real-ip"];
+      const ip =
+          publicOrigin && isIP(proxyIp ?? "")
+            ? proxyIp
+            : req.socket.remoteAddress,
+        now = Date.now(),
+        a = attempts.get(ip);
+      if (!a || now > a.until)
+        attempts.set(ip, { count: 0, until: now + 60000 });
+      check(++attempts.get(ip).count <= 40, "rateLimit");
+      // Limit simultaneous password hashes across clients as well as per-IP attempts.
+      check(authInFlight < 4, "rateLimit");
+      authInFlight++;
+      admitted = true;
+      let body = "";
+      for await (const chunk of req) {
+        body += chunk;
+        check(body.length <= 8192, "invalidRequest");
+      }
+      const { username, password, current } = JSON.parse(body);
+      check(
+        typeof password === "string" &&
+          password.length >= 6 &&
+          password.length <= 1024,
         "credentials",
       );
-      if (path === "/auth/password") {
+      const user = path === "/auth/password" ? n : username;
+      check(
+        typeof user === "string" && /^[A-Za-z0-9_]{2,32}$/.test(user),
+        "credentials",
+      );
+      if (path === "/auth/signup") {
         const hash = await Bun.password.hash(password);
-        check(users.get(user) === entry, "credentials");
+        check(!users.has(user), "unavailable");
         users.set(user, { hash, version: randomUUID() });
-        sockets.get(user)?.close(4002, "reauthenticate");
-      } else check(path === "/auth/login", "invalidRequest");
+      } else {
+        const entry = users.get(user);
+        check(
+          entry &&
+            (await Bun.password.verify(
+              path === "/auth/password" ? current : password,
+              entry.hash,
+            )),
+          "credentials",
+        );
+        if (path === "/auth/password") {
+          const hash = await Bun.password.hash(password);
+          check(users.get(user) === entry, "credentials");
+          users.set(user, { hash, version: randomUUID() });
+          sockets.get(user)?.close(4002, "reauthenticate");
+        } else check(path === "/auth/login", "invalidRequest");
+      }
+      if (path !== "/auth/login")
+        save(".data/users.json", Object.fromEntries(users));
+      const token = await new SignJWT({ v: users.get(user).version })
+        .setProtectedHeader({ alg: "HS256" })
+        .setSubject(user)
+        .setExpirationTime("30d")
+        .sign(secret);
+      res.setHeader(
+        "Set-Cookie",
+        `session=${token}; ${cookieAttributes}; Max-Age=2592000`,
+      );
+      res.end(JSON.stringify({ name: user }));
+    } catch (e) {
+      res.statusCode = e.message === "rateLimit" ? 429 : 400;
+      res.end(
+        JSON.stringify({
+          error: ["credentials", "unavailable", "rateLimit"].includes(e.message)
+            ? e.message
+            : "invalidRequest",
+        }),
+      );
+    } finally {
+      if (admitted) authInFlight--;
     }
-    if (path !== "/auth/login")
-      save(".data/users.json", Object.fromEntries(users));
-    const token = await new SignJWT({ v: users.get(user).version })
-      .setProtectedHeader({ alg: "HS256" })
-      .setSubject(user)
-      .setExpirationTime("30d")
-      .sign(secret);
-    res.setHeader(
-      "Set-Cookie",
-      "session=" +
-        token +
-        `; Path=${cookiePath}; HttpOnly; SameSite=Strict; Max-Age=2592000` +
-        (process.env.SECURE_COOKIE === "1" ? "; Secure" : ""),
-    );
-    res.end(JSON.stringify({ name: user }));
-  } catch (e) {
-    res.statusCode = e.message === "rateLimit" ? 429 : 400;
-    res.end(
-      JSON.stringify({
-        error: ["credentials", "unavailable", "rateLimit"].includes(e.message)
-          ? e.message
-          : "invalidRequest",
-      }),
-    );
-  }
-});
+  },
+);
 const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
 server.on("upgrade", async (req, socket, head) => {
   if (req.url !== basePath + "/ws") return socket.destroy();
-  const n = await identity(req);
-  if (!n || !originOK(req)) {
+  const n = originOK(req) ? await identity(req) : undefined;
+  if (!n) {
     socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     return;
   }
@@ -513,6 +550,6 @@ setInterval(() => {
       broadcast();
     }
 }, 250);
-server.listen(port, "0.0.0.0", () =>
-  console.log("Mahjong listening on " + port),
+server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () =>
+  console.log(`Mahjong listening on ${port} at ${basePath || ""}/`),
 );

@@ -588,3 +588,107 @@ button[aria-current],
   flex-wrap: wrap;
   margin-inline-start: auto;
 }
+
+.active .current-seat b {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #ffedba;
+  color: #243b50;
+}
+.rivers .river {
+  min-width: 0;
+  padding: 0.55rem;
+  border: 1px solid #acc0c54d;
+  border-radius: 0.45rem;
+  background: #102b40a8;
+}
+.river-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+  overflow-wrap: anywhere;
+}
+.river-score {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.missing-suit,
+.win-mark {
+  color: #ffedba;
+  font-size: 0.8em;
+}
+.discard-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  min-height: 2.15rem;
+  padding-block: 0.3rem;
+}
+.meld-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-top: 1px solid #acc0c54d;
+  padding-top: 0.35rem;
+}
+.meld-group {
+  display: inline-flex;
+  gap: 0.14rem;
+  padding: 0.14rem 0.22rem 0.22rem;
+  border-radius: 0.25rem;
+  background: #091e30;
+}
+.rivers .tile,
+.tile-back {
+  width: clamp(20px, 2.3vw, 32px);
+  margin: 0;
+}
+.tile-back {
+  aspect-ratio: 3/4;
+  background: #c09d62;
+  border: 2px solid #ecd4a6;
+  border-radius: 4px;
+  box-shadow: 0 2px #7d6742;
+}
+.round-result {
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid #a5afb6;
+  border-top: 4px solid #ba9862;
+  border-radius: 0.65rem;
+  background: #fffef8;
+}
+.round-result h2 {
+  margin: 0 0 0.75rem;
+}
+.round-result time {
+  font: inherit;
+  font-size: 0.75em;
+}
+.round-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  gap: 0.45rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.round-scores li {
+  display: grid;
+  align-content: start;
+  gap: 0.14rem;
+  padding: 0.55rem;
+  background: #e9edf0;
+  border-radius: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.round-scores strong {
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+}
+.round-scores .winner {
+  background: #f3e3be;
+  color: #433018;
+}

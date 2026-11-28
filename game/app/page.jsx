@@ -3,6 +3,7 @@ import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
+import { RoundResult } from "./round-result";
 import { Audit } from "./audit";
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
@@ -277,11 +278,7 @@ export default function Page() {
             <section>
               <div className="table-heading">
                 <div>
-                  <p>
-                    {g && !g.version
-                      ? tr("Sichuan Blood River", "四川血流成河")
-                      : tr("Sichuan Blood Battle", "四川血战到底")}
-                  </p>
+                  <p>{tr("Sichuan Blood Battle", "四川血战到底")}</p>
                   <h1>
                     {tr("Table", "牌桌")} {room.id}
                   </h1>
@@ -303,7 +300,14 @@ export default function Page() {
               </div>
               <div className={g ? "felt active" : "felt"}>
                 {room.seats.map((n, i) => (
-                  <div className={"seat s" + i} key={i}>
+                  <div
+                    className={
+                      "seat s" +
+                      i +
+                      (g?.players[g.turn].name === n ? " current-seat" : "")
+                    }
+                    key={i}
+                  >
                     {n ? (
                       <>
                         <b>{n}</b>
@@ -311,10 +315,9 @@ export default function Page() {
                           tr(" (offline)", "（离线）")}
                       </>
                     ) : (
-                      button(
-                        tr("Sit here", "入座"),
-                        () => act("seat", { seat: i }),
-                        !!g,
+                      !g &&
+                      button(tr("Sit here", "入座"), () =>
+                        act("seat", { seat: i }),
                       )
                     )}
                   </div>
@@ -327,8 +330,6 @@ export default function Page() {
                         {g.remaining} {tr("tiles left", "张剩余")} ·{" "}
                         {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
                       </div>
-                      {g.players[g.turn].name}{" "}
-                      {g.dealer === g.turn && tr("· Dealer", "· 庄家")}
                       {g.phase === "claim" && (
                         <>
                           {g.claimKind === "addedKong" &&
@@ -343,28 +344,70 @@ export default function Page() {
                 </div>
                 {g && (
                   <div className="rivers">
-                    {" "}
                     {g.players.map((p) => (
-                      <article key={p.name}>
-                        <b>{p.name}</b> · {p.score} {tr("pts", "分")} ·{" "}
-                        {p.count} {tr("in hand", "张手牌")}{" "}
-                        {p.missing !== null &&
-                          " · " + tr("Missing ", "缺") + suits[p.missing]}
-                        <div>
-                          {tr("Discards", "牌河")}{" "}
+                      <article className="river" key={p.name}>
+                        <div className="river-heading">
+                          <b>{p.name}</b>
+                          {p.missing != null && (
+                            <span
+                              className="missing-suit"
+                              title={tr("Missing suit", "定缺")}
+                            >
+                              {suits[p.missing]}
+                            </span>
+                          )}
+                          {(p.win || p.wins.length > 0) && (
+                            <span className="win-mark">
+                              {tr("Won", "已胡")}
+                            </span>
+                          )}
+                          <strong
+                            className="river-score"
+                            aria-label={tr("Score ", "得分 ") + p.score}
+                          >
+                            {p.score > 0 ? "+" : ""}
+                            {p.score}
+                          </strong>
+                        </div>
+                        <div
+                          className="discard-grid"
+                          role="group"
+                          aria-label={tr("Discards", "牌河")}
+                        >
                           {p.river.map((t, i) => tile(t, i))}
                         </div>
-                        {p.melds.map((m, i) => (
-                          <span key={i}>
-                            {m.size === 4 ? labels.kong : labels.pung}{" "}
-                            {m.tile == null
-                              ? tr("Concealed ×4", "暗杠 ×4")
-                              : tile(m.tile, i)}
-                          </span>
-                        ))}
-                        {(p.win || p.wins.length > 0) && (
-                          <div>
-                            {labels.win} {p.wins.map((t, i) => tile(t, i))}
+                        {p.melds.length > 0 && (
+                          <div
+                            className="meld-area"
+                            role="group"
+                            aria-label={tr("Melds", "副露")}
+                          >
+                            {p.melds.map((m, i) => (
+                              <div
+                                className="meld-group"
+                                key={i}
+                                role="group"
+                                aria-label={
+                                  m.tile == null
+                                    ? tr("Concealed kong", "暗杠")
+                                    : m.size === 4
+                                      ? labels.kong
+                                      : labels.pung
+                                }
+                              >
+                                {Array.from({ length: m.size }, (_, j) =>
+                                  m.tile == null ? (
+                                    <span
+                                      className="tile-back"
+                                      aria-hidden="true"
+                                      key={j}
+                                    />
+                                  ) : (
+                                    tile(m.tile, j)
+                                  ),
+                                )}
+                              </div>
+                            ))}
                           </div>
                         )}
                       </article>
@@ -498,11 +541,13 @@ export default function Page() {
                     button(tr("Leave room", "离开房间"), () => act("leave"))}
                 </div>
               </div>
-              <Audit game={room.last} tr={tr} tile={tile} />
-              {room.last && (
-                <p>
-                  {tr("Winner", "胜者")} · {room.last.winners.join(", ")}
-                </p>
+              {!g && room.last && (
+                <RoundResult
+                  record={room.last}
+                  tr={tr}
+                  tile={tile}
+                  heading={tr("Round complete", "本局结束")}
+                />
               )}
             </section>
           ) : view === "rooms" ? (
@@ -554,15 +599,20 @@ export default function Page() {
                 <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
               )}
               {state.records.map((r) => (
-                <article key={r.start + "-" + r.id}>
-                  <b>#{r.id}</b> · {date(r.start)} — {date(r.end)} (
-                  {Math.round((r.end - r.start) / 1000)}s)
-                  <p>
-                    {r.players.map((n, i) => n + " " + r.scores[i]).join(" · ")}
-                  </p>
-                  {tr("Winner", "胜者")} · {r.winners.join(", ")}
-                  <Audit game={r} tr={tr} tile={tile} />
-                </article>
+                <RoundResult
+                  key={r.start + "-" + r.id}
+                  record={r}
+                  tr={tr}
+                  tile={tile}
+                  heading={
+                    <>
+                      #{r.id}{" "}
+                      <time dateTime={new Date(r.end).toISOString()}>
+                        {date(r.end)}
+                      </time>
+                    </>
+                  }
+                />
               ))}
             </section>
           ) : view === "rules" ? (
