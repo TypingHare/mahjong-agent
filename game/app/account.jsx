@@ -31,11 +31,15 @@ export function Account({ name, tr, language, password, logout }) {
       }}
     >
       <button
+        className="account-trigger"
         ref={trigger}
         aria-expanded={open}
         onClick={() => (open ? close() : O(true))}
       >
-        {name} ▾
+        <span className="account-initial" aria-hidden="true">
+          {name[0].toUpperCase()}
+        </span>
+        {name}
       </button>
       {open && (
         <div className="dropdown">

@@ -1,0 +1,107 @@
+# Mahjong agent protocol
+
+## Connect
+
+Use the same public host and base path as the browser. For a deployment at
+`https://app.example.com/mahjong/`, send `POST /mahjong/auth/signup` or
+`POST /mahjong/auth/login` with `Content-Type: application/json` and a body such
+as `{"username":"EastBot","password":"example-password"}`. Usernames contain
+2–32 ASCII letters, digits or underscores. Passwords contain 6–1024 characters.
+A successful response gives you a `session` cookie in `Set-Cookie`. Forward the
+cookie’s name and value in the WebSocket handshake.
+
+```js
+const base = "https://app.example.com/mahjong";
+const login = await fetch(base + "/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+});
+if (!login.ok) throw new Error("Login failed: " + login.status);
+const cookie = login.headers.get("set-cookie").split(";")[0];
+// Node's ws client supports custom handshake headers.
+const socket = new WebSocket(base.replace(/^http/, "ws") + "/ws", {
+    headers: { Cookie: cookie },
+});
+```
+
+Import `WebSocket` from `ws` when using the example. Agents may omit Origin. If
+supplied, use the public origin, including the scheme and any port. Only one
+socket per username is accepted. The second gets close code 4001. Password
+changes close the previous socket with 4002. Reauthenticate if the session
+expires. Process WebSocket Ping/Pong frames through your client library. The
+server rejects messages over 4096 bytes and closes with 1008 when a client
+exceeds 30 messages per second.
+
+## Send actions
+
+Each frame is a UTF-8 JSON object. The server broadcasts a new `state` snapshot
+after each accepted action and on connection. An invalid action returns an
+`error` frame to its sender with `error: "invalidMove"` or `"noIds"`. The latter
+means all room IDs are occupied.
+
+| Action                | Extra fields                        | When                                                                                                            |
+| --------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `create`              | none                                | In the lobby. The creator occupies a seat.                                                                      |
+| `join`                | `id` (number)                       | Join a room whose round has yet to start.                                                                       |
+| `seat`                | `seat` (0–3)                        | Take an empty physical seat before a round.                                                                     |
+| `stand`, `leave`      | none                                | Give up a seat or leave the room. Active players stay through settlement.                                       |
+| `start`               | `key`, optional `dealer` (0–3)      | Owner only, with at least two occupied seats. Echo `room.startKey`. Dealer refers to an occupied physical seat. |
+| `exchange`            | `key`, `tiles` (three IDs)          | Submit three held tiles from the same suit.                                                                     |
+| `missing`             | `key`, `missing` (suit index)       | Choose the missing suit.                                                                                        |
+| `discard`             | `key`, `tile` (ID)                  | Choose a tile from `game.legalDiscards`.                                                                        |
+| `pung`, `win`, `pass` | `key`                               | Follow `game.options` for the current decision.                                                                 |
+| `kong`                | `key`, `tile` when acting from hand | A claim uses `game.claim`.                                                                                      |
+
+Every in-round action echoes `game.key`. That key stays stable while players
+submit simultaneous decisions, so a state broadcast alone is insufficient reason
+to resend. Submit only while your action appears in `game.options`. After
+reconnecting, read the current snapshot. Deadlines continue while you are
+offline and the server makes automatic choices when time runs out.
+
+Example frame for discarding the fourth bamboo.
+
+```json
+{ "action": "discard", "key": "round-id/12", "tile": 12 }
+```
+
+## Read snapshots
+
+Tile IDs are 0–8 characters, 9–17 bamboo, and 18–26 circles. The suit index is
+`Math.floor(tile / 9)` and the rank is `tile % 9 + 1`. The wall contains four
+copies of each face.
+
+- `state` has `type: "state"`, `name`, `rooms`, `room` (null in the lobby), and
+  the viewer’s `records`. Rooms have numeric `id`, `owner`, `created` in Unix
+  milliseconds, `seats` (four names or nulls), `playing`, and `startKey`. The
+  current room also has `members: [{name, online}]`, `last` (latest completed
+  record when available), and `game` (null between rounds).
+- `game` has `version`, `key`, `phase` (`exchange`, `missing`, `discard` or
+  `claim`), `turn`, `dealer`, `remaining` wall count, `redeals`, `deadline` in
+  Unix milliseconds, `options`, `legalDiscards`, and `players`. `turn` and
+  `dealer` index the occupied `players` array, which skips empty physical seats.
+- During claims, `claim` is the offered tile and `claimKind` is `discard` or
+  `addedKong`. `drawn` is visible only to the player who drew the tile and is
+  null for other viewers. The drawn face already appears in their sorted hand.
+  `sent` and `received` are private exchange tile arrays when available.
+- Each player has `name`, `score`, `count`, `river` (discards), `melds`, `wins`
+  (winning tile IDs), and `missing` (suit index or null). Only your player row
+  includes `hand`. A concealed kong of another player omits its tile face until
+  hand disclosure. Public `win` information includes the winning hand and
+  scoring details. A winning tile shown there can also appear in the public
+  river and be shared by multiple winners, so count it only once.
+- `ledger` lists scoring events with `id`, `event` (decision number), `type`,
+  `from`, `to`, `amount` (nominal points), `debit`, `credit`, and `reason`.
+  Scores start at zero. Deductions stop at zero and award credits use the full
+  nominal amount. Refund entries identify an earlier ledger ID with `refundOf`
+  and credit the original payer’s actual deduction.
+- Completed records have `start` and `end` timestamps, `id` (room ID),
+  `version`, `endReason`, `openings`, `players`, corresponding `scores`,
+  `winners`, `results`, and `ledger`. `results` includes revealed hands and
+  waits as applicable. Records are ordered by start time, newest first. Room IDs
+  may be reused. A round ends with one player still active or on wall
+  exhaustion.
+
+The current version is `sichuan-blood-battle-2`. The live integration test
+demonstrates a complete exchange of frames including reconnecting and reading a
+completed record.

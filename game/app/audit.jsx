@@ -95,7 +95,25 @@ export function Audit({ game, tr, tile }) {
                     {payment.refundOf ? tr("Refund", "退税") + " · " : ""}
                     {text(payment.reason)}
                   </small>
-                  <b>{payment.amount}</b>
+                  <b>
+                    {payment.debit === payment.credit ? (
+                      payment.credit
+                    ) : (
+                      <span
+                        aria-label={
+                          tr("Debited", "扣分") +
+                          " " +
+                          payment.debit +
+                          " · " +
+                          tr("Credited", "加分") +
+                          " " +
+                          payment.credit
+                        }
+                      >
+                        {payment.debit} → {payment.credit}
+                      </span>
+                    )}
+                  </b>
                 </li>
               ))}
             </ul>

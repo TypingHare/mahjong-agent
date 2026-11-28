@@ -21,8 +21,24 @@ writeFileSync(
       start: Date.UTC(2026, 10, 27, 12),
       end: Date.UTC(2026, 10, 27, 12, 1),
       players: ["Dealer", "Guest", "North"],
-      scores: [2, 2, -4],
+      scores: [2, 2, 0],
       winners: ["Dealer", "Guest"],
+      ledger: [],
+      results: [],
+    },
+  }),
+);
+// This round started first but finished last and reuses the same room ID.
+writeFileSync(
+  dir + "/.data/games/20261126-120000_1234.json",
+  JSON.stringify({
+    record: {
+      id: 1234,
+      start: Date.UTC(2026, 10, 26, 12),
+      end: Date.UTC(2026, 10, 27, 13),
+      players: ["Dealer", "Guest"],
+      scores: [4, 0],
+      winners: ["Dealer"],
       ledger: [],
       results: [],
     },
@@ -64,16 +80,20 @@ try {
   const a = await account("Dealer"),
     b = await account("Guest");
   await a.getByRole("button", { name: "Records" }).click();
-  const result = a.locator(".round-result");
+  const results = a.locator(".round-result");
+  await results.nth(1).waitFor();
+  assert.match(await results.first().locator("h2").textContent(), /^#1 /);
+  assert.match(await results.nth(1).locator("h2").textContent(), /^#2 /);
+  const result = results.first();
   await result.waitFor();
   assert.deepEqual(
     await result.locator(".round-scores strong").allTextContents(),
-    ["+2", "+2", "-4"],
+    ["2", "2", "0"],
   );
   assert.equal(await result.locator(".winner").count(), 2);
   assert.match(
     await result.locator("time").textContent(),
-    /\w+ \d{1,2}, \d{4} \| \d{1,2}:\d{2} [ap]\.m\./,
+    /Nov \d{1,2}, \d{4} \| \d{1,2}:\d{2} [ap]\.m\./,
   );
   const accordion = result.getByRole("button", { name: "Hands and payments" });
   assert.equal(await accordion.getAttribute("aria-expanded"), "false");
@@ -83,6 +103,18 @@ try {
   await accordion.press("Enter");
   assert.equal(await accordion.getAttribute("aria-expanded"), "false");
   await a.getByRole("button", { name: "Rulebook" }).click();
+  const tileGuide = a.locator(".tile-guide");
+  await tileGuide.waitFor();
+  assert.equal(await tileGuide.locator("li").count(), 27);
+  assert.deepEqual(
+    await tileGuide
+      .locator("img")
+      .evaluateAll((images) =>
+        images.map((img) => Number(img.src.match(/(\d+)\.svg$/)[1])),
+      ),
+    Array.from({ length: 27 }, (_, index) => index),
+  );
+  await a.getByRole("button", { name: "Opening exchange" }).click();
   const lesson = a.locator(".lessonDemo");
   await lesson.getByRole("button", { name: "Pass the tiles" }).click();
   const viewport = a.viewportSize();
@@ -125,16 +157,16 @@ try {
   for (let i = 0; i < 3; i++)
     await lesson.getByRole("button", { name: "Next transfer" }).click();
   assert.deepEqual(await lesson.locator(".balances strong").allTextContents(), [
-    "-32",
+    "0",
     "24",
     "8",
     "0",
   ]);
-  await a.getByRole("button", { name: /Dealer ▾/ }).click();
+  await a.getByRole("button", { name: "Dealer", exact: true }).click();
   await a.getByRole("button", { name: /Language/ }).hover();
   await a.getByRole("button", { name: "简体中文" }).click();
   await a.getByRole("heading", { name: "流局结算" }).waitFor();
-  await a.getByRole("button", { name: /Dealer ▾/ }).click();
+  await a.getByRole("button", { name: "Dealer", exact: true }).click();
   await a.getByRole("button", { name: /语言/ }).hover();
   await a.getByRole("button", { name: "English" }).click();
   await a.getByRole("button", { name: "Rooms", exact: true }).click();
@@ -227,10 +259,12 @@ try {
     playedHand,
     playedHand.toSorted((x, y) => x - y),
   );
-  assert.equal(
-    await drawn.getAttribute("aria-pressed"),
-    String(playedHand.every((face) => face >= 9)),
-  );
+  const selected = b.locator('.rack button[aria-pressed="true"]');
+  await selected.waitFor();
+  const expectedSuit = playedHand.some((face) => face < 9);
+  if (expectedSuit)
+    assert.ok((await selected.getAttribute("title")).includes("Characters"));
+  else assert.equal(await drawn.getAttribute("aria-pressed"), "true");
   const board = b.locator(".game-board");
   assert.equal(await board.getByText("Guest", { exact: true }).count(), 1);
   assert.equal(await board.locator(".board-seat-1 .turn-timer").count(), 1);
@@ -238,7 +272,7 @@ try {
 
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();
-  await b.getByRole("button", { name: /Guest ▾/ }).click();
+  await b.getByRole("button", { name: "Guest", exact: true }).click();
   await b.getByRole("button", { name: /Language/ }).hover();
   await b.getByRole("button", { name: "简体中文" }).click();
   await b.getByRole("heading", { name: /牌桌/ }).waitFor();

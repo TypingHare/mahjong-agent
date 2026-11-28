@@ -15,9 +15,6 @@ import {
 import { WebSocketServer } from "ws";
 import { SignJWT, jwtVerify } from "jose";
 import * as battle from "./lib/engine.js";
-import * as legacy from "./lib/legacy.js";
-// Resume unversioned saves with the engine that wrote them.
-const engine = (g) => (g.version === battle.VERSION ? battle : legacy);
 
 function number(key, max) {
   const v = process.env[key];
@@ -102,16 +99,14 @@ function archive(r) {
     endReason: g.end,
     ledger: g.ledger,
     openings: g.openings?.length,
-    results: g.version
-      ? g.players.map((p) => ({
-          name: p.name,
-          win: p.win,
-          status: p.status,
-          waits: p.waits,
-          hand: g.end === "wall" ? p.hand : undefined,
-          melds: g.end === "wall" ? p.melds : undefined,
-        }))
-      : undefined,
+    results: g.players.map((p) => ({
+      name: p.name,
+      win: p.win,
+      status: p.status,
+      waits: p.waits,
+      hand: g.end === "wall" ? p.hand : undefined,
+      melds: g.end === "wall" ? p.melds : undefined,
+    })),
     start: r.started,
     end,
     players: g.players.map((p) => p.name),
@@ -229,7 +224,7 @@ function command(n, m) {
     default:
       check(r?.game);
       advance(r, () =>
-        engine(r.game).act(
+        battle.act(
           r.game,
           r.game.players.findIndex((p) => p.name === n),
           m,
@@ -250,7 +245,7 @@ function snapshot(n) {
     rooms: rooms.map(summary),
     records: records
       .filter((x) => x.players.includes(n))
-      .sort((a, b) => b.end - a.end),
+      .sort((a, b) => b.start - a.start || b.end - a.end || a.id - b.id),
     room: r
       ? {
           ...summary(r),
@@ -273,17 +268,17 @@ function snapshot(n) {
                     : "discard"
                   : null,
                 version: g.version,
-                key: g.version ? battle.key(g) : undefined,
+                key: battle.key(g),
                 dealer: g.dealer,
                 redeals: g.openings ? g.openings.length - 1 : 0,
                 ledger: g.ledger,
                 sent: g.players[i]?.exchange,
                 received: g.players[i]?.received,
                 legalDiscards:
-                  g.version && g.turn === i && g.phase === "discard"
+                  g.turn === i && g.phase === "discard"
                     ? g.players[i].hand
                     : [],
-                options: engine(g).options(g, i),
+                options: battle.options(g, i),
                 players: g.players.map((p, j) => ({
                   name: p.name,
                   score: p.score,
@@ -564,9 +559,9 @@ setInterval(() => {
       const g = r.game,
         waiting = g.players
           .map((_, i) => i)
-          .filter((i) => engine(g).options(g, i).length);
+          .filter((i) => battle.options(g, i).length);
       advance(r, () => {
-        for (const i of waiting) engine(g).automatic(g, i);
+        for (const i of waiting) battle.automatic(g, i);
       });
       if (r.game) deadline(r);
       persist();

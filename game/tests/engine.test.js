@@ -51,6 +51,7 @@ test("last discard pays all winners before deciding whether to settle the wall",
   g.wall = [];
   g.source = "draw";
   g.players[0].hand = [10];
+  g.players[0].score = 2;
   g.players.slice(1).forEach((p) => {
     p.missing = 2;
     p.hand = [...ready];
@@ -59,7 +60,12 @@ test("last discard pays all winners before deciding whether to settle the wall",
   const token = key(g);
   [3, 1, 2].forEach((i) => move(g, i, "win"));
   expect(g.end).toBe("threeWins");
-  expect(g.ledger.map((l) => l.amount)).toEqual([1, 1, 1]);
+  expect(g.ledger.map((l) => [l.debit, l.credit])).toEqual([
+    [1, 1],
+    [1, 1],
+    [0, 1],
+  ]);
+  expect(g.players.map((p) => p.score)).toEqual([0, 1, 1, 1]);
   expect(g.players[0].river).toEqual([10]);
   expect(() => act(g, 2, { action: "win", key: token })).toThrow();
 });
@@ -76,10 +82,18 @@ test("wall settlement refunds the original payer even after winning", () => {
   c.hand = [0];
   c.missing = 2;
   d.win = {};
-  d.score = -2;
   a.score = 2;
   g.ledger = [
-    { id: 1, type: "kong", from: "D", to: "A", amount: 2, reason: "concealed" },
+    {
+      id: 1,
+      type: "kong",
+      from: "D",
+      to: "A",
+      amount: 2,
+      debit: 1,
+      credit: 2,
+      reason: "concealed",
+    },
   ];
   move(g, 0, "discard", { tile: 18 });
   expect(
@@ -90,6 +104,8 @@ test("wall settlement refunds the original payer even after winning", () => {
     ["pig", "A", "C", 16],
     ["ready", "C", "B", 1],
   ]);
+  expect(g.ledger[1]).toMatchObject({ debit: 2, credit: 1, refundOf: 1 });
+  expect(g.players.map((p) => p.score)).toEqual([0, 17, 15, 1]);
 });
 test("robbed kong preserves the pung and produces only winning payments", () => {
   const g = fresh();
@@ -109,15 +125,18 @@ test("robbed kong preserves the pung and produces only winning payments", () => 
   expect(g.ledger.map((l) => l.amount)).toEqual([2]);
   expect(g.turn).toBe(2);
 });
-test("complete games conserve score, reach settlement and never force a win", () => {
+test("complete games keep points nonnegative and reconcile with the ledger", () => {
   for (let r = 0; r < 40; r++) {
     const g = fresh();
     for (let n = 0; n < 500 && g.phase !== "finished"; n++) {
       const i = g.players.findIndex((_, i) => options(g, i).length);
       automatic(g, i);
+      expect(g.players.every((p) => p.score >= 0)).toBe(true);
     }
     expect(g.end).toBe("wall");
-    expect(g.players.reduce((s, p) => s + p.score, 0)).toBe(0);
+    expect(g.players.reduce((s, p) => s + p.score, 0)).toBe(
+      g.ledger.reduce((sum, entry) => sum + entry.credit - entry.debit, 0),
+    );
   }
 });
 

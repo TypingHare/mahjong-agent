@@ -4,7 +4,7 @@ import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
-import { RoundResult, signedScore } from "./round-result";
+import { RoundResult } from "./round-result";
 import { Audit } from "./audit";
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
@@ -114,11 +114,14 @@ export default function Page() {
   // Identical tiles are interchangeable. Highlight one copy in suit order.
   const drawnIndex =
     g?.drawn != null && idx === g.turn ? hand.lastIndexOf(g.drawn) : -1;
+  const missingIndex = hand.findIndex(
+    (face) => Math.floor(face / 9) === player.missing,
+  );
   const preselected =
-    drawnIndex !== -1 &&
-    g.options.includes("discard") &&
-    !hand.some((face) => Math.floor(face / 9) === player.missing)
-      ? drawnIndex
+    drawnIndex !== -1 && g.options.includes("discard")
+      ? missingIndex === -1 || Math.floor(g.drawn / 9) === player.missing
+        ? drawnIndex
+        : missingIndex
       : -1;
   const timerSeat = g
     ? g.phase === "discard" || me === -1
@@ -220,12 +223,10 @@ export default function Page() {
               <span
                 className="player-points"
                 role="status"
-                aria-label={
-                  tr("Your round points ", "本局得分 ") + signedScore(score)
-                }
+                aria-label={tr("Your round points ", "本局得分 ") + score}
               >
                 <img src={gameUrl("/tiles/points.svg")} alt="" />
-                {signedScore(score)}
+                {score}
               </span>
             )}
             <Account
@@ -407,7 +408,6 @@ export default function Page() {
                           className="river-score"
                           aria-label={tr("Score ", "得分 ") + p.score}
                         >
-                          {p.score > 0 ? "+" : ""}
                           {p.score}
                         </strong>
                       </div>
@@ -657,7 +657,7 @@ export default function Page() {
               {!state.records.length && (
                 <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
               )}
-              {state.records.map((r) => (
+              {state.records.map((r, index) => (
                 <RoundResult
                   key={r.start + "-" + r.id}
                   record={r}
@@ -666,7 +666,7 @@ export default function Page() {
                   tile={tile}
                   heading={
                     <>
-                      #{r.id}{" "}
+                      #{index + 1}{" "}
                       <time dateTime={new Date(r.end).toISOString()}>
                         {formatDate(r.end)}
                       </time>

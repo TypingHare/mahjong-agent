@@ -1,15 +1,11 @@
 import { Audit } from "./audit";
 
-export function signedScore(score) {
-  return score > 0 ? "+" + score : String(score);
-}
-
-// Rank ties by score and share one scale across the positive and negative bars.
+// Equal scores share a rank and every bar uses the same scale.
 export function RoundResult({ record, tr, tile, heading, name, onReplay }) {
   const scores = record.players
     .map((player, i) => ({ player, score: record.scores[i] }))
     .sort((a, b) => b.score - a.score);
-  const scale = Math.max(1, ...scores.map(({ score }) => Math.abs(score)));
+  const scale = Math.max(1, ...scores.map(({ score }) => score));
   return (
     <article className="round-result">
       <div className="result-heading">
@@ -37,11 +33,11 @@ export function RoundResult({ record, tr, tile, heading, name, onReplay }) {
               <b>{player}</b>
               <div className="score-meter" aria-hidden="true">
                 <div
-                  className={score < 0 ? "loss" : "gain"}
-                  style={{ width: (Math.abs(score) / scale) * 50 + "%" }}
+                  className="gain"
+                  style={{ width: (score / scale) * 100 + "%" }}
                 />
               </div>
-              <strong>{signedScore(score)}</strong>
+              <strong>{score}</strong>
             </li>
           );
         })}

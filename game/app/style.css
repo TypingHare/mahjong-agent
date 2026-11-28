@@ -295,10 +295,33 @@ button[aria-current],
 .account {
   position: relative;
 }
-.account > button {
-  border-radius: 2rem;
-  background: #233e59;
-  color: white;
+.account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(15rem, 52vw);
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: #263d51;
+  font-weight: 700;
+  text-align: start;
+}
+.account-trigger:hover:enabled,
+.account-trigger[aria-expanded="true"] {
+  background: #e0eaf0;
+  border-color: #acc0cd;
+}
+.account-initial {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22425a;
+  color: #fff7df;
+  font-size: 0.78em;
 }
 .dropdown,
 .languages {
@@ -677,28 +700,17 @@ button[aria-current],
   border-radius: 999px;
   background: #8397aa33;
 }
-.score-meter::after {
-  content: "";
-  position: absolute;
-  inset: -0.15rem auto -0.15rem 50%;
-  border-left: 1px solid currentColor;
-  opacity: 0.65;
-}
 .score-meter div {
   position: absolute;
   height: 100%;
   border-radius: inherit;
 }
 .score-meter .gain {
-  left: 50%;
+  left: 0;
   background: #7ddab8;
 }
 .winner .score-meter .gain {
   background: #946422;
-}
-.score-meter .loss {
-  right: 50%;
-  background: #f1a19b;
 }
 .audit-hands {
   display: grid;
@@ -969,4 +981,41 @@ button[aria-current],
     padding-inline: 0.09rem;
     gap: 0.07rem;
   }
+}
+
+.tile-guide {
+  display: grid;
+  gap: 0.55rem;
+}
+.tile-guide section {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  background: #ffffff10;
+  border-radius: 0.35rem;
+}
+.tile-guide h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9em;
+}
+.tile-guide ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(0.12rem, 0.6vw, 0.45rem);
+  padding: 0;
+  margin: 0;
+}
+.tile-guide li {
+  display: grid;
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.65rem, 1.3vw, 0.9rem);
+}
+.tile-guide img {
+  display: block;
+  width: 100%;
+  max-width: 2.65rem;
+  border-radius: 0.2rem;
+  background: #fffced;
+  box-shadow: 0 0.12rem #b7a680;
 }

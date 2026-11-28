@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { tiles, suit, count, evaluate } from "./scoring.js";
 export { suit };
-export const VERSION = "sichuan-blood-battle-1";
+export const VERSION = "sichuan-blood-battle-2";
 const sort = (h) => h.sort((a, b) => a - b);
 function check(ok) {
   if (!ok) throw Error("invalidMove");
@@ -63,7 +63,10 @@ export function deal(names, dealer = 0) {
 export function key(g) {
   return g.id + "/" + g.step;
 }
-function pay(g, type, from, to, amount, reason, refundOf) {
+// Keep the scoring award intact while limiting deductions to available points.
+function pay(g, type, from, to, amount, reason, refund) {
+  const debit = Math.min(from.score, amount);
+  const credit = refund ? refund.debit : amount;
   const id = g.ledger.length + 1;
   g.ledger.push({
     id,
@@ -73,10 +76,12 @@ function pay(g, type, from, to, amount, reason, refundOf) {
     to: to.name,
     amount,
     reason,
-    refundOf,
+    debit,
+    credit,
+    refundOf: refund?.id,
   });
-  from.score -= amount;
-  to.score += amount;
+  from.score -= debit;
+  to.score += credit;
 }
 // Freeze readiness before transferring funds. Refunds reference original kong
 // payments and can therefore credit a player who has already left play.
@@ -112,7 +117,7 @@ function finish(g, end) {
         byName(line.from),
         line.amount,
         line.reason,
-        line.id,
+        line,
       );
   }
   for (const p of active(g).filter((p) => p.status === "pig"))
