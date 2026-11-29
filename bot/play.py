@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 from websockets.sync.client import connect
 
-from policy import Policy, RULES
+from policy import Policy, SUPPORTED_RULES
 
 DEFAULT_URL = "https://app.jameschen.life/mahjong"
 
@@ -103,8 +103,11 @@ class RoomClient:
                       f"policy fallbacks={self.policy.fallbacks}", flush=True)
                 self.done = True
             return None
-        if game.get("version") != RULES or len(game["players"]) != 4:
-            raise RuntimeError(f"This bot requires four seats and {RULES}")
+        if game.get("version") not in SUPPORTED_RULES:
+            raise RuntimeError(f"Unsupported arena rules {game.get('version')!r}. "
+                               f"Supported versions: {', '.join(SUPPORTED_RULES)}")
+        if len(game["players"]) != 4:
+            raise RuntimeError("This bot requires four occupied seats")
         self.playing = True
         self.policy.observe(game)
         if not game["options"] or (self.last and self.last.get("key") == game["key"]):

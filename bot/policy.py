@@ -11,7 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "vendor" / "ebony72"))
 import strategyz0614 as ebony
 from utils.daque import daquex
 
-RULES = "sichuan-blood-battle-1"
+RULES = "sichuan-blood-battle-2"
+FORCED_CLEAR_RULES = "sichuan-blood-battle-1"
+SUPPORTED_RULES = (FORCED_CLEAR_RULES, RULES)
 # Arena suits: characters, bamboo, dots. Ebony suits: bamboo, characters, dots.
 SUITS = (1, 0, 2)
 
@@ -107,6 +109,7 @@ def unseen_counts(game, index):
 class PublicTable:
     def __init__(self, game, recent):
         self.seats = game["players"]
+        self.must_discard_missing = game["version"] == FORCED_CLEAR_RULES
         self.dqc = [SUITS[p["missing"]] for p in self.seats]
         self.numWl = game["remaining"]
         self.table = [to_ebony(t) for t in recent]
@@ -126,8 +129,11 @@ class PublicTable:
         discarded = Counter(SUITS[t // 9] for t in seat["river"])
         missing = self.dqc[index]
         weights = [1 / (1 + discarded[s]) for s in range(3)]
-        weights[missing] = (0 if any(s != missing for s in discarded)
-                            else 0.5 / (1 + discarded[missing]))
+        # Both versions require clearing the missing suit to win. Only v1 makes
+        # an off-suit discard evidence that the player had cleared it at that turn.
+        weights[missing] *= 0.5
+        if self.must_discard_missing and any(s != missing for s in discarded):
+            weights[missing] = 0
         scale = seat["count"] / sum(weights)
         return [w * scale for w in weights]
 
