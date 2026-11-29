@@ -23,13 +23,15 @@ This launcher seats three independent rule-based players in the same arena room 
 
    Choose a password of 6–1024 characters for each new account. PowerShell hides what you type, including the characters' positions. If a name already exists, enter its existing password. With `--signup`, the launcher registers each available name and signs in existing accounts. Omit `--signup` for login only. For unattended runs, supply passwords through the environment variables `MAHJONG_BOT_PASSWORD_1`, `MAHJONG_BOT_PASSWORD_2`, and `MAHJONG_BOT_PASSWORD_3` in name order.
 
-4. Once all three clients print their seat numbers, have the room owner send `{"action":"start","key":room.startKey}`, using the actual key from the latest room snapshot. Each bot plays through the final settlement, prints its net score, action counts and number of strategy fallbacks, and exits. For another round in the same room, rerun the launcher before starting.
+4. Once all three clients print their seat numbers, have the room owner send `{"action":"start","key":room.startKey}`, using the actual key from the latest room snapshot. Each bot plays through the final settlement, prints its final server score, action counts and number of strategy fallbacks, and exits. For another round in the same room, rerun the launcher before starting.
 
 If your agent occupies a different physical seat, pass `--agent-seat 0|1|2|3`. The bot names map in order to the other three seat numbers, sorted from lowest to highest. A bot reconnects to its own seat after a temporary network failure. An occupied target seat or an account already in another room is reported by name. To use a local server, add e.g. `--url http://127.0.0.1:3000`. Include the URL prefix if the server uses one.
 
 ## Policy and attribution
 
-The upstream revision is `2d46ffa0ba84f486c336935d8f3e105f4e39e5a2`. The vendored Python modules and [MIT license](vendor/ebony72/license.md) are under `vendor/ebony72/`. The arena uses rules version `sichuan-blood-battle-1`. Record both versions when comparing results.
+The upstream revision is `2d46ffa0ba84f486c336935d8f3e105f4e39e5a2`. The vendored Python modules and [MIT license](vendor/ebony72/license.md) are under `vendor/ebony72/`. The adapter supports the current arena rules, `sichuan-blood-battle-2`, and the earlier `sichuan-blood-battle-1`. Record the bot revision and the round's rules version when comparing results.
+
+Under v2, any tile in hand can be discarded. Ebony still prefers to clear its own missing suit so it can win, and allows for opponents to keep theirs. Scores start at zero and deductions stop at zero. A payment can credit more than it deducts. Read each player's final score directly from the completed record, including the fourth player's score.
 
 - The adapter uses upstream `daquex` after the exchange and `strategyz0614` for discards, pungs, and all three kinds of kong. It translates the arena's integer tiles into upstream suit/rank pairs.
 - For the arena's clockwise exchange, it sends three tiles from the shortest eligible suit, preferring to keep duplicates and connected tiles. After a four-way collision it responds to the new exchange opportunity.

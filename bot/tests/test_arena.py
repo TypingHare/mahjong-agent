@@ -18,10 +18,21 @@ BOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BOT))
 from websockets.sync.client import connect
 from play import RoomClient, authenticate
-from policy import RULES, exchange, to_arena, to_ebony, unseen_counts
+from policy import FORCED_CLEAR_RULES, RULES, PublicTable, exchange, to_arena, to_ebony, unseen_counts
 
 
 class AdapterTests(unittest.TestCase):
+    def test_off_suit_discard_can_leave_missing_tiles_in_v2(self):
+        # This player declared dots missing, then discarded a character.
+        player = {"missing": 2, "count": 13, "river": [0]}
+        game = {"phase": "discard", "remaining": 32, "players": [player]}
+        for version in (FORCED_CLEAR_RULES, RULES):
+            with self.subTest(version=version):
+                table = PublicTable({**game, "version": version}, [])
+                estimate = table.guess_color_distribution(0)
+                self.assertEqual(estimate[2] > 0, version == RULES)
+                self.assertAlmostEqual(sum(estimate), player["count"])
+
     def test_suits_and_shared_win_tile(self):
         self.assertEqual([to_ebony(i) for i in (0, 9, 18)], [[1, 1], [0, 1], [2, 1]])
         self.assertEqual([to_arena(to_ebony(i)) for i in range(27)], list(range(27)))
@@ -56,7 +67,8 @@ class AdapterTests(unittest.TestCase):
             port = sock.getsockname()[1]
         base = f"http://127.0.0.1:{port}/mahjong"
         env = dict(os.environ, PORT=str(port), BASE_PATH="/mahjong",
-                   TURN_SECONDS="30", CLAIM_SECONDS="20", DEBUG="0", SECURE_COOKIE="0",
+                   TURN_SECONDS="30", CLAIM_SECONDS="20", DEBUG="0", SECURE_COOKIE="1",
+                   PUBLIC_ORIGIN="https://mahjong.example.test",
                    JWT_SECRET="temporary-local-integration-secret-1234")
         with tempfile.TemporaryDirectory() as tmp:
             # The server requires a static entry page even for socket-only games.
@@ -102,9 +114,18 @@ class AdapterTests(unittest.TestCase):
                         # Detect turn timeouts even when the game completed successfully.
                         archive, = Path(tmp, ".data", "games").glob("*.json")
                         game = json.loads(archive.read_text(encoding="utf-8"))["game"]
-                        self.assertEqual(sum(p["score"] for p in game["players"]), 0)
+                        self.assertEqual(game["version"], RULES)
+                        balances = Counter()
+                        for entry in game["ledger"]:
+                            balances[entry["from"]] -= entry["debit"]
+                            balances[entry["to"]] += entry["credit"]
+                        for player in game["players"]:
+                            self.assertGreaterEqual(player["score"], 0)
+                            self.assertEqual(player["score"], balances[player["name"]])
                         for i in range(1, 4):
-                            match = re.search(rf"Ebony{i}: score=.*?actions sent=(\{{.*?\}})", output)
+                            score = balances[f"Ebony{i}"]
+                            match = re.search(rf"Ebony{i}: score={score}, actions sent=(\{{.*?\}})", output)
+                            self.assertIsNotNone(match, f"Missing settlement for Ebony{i}")
                             counts = ast.literal_eval(match.group(1))
                             for cmd in ("join", "seat"):
                                 counts.pop(cmd)
