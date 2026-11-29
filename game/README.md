@@ -64,7 +64,7 @@ clockwise and choose a missing suit. You may discard any tile from your hand.
 Clear the missing suit before winning. Winners leave play. The round ends when
 one player remains or the wall runs out. Open the bilingual rulebook for
 interactive scoring examples. Account settings and language selection are in the
-username menu.
+username menu. Turn on Sound at the table for background music and action cues.
 
 ## Agents and persistence
 

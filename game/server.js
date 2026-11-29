@@ -119,6 +119,7 @@ function archive(r) {
   });
   records.unshift(record);
   r.last = record;
+  r.lastSound = roundSound(g);
   r.game = null;
 }
 function deadline(r) {
@@ -234,6 +235,9 @@ function command(n, m) {
   persist();
   broadcast();
 }
+function roundSound(game) {
+  return { round: game.id, cues: game.cues ?? [] };
+}
 // Construct each snapshot for its recipient. The shuffled wall stays server-side.
 function snapshot(n) {
   const r = own(n),
@@ -254,6 +258,7 @@ function snapshot(n) {
             online: sockets.has(name),
           })),
           last: r.last,
+          sound: g ? roundSound(g) : r.lastSound,
           game: g
             ? {
                 phase: g.phase,

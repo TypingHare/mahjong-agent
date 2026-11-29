@@ -60,6 +60,12 @@ test("last discard pays all winners before deciding whether to settle the wall",
   const token = key(g);
   [3, 1, 2].forEach((i) => move(g, i, "win"));
   expect(g.end).toBe("threeWins");
+  expect(g.cues.map(({ kind }) => kind)).toEqual([
+    "discard",
+    "win",
+    "win",
+    "win",
+  ]);
   expect(g.ledger.map((l) => [l.debit, l.credit])).toEqual([
     [1, 1],
     [1, 1],
@@ -163,6 +169,10 @@ test("all three kong types collect exact payments and replace from the tail", ()
       move(g, 0, "kong", { tile: 4 });
     }
     expect(g.drawn).toBe(26);
+    expect(g.cues.slice(-2)).toMatchObject([
+      { kind: "kong" },
+      { kind: "draw" },
+    ]);
     expect(g.wall).toEqual([25]);
     expect(b.score).toBe(0);
     expect(g.ledger.map((l) => [l.from, l.to, l.amount])).toEqual(

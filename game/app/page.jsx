@@ -5,6 +5,8 @@ import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
 import { RoundResult } from "./round-result";
+import { GameTable } from "./table";
+import { TableAudio } from "./table-audio";
 import { Audit } from "./audit";
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
@@ -152,22 +154,30 @@ export default function Page() {
       {label}
     </button>
   );
-  function tile(t, i, fn, active = false, drawn = false) {
+  function tile(t, i, { onClick, active, drawn, match, offered } = {}) {
     const label = drawn
       ? tr("Just drawn", "刚摸到") + " · " + tileName(t)
-      : tileName(t);
+      : match
+        ? tr("Matching discard", "相同弃牌") + " · " + tileName(t)
+        : tileName(t);
     return (
       <button
         type="button"
         key={i}
         title={label}
         aria-label={label}
-        aria-pressed={active}
-        className={["tile", active && "selected", drawn && "drawn-tile"]
+        aria-pressed={onClick ? Boolean(active) : undefined}
+        className={[
+          "tile",
+          active && "selected",
+          drawn && "drawn-tile",
+          match && "tile-match",
+          offered && "tile-offered",
+        ]
           .filter(Boolean)
           .join(" ")}
-        disabled={!fn}
-        onClick={fn}
+        disabled={!onClick}
+        onClick={onClick}
       >
         <img src={gameUrl("/tiles/" + t + ".svg")} alt="" />
       </button>
@@ -311,9 +321,9 @@ export default function Page() {
         </section>
       ) : (
         <>
-          <nav>
-            {!room &&
-              [
+          {!room && (
+            <nav>
+              {[
                 ["rooms", "Rooms", "房间"],
                 ["records", "Records", "记录"],
                 ["rules", "Rulebook", "规则"],
@@ -326,11 +336,12 @@ export default function Page() {
                   {tr(a, b)}
                 </button>
               ))}
-          </nav>
+            </nav>
+          )}
           {!state ? (
             <p>{tr("Connecting…", "连接中…")}</p>
           ) : room && view !== "password" ? (
-            <section>
+            <section className={g ? "room-in-play" : undefined}>
               <div className="table-heading">
                 <div>
                   <p>{tr("Sichuan Blood Battle", "四川血战到底")}</p>
@@ -352,109 +363,52 @@ export default function Page() {
                     </dd>
                   </div>
                 </dl>
+                <TableAudio sound={room.sound} tr={tr} />
               </div>
               {g ? (
-                <div className="felt game-board">
-                  <div
-                    className="wall-count"
-                    aria-label={tr("Tiles left ", "剩余牌数 ") + g.remaining}
-                  >
-                    <span className="wall-icon" aria-hidden="true" />
-                    <strong>{g.remaining}</strong>
-                    {g.phase === "claim" && tile(g.claim, "claim")}
-                  </div>
-                  {g.players.map((p, index) => (
-                    <article
-                      className={
-                        "river board-seat-" + room.seats.indexOf(p.name)
-                      }
-                      key={p.name}
-                      aria-current={
-                        g.phase === "discard" && index === g.turn
-                          ? "true"
-                          : undefined
-                      }
-                    >
-                      <div className="river-heading">
-                        <b>{p.name}</b>
-                        {!room.members.find((member) => member.name === p.name)
-                          ?.online && (
-                          <span
-                            className="offline-dot"
-                            role="img"
-                            aria-label={tr("Offline", "离线")}
-                          />
-                        )}
-                        {index === timerSeat && (
-                          <span
-                            className="turn-timer"
-                            aria-label={tr("Seconds remaining", "剩余秒数")}
-                          >
-                            {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
-                          </span>
-                        )}
-                        {p.missing != null && (
-                          <span
-                            className="missing-suit"
-                            title={tr("Missing suit", "定缺")}
-                          >
-                            {suits[p.missing]}
-                          </span>
-                        )}
-                        {(p.win || p.wins.length > 0) && (
-                          <span className="win-mark">{tr("Won", "已胡")}</span>
-                        )}
-                        <strong
-                          className="river-score"
-                          aria-label={tr("Score ", "得分 ") + p.score}
-                        >
-                          {p.score}
-                        </strong>
-                      </div>
-                      <div
-                        className="discard-grid"
-                        role="group"
-                        aria-label={tr("Discards", "牌河")}
+                <>
+                  <div className="table-status">
+                    <span>
+                      {g.remaining} {tr("tiles left", "张剩余")}
+                    </span>
+                    {g.phase !== "discard" && <span>{labels[g.phase]}</span>}
+                    {timerSeat !== -1 && (
+                      <span
+                        className="turn-timer"
+                        aria-label={tr("Seconds remaining", "剩余秒数")}
                       >
-                        {p.river.map((t, i) => tile(t, i))}
-                      </div>
-                      {p.melds.length > 0 && (
-                        <div
-                          className="meld-area"
-                          role="group"
-                          aria-label={tr("Melds", "副露")}
-                        >
-                          {p.melds.map((m, i) => (
-                            <div
-                              className="meld-group"
-                              key={i}
-                              role="group"
-                              aria-label={
-                                m.tile == null
-                                  ? tr("Concealed kong", "暗杠")
-                                  : m.size === 4
-                                    ? labels.kong
-                                    : labels.pung
-                              }
-                            >
-                              {Array.from({ length: m.size }, (_, j) =>
-                                m.tile == null ? (
-                                  <span
-                                    className="tile-back"
-                                    aria-hidden="true"
-                                    key={j}
-                                  />
-                                ) : (
-                                  tile(m.tile, j)
-                                ),
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </article>
-                  ))}
-                </div>
+                        {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
+                      </span>
+                    )}
+                  </div>
+                  <GameTable
+                    room={room}
+                    game={g}
+                    perspective={idx}
+                    tr={tr}
+                    tile={tile}
+                    selectedFaces={new Set(chosen.map((i) => hand[i]))}
+                    rack={hand.map((face, i) =>
+                      tile(face, i, {
+                        active: chosen.includes(i),
+                        drawn: i === drawnIndex,
+                        onClick:
+                          me !== -1 && g.options.length && g.phase !== "missing"
+                            ? () =>
+                                C((old) =>
+                                  g.phase === "exchange"
+                                    ? old.includes(i)
+                                      ? old.filter((j) => j !== i)
+                                      : [...old.slice(-2), i]
+                                    : old.includes(i)
+                                      ? []
+                                      : [i],
+                                )
+                            : undefined,
+                      }),
+                    )}
+                  />
+                </>
               ) : (
                 <div className="felt">
                   {room.seats.map((seatedName, index) => (
@@ -492,7 +446,6 @@ export default function Page() {
                       </select>
                     </label>
                   )}
-                  <Audit game={g} tr={tr} tile={tile} />
                   {g.redeals > 0 && (
                     <p>
                       {tr("Exchange redeals", "撞牌重开")} · {g.redeals}
@@ -504,27 +457,7 @@ export default function Page() {
                       {g.received.map((t, i) => tile(t, i))}
                     </p>
                   )}
-                  <div className="rack">
-                    {hand.map((face, i) =>
-                      tile(
-                        face,
-                        i,
-                        me !== -1 && g.options.length
-                          ? () =>
-                              C((old) =>
-                                g.phase === "exchange"
-                                  ? old.includes(i)
-                                    ? old.filter((j) => j !== i)
-                                    : [...old.slice(-2), i]
-                                  : [i],
-                              )
-                          : null,
-                        chosen.includes(i),
-                        i === drawnIndex,
-                      ),
-                    )}
-                  </div>
-                  <div className="actions">
+                  <div className="actions table-actions">
                     {g.options.flatMap((a) =>
                       a === "missing"
                         ? suits.map((s, i) => (
@@ -569,6 +502,35 @@ export default function Page() {
                           ],
                     )}
                   </div>
+                  <ul
+                    className="table-players"
+                    aria-label={tr("Player scores", "玩家得分")}
+                  >
+                    {g.players.map((p, index) => (
+                      <li
+                        key={p.name}
+                        aria-current={index === g.turn ? "true" : undefined}
+                      >
+                        <b>{p.name}</b>
+                        {!room.members.find((member) => member.name === p.name)
+                          ?.online && (
+                          <span
+                            className="offline-dot"
+                            role="img"
+                            aria-label={tr("Offline", "离线")}
+                          />
+                        )}
+                        {p.missing != null && (
+                          <span title={tr("Missing suit", "定缺")}>
+                            {suits[p.missing]}
+                          </span>
+                        )}
+                        {p.win && <span>{tr("Won", "已胡")}</span>}
+                        <strong>{p.score}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                  <Audit game={g} tr={tr} tile={tile} />
                 </>
               ) : null}
               <div className="table-controls">

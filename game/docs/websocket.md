@@ -76,6 +76,10 @@ copies of each face.
   milliseconds, `seats` (four names or nulls), `playing`, and `startKey`. The
   current room also has `members: [{name, online}]`, `last` (latest completed
   record when available), and `game` (null between rounds).
+- When available, `room.sound` contains a round ID and the 24 most recent public
+  action cues. Each cue has an increasing `sequence` within the round and a
+  `kind` of `draw`, `discard`, `pung`, `kong`, or `win`. Cues contain no tile
+  identities. Agents can ignore this presentation data.
 - `game` has `version`, `key`, `phase` (`exchange`, `missing`, `discard` or
   `claim`), `turn`, `dealer`, `remaining` wall count, `redeals`, `deadline` in
   Unix milliseconds, `options`, `legalDiscards`, and `players`. `turn` and

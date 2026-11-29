@@ -63,6 +63,12 @@ export function deal(names, dealer = 0) {
 export function key(g) {
   return g.id + "/" + g.step;
 }
+// A bounded public cue stream contains no tile faces or private decisions.
+function cue(game, kind) {
+  game.cues ??= [];
+  game.cues.push({ sequence: (game.cues.at(-1)?.sequence ?? 0) + 1, kind });
+  if (game.cues.length > 24) game.cues.shift();
+}
 // Keep the scoring award intact while limiting deductions to available points.
 function pay(g, type, from, to, amount, reason, refund) {
   const debit = Math.min(from.score, amount);
@@ -144,6 +150,7 @@ function draw(g, i, replacement = false) {
   p.hand.push(g.drawn);
   sort(p.hand);
   p.draws++;
+  cue(g, "draw");
 }
 function next(g) {
   if (active(g).length <= 1)
@@ -197,6 +204,7 @@ function win(g, p, hand, event, payers, tile) {
   };
   p.wins = tile == null ? [] : [tile];
   g.interrupted = true;
+  cue(g, "win");
   for (const q of payers) pay(g, "win", q, p, result.amount, event);
 }
 // Resolve the entire response window against one shared physical source tile.
@@ -224,6 +232,7 @@ function settle(g) {
   }
   if (c.upgrade) {
     source.melds.find((m) => m.tile === c.tile).size = 4;
+    cue(g, "kong");
     for (const p of active(g))
       if (p !== source) pay(g, "kong", p, source, 1, "added");
     draw(g, g.turn, true);
@@ -236,6 +245,7 @@ function settle(g) {
       size = action === "kong" ? 4 : 3;
     for (let j = 1; j < size; j++) remove(p.hand, c.tile);
     p.melds.push({ size, tile: c.tile, from: g.turn });
+    cue(g, action);
     source.river.pop();
     g.turn = i;
     g.interrupted = true;
@@ -329,6 +339,7 @@ export function act(g, i, m) {
   } else if (action === "discard") {
     remove(p.hand, tile);
     p.river.push(tile);
+    cue(g, "discard");
     offer(g, tile);
   } else if (action === "win") {
     win(
@@ -344,6 +355,7 @@ export function act(g, i, m) {
     g.interrupted = true;
     for (let j = 0; j < 4; j++) remove(p.hand, tile);
     p.melds.push({ tile, size: 4, concealed: true });
+    cue(g, "kong");
     for (const q of active(g))
       if (q !== p) pay(g, "kong", q, p, 2, "concealed");
     draw(g, i, true);

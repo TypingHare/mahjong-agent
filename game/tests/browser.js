@@ -68,6 +68,14 @@ try {
   const errors = [];
   async function account(name) {
     const page = await browser.newPage();
+    await page.addInitScript(() => {
+      window.playedAudio = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.playedAudio.push(this.buffer.duration);
+        return start.apply(this, args);
+      };
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("http://127.0.0.1:" + port + basePath + "/");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -224,9 +232,24 @@ try {
   } while (await a.getByRole("button", { name: "Exchange three" }).count());
   for (const page of pages)
     await page.getByRole("button", { name: "Characters", exact: true }).click();
-  await a.locator(".rack .tile").first().click();
+  const aHand = a.locator(".rack .tile");
+  const bHand = b.locator(".rack .tile");
+  const opponentFaces = await bHand.evaluateAll((tiles) =>
+    tiles.map((tile) => tile.title),
+  );
+  const sharedIndex = await aHand.evaluateAll(
+    (tiles, faces) => tiles.findIndex((tile) => faces.includes(tile.title)),
+    opponentFaces,
+  );
+  assert.ok(sharedIndex >= 0);
+  const discardedFace = await aHand.nth(sharedIndex).getAttribute("title");
+  await b.getByRole("button", { name: "Sound", exact: true }).click();
+  await b.waitForFunction(() =>
+    window.playedAudio.some((duration) => duration > 20),
+  );
+  await aHand.nth(sharedIndex).click();
   await a.getByRole("button", { name: "Discard", exact: true }).click();
-  await a.locator("article .tile").first().waitFor();
+  await a.locator(".table-river .tile").first().waitFor();
   await Promise.all(
     pages.slice(1).map(async (page) => {
       const pass = page.getByRole("button", { name: "Pass", exact: true });
@@ -266,9 +289,42 @@ try {
     assert.ok((await selected.getAttribute("title")).includes("Characters"));
   else assert.equal(await drawn.getAttribute("aria-pressed"), "true");
   const board = b.locator(".game-board");
-  assert.equal(await board.getByText("Guest", { exact: true }).count(), 1);
-  assert.equal(await board.locator(".board-seat-1 .turn-timer").count(), 1);
-  assert.equal(await board.locator(".wall-count").count(), 1);
+  assert.equal((await board.textContent()).trim(), "");
+  assert.equal(await board.locator(".table-zone").count(), 4);
+  assert.equal(
+    await board.locator(".table-zone.north .table-back").count(),
+    13,
+  );
+  const { bottom, actionsTop } = await board.evaluate((node) => ({
+    bottom: node.getBoundingClientRect().bottom,
+    actionsTop: document.querySelector(".table-actions").getBoundingClientRect()
+      .top,
+  }));
+  assert.ok(bottom < actionsTop);
+  const styles = await drawn.evaluate((node) => ({
+    draw: getComputedStyle(node).borderColor,
+    selection: getComputedStyle(node).getPropertyValue("--selected").trim(),
+  }));
+  assert.equal(styles.draw, "rgb(230, 166, 62)");
+  assert.equal(styles.selection, "#138dbf");
+  const dimensions = await board.evaluate((node) => [
+    node.offsetWidth,
+    node.offsetHeight,
+  ]);
+  assert.ok(Math.abs(dimensions[0] - dimensions[1]) <= 1);
+  await b.waitForFunction(
+    () => window.playedAudio.filter((duration) => duration < 2).length >= 2,
+  );
+  // Tile faces are images. Match the rank and suit through their accessible label.
+  const candidate = b
+    .locator(".rack")
+    .getByRole("button", { name: new RegExp(discardedFace + "$") })
+    .first();
+  if ((await candidate.getAttribute("aria-pressed")) === "false")
+    await candidate.click();
+  await board.locator(".table-river .tile-match").waitFor();
+  if (process.env.BOARD_SCREENSHOT)
+    await b.screenshot({ path: process.env.BOARD_SCREENSHOT, fullPage: true });
 
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();
