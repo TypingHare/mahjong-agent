@@ -1,0 +1,50 @@
+[project]
+name = "mahjong-harness"
+version = "0.1.0"
+description = "Decision harness for the Sichuan Mahjong LLM agent (Bloody Battle with exchange three)."
+readme = "README.zh.md"
+requires-python = ">=3.12"
+# Runtime libraries.
+dependencies = [
+    "openai>=3.60.0",
+    "python-dotenv>=1.0",
+    "websockets>=17.4",
+]
+
+[dependency-groups]
+# Tools for development only: the test runner and the linter/formatter.
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+# The package is used straight from this folder and is not installed. An
+# installed copy needs a `.pth` file in `.venv`, and Python skips such a file
+# when the system marks it hidden (seen on macOS in a synced folder). Run every
+# command from this folder.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Import `mahjong_harness` and `tests` straight from this folder.
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["."]
+# Markdown files are formatted by prettier, not by ruff. Without this, ruff
+# reformats the Python examples inside the design documents.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+# E, F: basic errors. I: import order. B: likely bugs. UP: modern Python syntax.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The prompt text is long Chinese sentences. Splitting them to fit the line
+# length would make the prompts harder to read and to compare with the docs.
+"mahjong_harness/prompts.py" = ["E501"]
+# The page generator holds long lines of HTML and Chinese text.
+"tools/build_overview.py" = ["E501"]
