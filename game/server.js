@@ -334,21 +334,7 @@ function snapshot(n) {
                     ? g.players[i].hand
                     : [],
                 options: battle.options(g, i),
-                players: g.players.map((p, j) => ({
-                  name: p.name,
-                  score: p.score,
-                  wins: p.wins,
-                  river: p.river,
-                  win: p.win,
-                  melds: p.melds.map((m) =>
-                    m.concealed && i !== j && !p.win
-                      ? { size: 4, concealed: true }
-                      : m,
-                  ),
-                  missing: g.phase === "missing" && i !== j ? null : p.missing,
-                  hand: i === j ? p.hand : undefined,
-                  count: p.hand.length,
-                })),
+                players: g.players.map((_, j) => battle.view(g, i, j)),
               }
             : null,
         }

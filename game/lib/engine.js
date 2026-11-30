@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { tiles, suit, count, evaluate } from "./scoring.js";
 export { suit };
-export const VERSION = "sichuan-blood-battle-2";
+export const VERSION = "sichuan-blood-battle-3";
 const sort = (h) => h.sort((a, b) => a - b);
 function check(ok) {
   if (!ok) throw Error("invalidMove");
@@ -69,10 +69,11 @@ function cue(game, kind) {
   game.cues.push({ sequence: (game.cues.at(-1)?.sequence ?? 0) + 1, kind });
   if (game.cues.length > 24) game.cues.shift();
 }
-// Keep the scoring award intact while limiting deductions to available points.
-function pay(g, type, from, to, amount, reason, refund) {
-  const debit = Math.min(from.score, amount);
-  const credit = refund ? refund.debit : amount;
+// Move points from one player to another and record the transfer. The payer
+// loses exactly what the receiver gains, so a score can go below zero and the
+// scores of the table always add up to zero (see RULES.zh.md, "初始分数").
+// A refund passes the ledger ID of the kong payment it returns as `refundOf`.
+function pay(g, type, from, to, amount, reason, refundOf) {
   const id = g.ledger.length + 1;
   g.ledger.push({
     id,
@@ -82,12 +83,10 @@ function pay(g, type, from, to, amount, reason, refund) {
     to: to.name,
     amount,
     reason,
-    debit,
-    credit,
-    refundOf: refund?.id,
+    refundOf,
   });
-  from.score -= debit;
-  to.score += credit;
+  from.score -= amount;
+  to.score += amount;
 }
 // Freeze readiness before transferring funds. Refunds reference original kong
 // payments and can therefore credit a player who has already left play.
@@ -123,7 +122,7 @@ function finish(g, end) {
         byName(line.from),
         line.amount,
         line.reason,
-        line,
+        line.id,
       );
   }
   for (const p of active(g).filter((p) => p.status === "pig"))
@@ -176,6 +175,36 @@ function selfEvent(g, p) {
   return !g.interrupted && g.turn !== g.dealer && p.draws === 1
     ? "earth"
     : "self";
+}
+// What the other players may know about a win while the hand is still being
+// played: the kind of win, the winning tile, who discarded it and how much each
+// payer paid. The winner's tiles and scoring pattern stay private until the
+// hand ends. The archived record then shows everything.
+function publicWin(win) {
+  if (!win) return win;
+  const { event, tile, source, eventId, amount } = win;
+  return { event, tile, source, eventId, amount };
+}
+// The row of player `j` as viewer `i` may see it. `i` is -1 for a spectator.
+// Private while the hand is played: other players' hands and missing-suit
+// choices that are not locked yet, the face of their concealed kongs, and the
+// tiles and pattern of a winner.
+export function view(g, i, j) {
+  const p = g.players[j],
+    own = i === j;
+  return {
+    name: p.name,
+    score: p.score,
+    wins: p.wins,
+    river: p.river,
+    win: own ? p.win : publicWin(p.win),
+    melds: p.melds.map((m) =>
+      m.concealed && !own ? { size: 4, concealed: true } : m,
+    ),
+    missing: g.phase === "missing" && !own ? null : p.missing,
+    hand: own ? p.hand : undefined,
+    count: p.hand.length,
+  };
 }
 export function options(g, i) {
   const p = g.players[i];

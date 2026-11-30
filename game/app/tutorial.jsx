@@ -85,8 +85,8 @@ const chapters = [
   [
     "Opening exchange",
     "开局换牌",
-    "Two to four players play clockwise with 108 tiles: four of each rank 1–9 in three suits. No honors, flowers or wildcards. Scores start at zero. The specified dealer takes 14 tiles, everyone else 13. Subsequent games rotate the dealer unless specified.",
-    "二至四人顺时针行牌。万、条、筒各有一至九，每种四张，共108张，无字牌、花牌或百搭牌。各家从零分起。指定庄家拿14张，其余各13张，连续对局默认轮庄。",
+    "Two to four players play clockwise with 108 tiles: four of each rank 1–9 in three suits. No honors, flowers or wildcards. Scores start at zero and can go negative. The specified dealer takes 14 tiles, everyone else 13. Subsequent games rotate the dealer unless specified.",
+    "二至四人顺时针行牌。万、条、筒各有一至九，每种四张，共108张，无字牌、花牌或百搭牌。各家从零分起，可为负分。指定庄家拿14张，其余各13张，连续对局默认轮庄。",
     "Lock three actual tiles of one suit in secret. All players pass clockwise together, skipping empty seats. At a full table, if all four send the same suit, reshuffle all 108 and redeal with the same seats and dealer. Compare suits only. Two or three matching suits, receiving identical tiles, or four identical missing suits do not cause a redeal.",
     "秘密锁定手中同花色三张，可含重复牌。所有玩家同时向顺时针下一位玩家传牌，跳过空位。满桌时若四家换出花色相同，不论点数，全副重洗，庄家座位不变，可反复重开。仅两三家同色、换入相同牌或四家定缺相同均不重开。",
   ],
@@ -125,14 +125,14 @@ const chapters = [
     "末张摸打及所有响应先结清。仅剩一人未胡即结束，不执行流局结算。否则空墙时按同一快照分类：仍持缺门即花猪；已清缺且加一张可胡为听牌；其余为未听。",
     "Test all structural waits including publicly exhausted tiles. A candidate cannot give its owner a fifth copy. Ignore opponents’ hidden hands. First reverse each kong award received by an unready player or pig and credit the original deduction to its payer, even a winner. Ready players and winners keep kong income. Win payments stay settled.",
     "遍历所有结构听牌，不看对手暗牌，牌即使全公开也可听，但本人完整牌组不可有第五张。先退税：扣回未听者和花猪的杠分，按原扣分退给付款者，付款者后来已胡仍可收回。听牌者和胡者不退，不退胡款。",
-    "Then each pig pays 16 to each active non-pig. Finally each clear unready player pays each ready player their best possible score including roots, without event or opening bonuses. Pigs skip this last step. No ready players means no ready payments. Awards keep their full value and deductions stop at zero. A refund credits what the original payer lost.",
-    "再查花猪，每花猪向每位未胡非花猪付16；最后查大叫，非花猪未听者向每位听者付其最大成牌分，计根，不计事件或天地胡。花猪不参与查叫，无听者则不赔叫。奖励按全额计分，扣分最低为零；退税按原付款者实际扣分返还。",
+    "Then each pig pays 16 to each active non-pig. Finally each clear unready player pays each ready player their best possible score including roots, without event or opening bonuses. Pigs skip this last step. No ready players means no ready payments. Final net includes all five transfer types and sums to zero.",
+    "再查花猪，每花猪向每位未胡非花猪付16；最后查大叫，非花猪未听者向每位听者付其最大成牌分，计根，不计事件或天地胡。花猪不参与查叫，无听者则不赔叫。五类收支全部完成后读取净分，总和为零。",
   ],
   [
     "What the table reveals",
     "信息与记录",
-    "Only you see your hand, draws and your side of an exchange. A concealed kong reveals its count and payments; its face stays private until hand disclosure. Discards, other melds, actors and scores are public. Everyone sees each winner’s complete hand, pattern, roots, event and payments. At exhaustion the remaining hands and settlement evidence are revealed.",
-    "仅本人可看手牌、摸牌和自己的换出换入。暗杠公开事实、张数和收支，牌面在亮手前保密。弃牌、其他副露、行动者和分数公开。胡时公开完整成牌、番型、根、事件及支付；流局公开剩余手牌和结算依据。",
+    "Only you see your hand, draws and your side of an exchange. A concealed kong reveals its count and payments; its face stays private until the round ends. Discards, other melds, actors and scores are public. A winner’s hand stays face down: everyone sees only the winning tile, the event and the payments. When the round ends, every winner’s complete hand, pattern and roots are revealed, and at exhaustion the remaining hands and settlement evidence too.",
+    "仅本人可看手牌、摸牌和自己的换出换入。暗杠公开事实、张数和收支，牌面到本局结束才公开。弃牌、其他副露、行动者和分数公开。胡牌后不亮牌，只公开胡的那张牌、事件及支付；本局结束时公开所有赢家的完整成牌、番型和根，流局时还公开剩余手牌和结算依据。",
     "Only the wall count is public. The server archives each opening wall, collision reason and count, including redeals in the same evaluation sample. Every payment shows its event, reason, payer, recipient, points deducted and points awarded. Refunds reference the original payment. Read final scores after settlement, since even a winner may receive a later refund.",
     "只公开牌墙余量。服务器保存每次发牌的完整牌墙、撞牌原因和次数，重开的耗时与调用仍归原样本。每笔支付记录事件、类型、双方、金额及原因，退税关联原杠款。结清后再取最终分数，已胡者仍可能收到退款。",
   ],
@@ -319,23 +319,23 @@ export function Tutorial({ tr, zh }) {
                         "A花猪，B已听最大8分，C未听，D已胡。",
                       ),
                       tr(
-                        "A loses its kong award. B, C and D had no points deducted.",
-                        "A扣回暗杠收入；B、C、D原先没有扣分。",
+                        "A refunds 2 each to B, C and D for its concealed kong.",
+                        "A将暗杠收入分别退给B、C、D，各2分。",
                       ),
+                      tr("A pays B and C 16 each.", "A向B、C各付16分。"),
                       tr(
-                        "B and C each receive 16. A stays at zero.",
-                        "B、C各得16分，A仍为零。",
+                        "C pays B 8. D keeps the refund.",
+                        "C向B付8分，D保留退税。",
                       ),
-                      tr("C pays B 8.", "C向B付8分。"),
                     ][step]
                   }
                 </p>
                 <div className="balances">
                   {[
-                    [6, 0, 0, 0],
+                    [6, -2, -2, -2],
                     [0, 0, 0, 0],
-                    [0, 16, 16, 0],
-                    [0, 24, 8, 0],
+                    [-32, 16, 16, 0],
+                    [-32, 24, 8, 0],
                   ][step].map((n, i) => (
                     <b key={i}>
                       {"ABCD"[i]} <strong>{n}</strong>

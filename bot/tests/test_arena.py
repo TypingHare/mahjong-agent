@@ -47,6 +47,15 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(unseen[0], 3)
                 self.assertEqual(unseen[22], 2)
 
+    def test_hidden_winning_hands_in_v3(self):
+        # Under v3 another winner shows only the winning tile.
+        mine = {"hand": [18], "river": [9], "melds": []}
+        claimed = {"win": {"tile": 9, "eventId": 4, "event": "discard"}, "river": [], "melds": []}
+        drawn = {"win": {"tile": 22, "eventId": 6, "event": "self"}, "river": [], "melds": []}
+        unseen = unseen_counts({"players": [mine, claimed, drawn]}, 0)
+        self.assertEqual(unseen[0], 3)  # tile 9: only the copy in the river
+        self.assertEqual(unseen[22], 3)  # tile 22: the self-drawn copy
+
     def test_repeated_exchange_snapshot_and_collision(self):
         client = RoomClient("B", 1234, 1)
         players = [{"name": n, "river": []} for n in ("A", "B", "C", "D")]
@@ -116,12 +125,13 @@ class AdapterTests(unittest.TestCase):
                         game = json.loads(archive.read_text(encoding="utf-8"))["game"]
                         self.assertEqual(game["version"], RULES)
                         balances = Counter()
+                        # Under v3 a payment takes from the payer exactly what it gives.
                         for entry in game["ledger"]:
-                            balances[entry["from"]] -= entry["debit"]
-                            balances[entry["to"]] += entry["credit"]
+                            balances[entry["from"]] -= entry["amount"]
+                            balances[entry["to"]] += entry["amount"]
                         for player in game["players"]:
-                            self.assertGreaterEqual(player["score"], 0)
                             self.assertEqual(player["score"], balances[player["name"]])
+                        self.assertEqual(sum(player["score"] for player in game["players"]), 0)
                         for i in range(1, 4):
                             score = balances[f"Ebony{i}"]
                             match = re.search(rf"Ebony{i}: score={score}, actions sent=(\{{.*?\}})", output)

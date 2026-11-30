@@ -93,6 +93,13 @@ export function GameTable({
           const place = position(player.name);
           const mine = Boolean(player.hand);
           const visibleHand = player.hand ?? player.win?.hand;
+          // Another winner's tiles stay face down until the hand ends. Only
+          // the winning tile is shown. A self-drawn one is part of the hand.
+          const hiddenWin = !visibleHand && player.win;
+          const selfDrawn =
+            hiddenWin &&
+            !["discard", "afterKong", "rob"].includes(player.win.event);
+          const backs = player.count - (selfDrawn ? 1 : 0);
           const points = net[player.name];
           const plate = (
             <div
@@ -183,7 +190,10 @@ export function GameTable({
                 ? rack
                 : visibleHand
                   ? visibleHand.map((t, i) => tile(t, i))
-                  : Array.from({ length: player.count }, (_, i) => back(i))}
+                  : Array.from({ length: backs }, (_, i) => back(i))}
+              {hiddenWin &&
+                player.win.tile != null &&
+                tile(player.win.tile, "win")}
             </div>
           );
           const melds = (

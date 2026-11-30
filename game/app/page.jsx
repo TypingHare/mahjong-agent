@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
 import { Avatar } from "./avatar";
-import { RoundResult } from "./round-result";
+import { RoundResult, signedScore } from "./round-result";
 import { GameTable } from "./table";
 import { useTable } from "./table-effects";
 import { TableAudio } from "./table-audio";
@@ -288,10 +288,12 @@ export default function Page() {
               <span
                 className="player-points"
                 role="status"
-                aria-label={tr("Your round points ", "本局得分 ") + score}
+                aria-label={
+                  tr("Your round points ", "本局得分 ") + signedScore(score)
+                }
               >
                 <img src={gameUrl("/tiles/points.svg")} alt="" />
-                {score}
+                {signedScore(score)}
               </span>
             )}
             <Account

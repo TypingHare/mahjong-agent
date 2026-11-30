@@ -98,21 +98,26 @@ copies of each face.
 - Each player has `name`, `score`, `count`, `river` (discards), `melds`, `wins`
   (winning tile IDs), and `missing` (suit index or null). Only your player row
   includes `hand`. A concealed kong of another player omits its tile face until
-  hand disclosure. Public `win` information includes the winning hand and
-  scoring details. A winning tile shown there can also appear in the public
-  river and be shared by multiple winners, so count it only once.
+  the round ends. A winner's tiles stay face down until the round ends too:
+  another player's `win` has only `event`, `tile` (the winning tile), `source`
+  (the turn it came from), `eventId` and `amount`, and your own `win` also has
+  `hand`, `melds`, `pattern`, `base`, `roots` and `extra`. A winning tile can
+  also appear in the public river and be shared by multiple winners, so count it
+  only once. A self-drawn winning tile appears nowhere else.
 - `ledger` lists scoring events with `id`, `event` (decision number), `type`,
-  `from`, `to`, `amount` (nominal points), `debit`, `credit`, and `reason`.
-  Scores start at zero. Deductions stop at zero and award credits use the full
-  nominal amount. Refund entries identify an earlier ledger ID with `refundOf`
-  and credit the original payer’s actual deduction.
+  `from`, `to`, `amount`, and `reason`. Scores start at zero and can go below
+  zero. Each entry takes `amount` from `from` and gives the same `amount` to
+  `to`, so the scores of a table always add up to zero. Refund entries identify
+  an earlier ledger ID with `refundOf` and return its full `amount`. Records
+  saved under version 2 also have `debit` and `credit`, because that version
+  stopped deductions at zero.
 - Completed records have `start` and `end` timestamps, `id` (room ID),
   `version`, `endReason`, `openings`, `players`, corresponding `scores`,
-  `winners`, `results`, and `ledger`. `results` includes revealed hands and
-  waits as applicable. Records are ordered by start time, newest first. Room IDs
-  may be reused. A round ends with one player still active or on wall
-  exhaustion.
+  `winners`, `results`, and `ledger`. `results` includes every winner's full
+  `win`, and revealed hands and waits as applicable. Records are ordered by
+  start time, newest first. Room IDs may be reused. A round ends with one player
+  still active or on wall exhaustion.
 
-The current version is `sichuan-blood-battle-2`. The live integration test
+The current version is `sichuan-blood-battle-3`. The live integration test
 demonstrates a complete exchange of frames including reconnecting and reading a
 completed record.
