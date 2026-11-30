@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { tiles, suit, count, evaluate } from "./scoring.js";
 export { suit };
-export const VERSION = "sichuan-blood-battle-2";
+export const VERSION = "sichuan-blood-battle-3";
 const sort = (h) => h.sort((a, b) => a - b);
 function check(ok) {
   if (!ok) throw Error("invalidMove");
@@ -69,10 +69,11 @@ function cue(game, kind) {
   game.cues.push({ sequence: (game.cues.at(-1)?.sequence ?? 0) + 1, kind });
   if (game.cues.length > 24) game.cues.shift();
 }
-// Keep the scoring award intact while limiting deductions to available points.
-function pay(g, type, from, to, amount, reason, refund) {
-  const debit = Math.min(from.score, amount);
-  const credit = refund ? refund.debit : amount;
+// Move points from one player to another and record the transfer. The payer
+// loses exactly what the receiver gains, so a score can go below zero and the
+// scores of the table always add up to zero (see RULES.zh.md, "初始分数").
+// A refund passes the ledger ID of the kong payment it returns as `refundOf`.
+function pay(g, type, from, to, amount, reason, refundOf) {
   const id = g.ledger.length + 1;
   g.ledger.push({
     id,
@@ -82,12 +83,10 @@ function pay(g, type, from, to, amount, reason, refund) {
     to: to.name,
     amount,
     reason,
-    debit,
-    credit,
-    refundOf: refund?.id,
+    refundOf,
   });
-  from.score -= debit;
-  to.score += credit;
+  from.score -= amount;
+  to.score += amount;
 }
 // Freeze readiness before transferring funds. Refunds reference original kong
 // payments and can therefore credit a player who has already left play.
@@ -123,7 +122,7 @@ function finish(g, end) {
         byName(line.from),
         line.amount,
         line.reason,
-        line,
+        line.id,
       );
   }
   for (const p of active(g).filter((p) => p.status === "pig"))

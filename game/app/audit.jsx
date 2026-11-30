@@ -96,8 +96,11 @@ export function Audit({ game, tr, tile }) {
                     {text(payment.reason)}
                   </small>
                   <b>
+                    {/* Records saved under rules version 2 could deduct less
+                        than they awarded, and they store both numbers. Later
+                        records store only `amount`. */}
                     {payment.debit === payment.credit ? (
-                      payment.credit
+                      (payment.credit ?? payment.amount)
                     ) : (
                       <span
                         aria-label={

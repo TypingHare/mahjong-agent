@@ -116,12 +116,13 @@ class AdapterTests(unittest.TestCase):
                         game = json.loads(archive.read_text(encoding="utf-8"))["game"]
                         self.assertEqual(game["version"], RULES)
                         balances = Counter()
+                        # Under v3 a payment takes from the payer exactly what it gives.
                         for entry in game["ledger"]:
-                            balances[entry["from"]] -= entry["debit"]
-                            balances[entry["to"]] += entry["credit"]
+                            balances[entry["from"]] -= entry["amount"]
+                            balances[entry["to"]] += entry["amount"]
                         for player in game["players"]:
-                            self.assertGreaterEqual(player["score"], 0)
                             self.assertEqual(player["score"], balances[player["name"]])
+                        self.assertEqual(sum(player["score"] for player in game["players"]), 0)
                         for i in range(1, 4):
                             score = balances[f"Ebony{i}"]
                             match = re.search(rf"Ebony{i}: score={score}, actions sent=(\{{.*?\}})", output)

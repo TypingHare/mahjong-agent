@@ -21,7 +21,7 @@ writeFileSync(
       start: Date.UTC(2026, 10, 27, 12),
       end: Date.UTC(2026, 10, 27, 12, 1),
       players: ["Dealer", "Guest", "North"],
-      scores: [2, 2, 0],
+      scores: [2, 2, -4],
       winners: ["Dealer", "Guest"],
       ledger: [],
       results: [],
@@ -37,7 +37,7 @@ writeFileSync(
       start: Date.UTC(2026, 10, 26, 12),
       end: Date.UTC(2026, 10, 27, 13),
       players: ["Dealer", "Guest"],
-      scores: [4, 0],
+      scores: [4, -4],
       winners: ["Dealer"],
       ledger: [],
       results: [],
@@ -96,7 +96,7 @@ try {
   await result.waitFor();
   assert.deepEqual(
     await result.locator(".round-scores strong").allTextContents(),
-    ["2", "2", "0"],
+    ["+2", "+2", "-4"],
   );
   assert.equal(await result.locator(".winner").count(), 2);
   assert.match(

@@ -624,17 +624,29 @@ button[aria-current],
   border-radius: 999px;
   background: #8397aa33;
 }
+/* A thin line marks zero in the middle of the bar. */
+.score-meter::after {
+  content: "";
+  position: absolute;
+  inset: -0.15rem auto -0.15rem 50%;
+  border-left: 1px solid currentColor;
+  opacity: 0.65;
+}
 .score-meter div {
   position: absolute;
   height: 100%;
   border-radius: inherit;
 }
 .score-meter .gain {
-  left: 0;
+  left: 50%;
   background: #7ddab8;
 }
 .winner .score-meter .gain {
   background: #946422;
+}
+.score-meter .loss {
+  right: 50%;
+  background: #f1a19b;
 }
 .audit-hands {
   display: grid;

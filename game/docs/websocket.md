@@ -95,10 +95,12 @@ copies of each face.
   scoring details. A winning tile shown there can also appear in the public
   river and be shared by multiple winners, so count it only once.
 - `ledger` lists scoring events with `id`, `event` (decision number), `type`,
-  `from`, `to`, `amount` (nominal points), `debit`, `credit`, and `reason`.
-  Scores start at zero. Deductions stop at zero and award credits use the full
-  nominal amount. Refund entries identify an earlier ledger ID with `refundOf`
-  and credit the original payer’s actual deduction.
+  `from`, `to`, `amount`, and `reason`. Scores start at zero and can go below
+  zero. Each entry takes `amount` from `from` and gives the same `amount` to
+  `to`, so the scores of a table always add up to zero. Refund entries identify
+  an earlier ledger ID with `refundOf` and return its full `amount`. Records
+  saved under version 2 also have `debit` and `credit`, because that version
+  stopped deductions at zero.
 - Completed records have `start` and `end` timestamps, `id` (room ID),
   `version`, `endReason`, `openings`, `players`, corresponding `scores`,
   `winners`, `results`, and `ledger`. `results` includes revealed hands and
@@ -106,6 +108,6 @@ copies of each face.
   may be reused. A round ends with one player still active or on wall
   exhaustion.
 
-The current version is `sichuan-blood-battle-2`. The live integration test
+The current version is `sichuan-blood-battle-3`. The live integration test
 demonstrates a complete exchange of frames including reconnecting and reading a
 completed record.

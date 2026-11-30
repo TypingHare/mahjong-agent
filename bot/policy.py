@@ -11,9 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "vendor" / "ebony72"))
 import strategyz0614 as ebony
 from utils.daque import daquex
 
-RULES = "sichuan-blood-battle-2"
+RULES = "sichuan-blood-battle-3"
+# Version 2 has the same moves as version 3. Only its scoring differs: it
+# stopped deductions at zero. The bot does not use scores to choose a move.
+ZERO_FLOOR_RULES = "sichuan-blood-battle-2"
 FORCED_CLEAR_RULES = "sichuan-blood-battle-1"
-SUPPORTED_RULES = (FORCED_CLEAR_RULES, RULES)
+SUPPORTED_RULES = (FORCED_CLEAR_RULES, ZERO_FLOOR_RULES, RULES)
 # Arena suits: characters, bamboo, dots. Ebony suits: bamboo, characters, dots.
 SUITS = (1, 0, 2)
 

@@ -4,7 +4,7 @@ import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
-import { RoundResult } from "./round-result";
+import { RoundResult, signedScore } from "./round-result";
 import { GameTable } from "./table";
 import { TableAudio } from "./table-audio";
 import { Audit } from "./audit";
@@ -233,10 +233,12 @@ export default function Page() {
               <span
                 className="player-points"
                 role="status"
-                aria-label={tr("Your round points ", "本局得分 ") + score}
+                aria-label={
+                  tr("Your round points ", "本局得分 ") + signedScore(score)
+                }
               >
                 <img src={gameUrl("/tiles/points.svg")} alt="" />
-                {score}
+                {signedScore(score)}
               </span>
             )}
             <Account
@@ -526,7 +528,7 @@ export default function Page() {
                           </span>
                         )}
                         {p.win && <span>{tr("Won", "已胡")}</span>}
-                        <strong>{p.score}</strong>
+                        <strong>{signedScore(p.score)}</strong>
                       </li>
                     ))}
                   </ul>
