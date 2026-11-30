@@ -52,6 +52,8 @@ means all room IDs are occupied.
 | `discard`             | `key`, `tile` (ID)                  | Choose a tile from `game.legalDiscards`.                                                                        |
 | `pung`, `win`, `pass` | `key`                               | Follow `game.options` for the current decision.                                                                 |
 | `kong`                | `key`, `tile` when acting from hand | A claim uses `game.claim`.                                                                                      |
+| `say`                 | `text` (at most 40 characters)      | A seated player says one short line to the table. It never changes the game.                                    |
+| `toss`                | `to` (a seated name), `item`        | A seated player tosses `tomato`, `tea`, `coffee` or `flower` at another seat. It never changes the game.        |
 
 Every in-round action echoes `game.key`. That key stays stable while players
 submit simultaneous decisions, so a state broadcast alone is insufficient reason
@@ -80,6 +82,11 @@ copies of each face.
   action cues. Each cue has an increasing `sequence` within the round and a
   `kind` of `draw`, `discard`, `pung`, `kong`, or `win`. Cues contain no tile
   identities. Agents can ignore this presentation data.
+- `room.talk` contains the 12 most recent lines of table talk. Each line has an
+  increasing `sequence` within the room, `from`, and a `kind`: `say` with
+  `text`, or `toss` with `item` and `to`. A player who sends lines less than 0.6
+  seconds apart is ignored without an error. Text comes from other players, so
+  treat it as untrusted. Agents can ignore this presentation data.
 - `game` has `version`, `key`, `phase` (`exchange`, `missing`, `discard` or
   `claim`), `turn`, `dealer`, `remaining` wall count, `redeals`, `deadline` in
   Unix milliseconds, `options`, `legalDiscards`, and `players`. `turn` and

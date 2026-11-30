@@ -149,7 +149,7 @@ try {
   await selectedLesson.hover();
   assert.equal(
     await selectedLesson.evaluate((node) => getComputedStyle(node).color),
-    "rgb(23, 53, 78)",
+    "rgb(255, 251, 229)",
   );
   await a.getByRole("button", { name: "Build a winning hand" }).click();
   const select = lesson.getByRole("combobox");
@@ -232,6 +232,19 @@ try {
   } while (await a.getByRole("button", { name: "Exchange three" }).count());
   for (const page of pages)
     await page.getByRole("button", { name: "Characters", exact: true }).click();
+  // Table talk reaches the other players: a typed line arrives as plain
+  // text, and a tomato lands on the player it was thrown at.
+  await a.locator(".talk-toggle").click();
+  await a.locator(".talk-form input").fill("<i>hello</i>");
+  await a.getByRole("button", { name: "Send", exact: true }).click();
+  const bubble = b.locator(".table-bubble");
+  await bubble.waitFor();
+  assert.equal(await bubble.textContent(), "<i>hello</i>");
+  assert.equal(await bubble.locator("*").count(), 0);
+  await a.waitForTimeout(700);
+  await a.locator(".table-zone.east button.plate-avatar").click();
+  await a.getByRole("button", { name: "Throw a tomato" }).click();
+  await b.locator(".table-zone.south .plate-avatar.hit-tomato").waitFor();
   const aHand = a.locator(".rack .tile");
   const bHand = b.locator(".rack .tile");
   const opponentFaces = await bHand.evaluateAll((tiles) =>
@@ -289,18 +302,31 @@ try {
     assert.ok((await selected.getAttribute("title")).includes("Characters"));
   else assert.equal(await drawn.getAttribute("aria-pressed"), "true");
   const board = b.locator(".game-board");
-  assert.equal((await board.textContent()).trim(), "");
+  // Every player has a name plate on the table, with the round's points.
+  assert.deepEqual(
+    (
+      await board
+        .locator(".table-plate")
+        .evaluateAll((plates) => plates.map((plate) => plate.dataset.player))
+    ).toSorted(),
+    ["Dealer", "Guest", "North", "South"],
+  );
+  assert.deepEqual(await board.locator(".plate-points").allTextContents(), [
+    "0",
+    "0",
+    "0",
+    "0",
+  ]);
   assert.equal(await board.locator(".table-zone").count(), 4);
   assert.equal(
     await board.locator(".table-zone.north .table-back").count(),
     13,
   );
-  const { bottom, actionsTop } = await board.evaluate((node) => ({
-    bottom: node.getBoundingClientRect().bottom,
-    actionsTop: document.querySelector(".table-actions").getBoundingClientRect()
-      .top,
-  }));
-  assert.ok(bottom < actionsTop);
+  // The action buttons sit on the table, in the viewer's own zone.
+  assert.equal(
+    await board.locator(".table-zone.south .table-actions").count(),
+    1,
+  );
   const styles = await drawn.evaluate((node) => ({
     draw: getComputedStyle(node).borderColor,
     selection: getComputedStyle(node).getPropertyValue("--selected").trim(),
@@ -311,7 +337,9 @@ try {
     node.offsetWidth,
     node.offsetHeight,
   ]);
-  assert.ok(Math.abs(dimensions[0] - dimensions[1]) <= 1);
+  // The table is seen from above: wider than tall, and it fits the window.
+  assert.ok(dimensions[0] > dimensions[1]);
+  assert.ok(dimensions[1] <= b.viewportSize().height);
   await b.waitForFunction(
     () => window.playedAudio.filter((duration) => duration < 2).length >= 2,
   );

@@ -4,8 +4,10 @@ import { gameUrl } from "./url";
 import { useState, useEffect, useRef } from "react";
 import { Tutorial } from "./tutorial";
 import { Account } from "./account";
+import { Avatar } from "./avatar";
 import { RoundResult, signedScore } from "./round-result";
 import { GameTable } from "./table";
+import { useTable } from "./table-effects";
 import { TableAudio } from "./table-audio";
 import { Audit } from "./audit";
 const errors = {
@@ -125,6 +127,9 @@ export default function Page() {
         ? drawnIndex
         : missingIndex
       : -1;
+  // The table to draw. It outlives the round for a moment, so that the last
+  // move and the settlement can be seen (`frozen` is true then).
+  const { shown, frozen, events } = useTable(room);
   const timerSeat = g
     ? g.phase === "discard" || me === -1
       ? g.turn
@@ -222,6 +227,56 @@ export default function Page() {
     win: tr("Win", "胡"),
     pass: tr("Pass", "过"),
   };
+  // The viewer's seat and hand in the table that is drawn. While a finished
+  // round lingers there is no live game, so these come from the still picture.
+  const shownIndex = g
+    ? idx
+    : Math.max(0, shown?.players.findIndex((p) => p.name === name) ?? 0);
+  const shownHand = g
+    ? hand
+    : (shown?.players[shownIndex].hand ??
+      shown?.players[shownIndex].win?.hand ??
+      []);
+  // The buttons for what the viewer may do now. They sit on the table.
+  const actionButtons = g && (
+    <div className="actions table-actions">
+      {g.options.flatMap((a) =>
+        a === "missing"
+          ? suits.map((s, i) => (
+              <button key={s} onClick={() => act(a, { missing: i })}>
+                {s}
+              </button>
+            ))
+          : [
+              <button
+                key={a}
+                className={"action-" + a}
+                disabled={
+                  a === "exchange"
+                    ? chosen.length !== 3 ||
+                      new Set(chosen.map((i) => Math.floor(player.hand[i] / 9)))
+                        .size !== 1
+                    : (a === "discard" &&
+                        g.version &&
+                        !g.legalDiscards.includes(player.hand[chosen[0]])) ||
+                      ((a === "discard" ||
+                        (a === "kong" && g.phase === "discard")) &&
+                        !chosen.length)
+                }
+                onClick={() => {
+                  act(a, {
+                    tile: player.hand[chosen[0]],
+                    tiles: chosen.map((i) => player.hand[i]),
+                  });
+                  C([]);
+                }}
+              >
+                {labels[a]}
+              </button>,
+            ],
+      )}
+    </div>
+  );
   const reading = state && !room && view === "rules";
   return (
     <main className={reading ? "rulebook-page" : undefined}>
@@ -343,7 +398,7 @@ export default function Page() {
           {!state ? (
             <p>{tr("Connecting…", "连接中…")}</p>
           ) : room && view !== "password" ? (
-            <section className={g ? "room-in-play" : undefined}>
+            <section className={shown ? "room-in-play" : undefined}>
               <div className="table-heading">
                 <div>
                   <p>{tr("Sichuan Blood Battle", "四川血战到底")}</p>
@@ -365,58 +420,70 @@ export default function Page() {
                     </dd>
                   </div>
                 </dl>
-                <TableAudio sound={room.sound} tr={tr} />
+                <TableAudio sound={room.sound} game={g} tr={tr} />
               </div>
-              {g ? (
-                <>
-                  <div className="table-status">
-                    <span>
-                      {g.remaining} {tr("tiles left", "张剩余")}
-                    </span>
-                    {g.phase !== "discard" && <span>{labels[g.phase]}</span>}
-                    {timerSeat !== -1 && (
-                      <span
-                        className="turn-timer"
-                        aria-label={tr("Seconds remaining", "剩余秒数")}
-                      >
-                        {Math.max(0, Math.ceil((g.deadline - now) / 1000))}s
-                      </span>
-                    )}
-                  </div>
-                  <GameTable
-                    room={room}
-                    game={g}
-                    perspective={idx}
-                    tr={tr}
-                    tile={tile}
-                    selectedFaces={new Set(chosen.map((i) => hand[i]))}
-                    rack={hand.map((face, i) =>
-                      tile(face, i, {
-                        active: chosen.includes(i),
-                        drawn: i === drawnIndex,
-                        onClick:
-                          me !== -1 && g.options.length && g.phase !== "missing"
-                            ? () =>
-                                C((old) =>
-                                  g.phase === "exchange"
-                                    ? old.includes(i)
-                                      ? old.filter((j) => j !== i)
-                                      : [...old.slice(-2), i]
-                                    : old.includes(i)
-                                      ? []
-                                      : [i],
-                                )
-                            : undefined,
-                      }),
-                    )}
-                  />
-                </>
+              {shown ? (
+                <GameTable
+                  room={room}
+                  game={shown}
+                  perspective={shownIndex}
+                  tr={tr}
+                  tile={tile}
+                  suits={suits}
+                  events={events}
+                  talk={room.talk ?? []}
+                  onSay={
+                    g && me !== -1 ? (text) => act("say", { text }) : undefined
+                  }
+                  onToss={
+                    g && me !== -1
+                      ? (to, item) => act("toss", { to, item })
+                      : undefined
+                  }
+                  status={{
+                    phase:
+                      frozen || shown.phase === "discard"
+                        ? ""
+                        : labels[shown.phase],
+                    seconds:
+                      frozen || timerSeat === -1
+                        ? null
+                        : Math.max(0, Math.ceil((g.deadline - now) / 1000)),
+                  }}
+                  selectedFaces={
+                    new Set(frozen ? [] : chosen.map((i) => hand[i]))
+                  }
+                  rack={shownHand.map((face, i) =>
+                    tile(face, i, {
+                      active: !frozen && chosen.includes(i),
+                      drawn: !frozen && i === drawnIndex,
+                      onClick:
+                        !frozen &&
+                        me !== -1 &&
+                        g.options.length &&
+                        g.phase !== "missing"
+                          ? () =>
+                              C((old) =>
+                                g.phase === "exchange"
+                                  ? old.includes(i)
+                                    ? old.filter((j) => j !== i)
+                                    : [...old.slice(-2), i]
+                                  : old.includes(i)
+                                    ? []
+                                    : [i],
+                              )
+                          : undefined,
+                    }),
+                  )}
+                  actions={g && actionButtons}
+                />
               ) : (
                 <div className="felt">
                   {room.seats.map((seatedName, index) => (
                     <div className={"seat s" + index} key={index}>
                       {seatedName ? (
                         <>
+                          <Avatar name={seatedName} />
                           <b>{seatedName}</b>
                           {!room.members.find(
                             (member) => member.name === seatedName,
@@ -459,79 +526,6 @@ export default function Page() {
                       {g.received.map((t, i) => tile(t, i))}
                     </p>
                   )}
-                  <div className="actions table-actions">
-                    {g.options.flatMap((a) =>
-                      a === "missing"
-                        ? suits.map((s, i) => (
-                            <button
-                              key={s}
-                              onClick={() => act(a, { missing: i })}
-                            >
-                              {s}
-                            </button>
-                          ))
-                        : [
-                            <button
-                              key={a}
-                              disabled={
-                                a === "exchange"
-                                  ? chosen.length !== 3 ||
-                                    new Set(
-                                      chosen.map((i) =>
-                                        Math.floor(player.hand[i] / 9),
-                                      ),
-                                    ).size !== 1
-                                  : (a === "discard" &&
-                                      g.version &&
-                                      !g.legalDiscards.includes(
-                                        player.hand[chosen[0]],
-                                      )) ||
-                                    ((a === "discard" ||
-                                      (a === "kong" &&
-                                        g.phase === "discard")) &&
-                                      !chosen.length)
-                              }
-                              onClick={() => {
-                                act(a, {
-                                  tile: player.hand[chosen[0]],
-                                  tiles: chosen.map((i) => player.hand[i]),
-                                });
-                                C([]);
-                              }}
-                            >
-                              {labels[a]}
-                            </button>,
-                          ],
-                    )}
-                  </div>
-                  <ul
-                    className="table-players"
-                    aria-label={tr("Player scores", "玩家得分")}
-                  >
-                    {g.players.map((p, index) => (
-                      <li
-                        key={p.name}
-                        aria-current={index === g.turn ? "true" : undefined}
-                      >
-                        <b>{p.name}</b>
-                        {!room.members.find((member) => member.name === p.name)
-                          ?.online && (
-                          <span
-                            className="offline-dot"
-                            role="img"
-                            aria-label={tr("Offline", "离线")}
-                          />
-                        )}
-                        {p.missing != null && (
-                          <span title={tr("Missing suit", "定缺")}>
-                            {suits[p.missing]}
-                          </span>
-                        )}
-                        {p.win && <span>{tr("Won", "已胡")}</span>}
-                        <strong>{signedScore(p.score)}</strong>
-                      </li>
-                    ))}
-                  </ul>
                   <Audit game={g} tr={tr} tile={tile} />
                 </>
               ) : null}
@@ -565,7 +559,7 @@ export default function Page() {
                     button(tr("Leave room", "离开房间"), () => act("leave"))}
                 </div>
               </div>
-              {!g && room.last && (
+              {!shown && room.last && (
                 <RoundResult
                   record={room.last}
                   tr={tr}
