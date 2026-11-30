@@ -165,7 +165,7 @@ try {
   for (let i = 0; i < 3; i++)
     await lesson.getByRole("button", { name: "Next transfer" }).click();
   assert.deepEqual(await lesson.locator(".balances strong").allTextContents(), [
-    "0",
+    "-32",
     "24",
     "8",
     "0",

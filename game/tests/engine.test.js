@@ -112,6 +112,10 @@ test("a winner's tiles and pattern stay private until the hand ends", () => {
   b.hand = [3, 4, 5, 6, 7, 8, 11, 12, 13, 10];
   b.missing = 2;
   b.melds = [{ tile: 0, size: 4, concealed: true }];
+  // C and D get tiles that cannot claim the 10. With dealt tiles one of them
+  // could sometimes pung, and then B's win would wait for that answer.
+  for (const other of g.players.slice(2))
+    other.hand = [18, 19, 20, 21, 22, 23, 24, 25, 26, 18, 19, 20, 21];
   move(g, 0, "discard", { tile: 10 });
   move(g, 1, "win");
   expect(g.phase).not.toBe("finished");
