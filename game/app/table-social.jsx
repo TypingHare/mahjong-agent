@@ -29,65 +29,113 @@ const FLIGHT_MS = 650;
 /** Pause between two lines that arrive in the same snapshot. */
 const GAP_MS = 250;
 
+/** How many lines the chat panel keeps. The server sends only the newest. */
+const CHAT_KEPT = 60;
+
 /**
- * The viewer's own talk button, next to their name plate. It opens a small
- * panel with the quick lines and a field for a line of their own.
+ * The chat panel beside the table: what was said and tossed, the quick lines,
+ * and a field for a line of one's own. `talk` is `room.talk`; the panel adds
+ * the lines it has not seen yet to its own, longer list. `name` is the viewer.
+ * Only a seated player gets `onSay(text)`; without it the panel is read-only.
+ * Each line also appears as a bubble next to its player (see `TableSocial`).
  */
-export function TalkBox({ onSay, tr }) {
-  const [open, setOpen] = useState(false);
+export function ChatPanel({ talk, name, onSay, tr }) {
+  const [lines, setLines] = useState([]);
   const [text, setText] = useState("");
+  const list = useRef(null);
+  const newest = talk.at(-1)?.sequence ?? 0;
+
+  useEffect(() => {
+    setLines((old) => {
+      const last = old.at(-1)?.sequence ?? 0;
+      // A smaller number means the server started again: start again too.
+      if (newest < last) return talk;
+      const fresh = talk.filter((line) => line.sequence > last);
+      return fresh.length ? [...old, ...fresh].slice(-CHAT_KEPT) : old;
+    });
+  }, [newest]);
+  // Keep the newest line in view.
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [lines]);
+
   const say = (line) => {
     if (line.trim()) onSay(line.trim());
     setText("");
-    setOpen(false);
   };
   return (
-    <div
-      className="table-talk"
-      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-    >
-      <button
-        type="button"
-        className="talk-toggle"
-        aria-expanded={open}
-        aria-label={tr("Say something", "说句话")}
-        title={tr("Say something", "说句话")}
-        onClick={() => setOpen(!open)}
-      >
-        💬
-      </button>
-      {open && (
-        <div className="talk-panel">
-          <div className="talk-lines">
-            {QUICK_LINES.map((line) => (
-              <button
-                key={line[0]}
-                type="button"
-                onClick={() => say(tr(...line))}
+    <div className="chat-panel" role="group" aria-label={tr("Chat", "聊天")}>
+      <div className="chat-inner">
+        <h2>{tr("Chat", "聊天")}</h2>
+        <ul className="chat-lines" ref={list} aria-live="polite">
+          {!lines.length && (
+            <li className="chat-empty">
+              {tr("Nobody has said anything yet.", "还没有人说话。")}
+            </li>
+          )}
+          {lines.map((line) => {
+            if (line.kind === "toss") {
+              const toss = TOSSES.find(([item]) => item === line.item);
+              return (
+                <li key={line.sequence} className="chat-note">
+                  {tr(
+                    `${line.from} → ${line.to}: ${toss?.[2] ?? line.item}`,
+                    `${line.from} 向 ${line.to}${toss?.[3] ?? line.item}`,
+                  )}{" "}
+                  {toss?.[1]}
+                </li>
+              );
+            }
+            return (
+              <li
+                key={line.sequence}
+                className={line.from === name ? "chat-mine" : undefined}
               >
-                {tr(...line)}
-              </button>
-            ))}
-          </div>
-          <form
-            className="talk-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              say(text);
-            }}
-          >
-            <input
-              value={text}
-              maxLength={TALK_LENGTH}
-              autoFocus
-              aria-label={tr("Your line", "想说的话")}
-              placeholder={tr("Say something…", "说点什么…")}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <button className="primary">{tr("Send", "发送")}</button>
-          </form>
-        </div>
-      )}
+                <small>{line.from}</small>
+                <p>{line.text}</p>
+              </li>
+            );
+          })}
+        </ul>
+        {onSay ? (
+          <>
+            <div className="talk-lines">
+              {QUICK_LINES.map((line) => (
+                <button
+                  key={line[0]}
+                  type="button"
+                  onClick={() => say(tr(...line))}
+                >
+                  {tr(...line)}
+                </button>
+              ))}
+            </div>
+            <form
+              className="talk-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                say(text);
+              }}
+            >
+              <input
+                value={text}
+                maxLength={TALK_LENGTH}
+                aria-label={tr("Your line", "想说的话")}
+                placeholder={tr("Say something…", "说点什么…")}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <button className="primary">{tr("Send", "发送")}</button>
+            </form>
+          </>
+        ) : (
+          <p className="chat-closed">
+            {tr(
+              "Only seated players can talk during a round.",
+              "只有在座的玩家能在对局中发言。",
+            )}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

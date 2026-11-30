@@ -7,6 +7,7 @@ import { Account } from "./account";
 import { Avatar } from "./avatar";
 import { RoundResult, signedScore } from "./round-result";
 import { GameTable } from "./table";
+import { ChatPanel } from "./table-social";
 import { useTable } from "./table-effects";
 import { TableAudio } from "./table-audio";
 import { Audit } from "./audit";
@@ -278,391 +279,513 @@ export default function Page() {
     </div>
   );
   const reading = state && !room && view === "rules";
+  // Outside a room the pages are listed in a rail at the side of the window.
+  const rail = Boolean(name && !room);
+  const pages = [
+    [
+      "rooms",
+      "Rooms",
+      "房间",
+      "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+    ],
+    ["records", "Records", "记录", "M5 20V11M11 20V4M17 20v-7M2 20h20"],
+    [
+      "rules",
+      "Rulebook",
+      "规则",
+      "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7M8 11h5",
+    ],
+  ];
   return (
-    <main className={reading ? "rulebook-page" : undefined}>
-      <header>
-        <strong>{tr("Mahjong · Blood Battle", "麻将·血战到底")}</strong>
-        {name && (
-          <div className="header-player">
-            {state && (
-              <span
-                className="player-points"
-                role="status"
-                aria-label={
-                  tr("Your round points ", "本局得分 ") + signedScore(score)
-                }
+    <main
+      className={
+        [reading && "rulebook-page", rail && "with-rail"]
+          .filter(Boolean)
+          .join(" ") || undefined
+      }
+    >
+      {rail && (
+        <div className="rail">
+          <strong className="rail-brand">
+            {tr("Mahjong · Blood Battle", "麻将·血战到底")}
+          </strong>
+          <nav>
+            {pages.map(([k, a, b, icon]) => (
+              <button
+                key={k}
+                aria-current={view === k ? "page" : undefined}
+                onClick={() => V(k)}
               >
-                <img src={gameUrl("/tiles/points.svg")} alt="" />
-                {signedScore(score)}
-              </span>
-            )}
-            <Account
-              name={name}
-              tr={tr}
-              language={(value) => {
-                Z(value);
-                localStorage.lang = value ? "zh" : "en";
-              }}
-              password={() => V("password")}
-              logout={() => auth(null, "logout")}
-            />
-          </div>
-        )}
-      </header>
-      <aside className="warning">
-        {tr(
-          "Use a wider screen for the full table.",
-          "使用宽屏可完整查看牌桌。",
-        )}
-      </aside>
-      {err && (
-        <aside role="alert">
-          {tr(...(errors[err] || errors.invalidRequest))}{" "}
-          {err === "duplicate" &&
-            button(tr("Reconnect", "重新连接"), () => R((x) => x + 1))}
-        </aside>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+                {tr(a, b)}
+              </button>
+            ))}
+          </nav>
+        </div>
       )}
-      {!loaded ? (
-        <p>…</p>
-      ) : !name ? (
-        <section className="entry">
-          <div className="cover">
-            <div className="sample" aria-hidden="true">
-              {[18, 4, 12].map((t, i) => tile(t, i))}
-            </div>
-            <h1>{tr("Sichuan Mahjong", "四川麻将")}</h1>
-            <p>{tr("Blood Battle", "血战到底")}</p>
-          </div>
-          <form onSubmit={(e) => auth(e, signup ? "signup" : "login")}>
-            <h2>
-              {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
-            </h2>
-            <label>
-              {tr("Username", "用户名")}
-              <input
-                name="username"
-                autoComplete="username"
-                pattern="[A-Za-z0-9_]{2,32}"
-                required
-                title={tr(
-                  "2–32 letters, digits or underscores",
-                  "2至32位字母、数字或下划线",
-                )}
-              />
-            </label>
-            <label>
-              {tr("Password", "密码")}
-              <input
-                name="password"
-                type="password"
-                minLength={6}
-                autoComplete={signup ? "new-password" : "current-password"}
-                required
-              />
-            </label>
-            <button className="primary">
-              {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                U(!signup);
-                E("");
-              }}
-            >
-              {signup
-                ? tr("Use existing account", "使用已有账号")
-                : tr("Create account", "创建账号")}
-            </button>
-          </form>
-        </section>
-      ) : (
-        <>
-          {!room && (
-            <nav>
-              {[
-                ["rooms", "Rooms", "房间"],
-                ["records", "Records", "记录"],
-                ["rules", "Rulebook", "规则"],
-              ].map(([k, a, b]) => (
-                <button
-                  key={k}
-                  aria-current={view === k ? "page" : undefined}
-                  onClick={() => V(k)}
-                >
-                  {tr(a, b)}
-                </button>
-              ))}
-            </nav>
+      <div className="page-body">
+        <header>
+          {!rail && (
+            <strong>{tr("Mahjong · Blood Battle", "麻将·血战到底")}</strong>
           )}
-          {!state ? (
-            <p>{tr("Connecting…", "连接中…")}</p>
-          ) : room && view !== "password" ? (
-            <section className={shown ? "room-in-play" : undefined}>
-              <div className="table-heading">
-                <div>
-                  <p>{tr("Sichuan Blood Battle", "四川血战到底")}</p>
-                  <h1>
-                    {tr("Table", "牌桌")} {room.id}
-                  </h1>
-                </div>
-                <dl className="table-details">
-                  <div>
-                    <dt>{tr("Owner", "房主")}</dt>
-                    <dd>{room.owner}</dd>
-                  </div>
-                  <div>
-                    <dt>{tr("Created", "创建时间")}</dt>
-                    <dd>
-                      <time dateTime={new Date(room.created).toISOString()}>
-                        {formatDate(room.created)}
-                      </time>
-                    </dd>
-                  </div>
-                </dl>
-                <TableAudio sound={room.sound} game={g} tr={tr} />
+          {name && (
+            <div className="header-player">
+              {state && (
+                <span
+                  className="player-points"
+                  role="status"
+                  aria-label={
+                    tr("Your round points ", "本局得分 ") + signedScore(score)
+                  }
+                >
+                  <img src={gameUrl("/tiles/points.svg")} alt="" />
+                  {signedScore(score)}
+                </span>
+              )}
+              <Account
+                name={name}
+                tr={tr}
+                language={(value) => {
+                  Z(value);
+                  localStorage.lang = value ? "zh" : "en";
+                }}
+                password={() => V("password")}
+                logout={() => auth(null, "logout")}
+              />
+            </div>
+          )}
+        </header>
+        <aside className="warning">
+          {tr(
+            "Use a wider screen for the full table.",
+            "使用宽屏可完整查看牌桌。",
+          )}
+        </aside>
+        {err && (
+          <aside role="alert">
+            {tr(...(errors[err] || errors.invalidRequest))}{" "}
+            {err === "duplicate" &&
+              button(tr("Reconnect", "重新连接"), () => R((x) => x + 1))}
+          </aside>
+        )}
+        {!loaded ? (
+          <p>…</p>
+        ) : !name ? (
+          <section className="entry">
+            <div className="cover">
+              <div className="sample" aria-hidden="true">
+                {[18, 4, 12].map((t, i) => tile(t, i))}
               </div>
-              {shown ? (
-                <GameTable
-                  room={room}
-                  game={shown}
-                  perspective={shownIndex}
-                  tr={tr}
-                  tile={tile}
-                  suits={suits}
-                  events={events}
-                  talk={room.talk ?? []}
-                  onSay={
-                    g && me !== -1 ? (text) => act("say", { text }) : undefined
-                  }
-                  onToss={
-                    g && me !== -1
-                      ? (to, item) => act("toss", { to, item })
-                      : undefined
-                  }
-                  status={{
-                    phase:
-                      frozen || shown.phase === "discard"
-                        ? ""
-                        : labels[shown.phase],
-                    seconds:
-                      frozen || timerSeat === -1
-                        ? null
-                        : Math.max(0, Math.ceil((g.deadline - now) / 1000)),
-                  }}
-                  selectedFaces={
-                    new Set(frozen ? [] : chosen.map((i) => hand[i]))
-                  }
-                  rack={shownHand.map((face, i) =>
-                    tile(face, i, {
-                      active: !frozen && chosen.includes(i),
-                      drawn: !frozen && i === drawnIndex,
-                      onClick:
-                        !frozen &&
-                        me !== -1 &&
-                        g.options.length &&
-                        g.phase !== "missing"
-                          ? () =>
-                              C((old) =>
-                                g.phase === "exchange"
-                                  ? old.includes(i)
-                                    ? old.filter((j) => j !== i)
-                                    : [...old.slice(-2), i]
-                                  : old.includes(i)
-                                    ? []
-                                    : [i],
-                              )
-                          : undefined,
-                    }),
+              <h1>{tr("Sichuan Mahjong", "四川麻将")}</h1>
+              <p>{tr("Blood Battle", "血战到底")}</p>
+            </div>
+            <form onSubmit={(e) => auth(e, signup ? "signup" : "login")}>
+              <h2>
+                {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
+              </h2>
+              <label>
+                {tr("Username", "用户名")}
+                <input
+                  name="username"
+                  autoComplete="username"
+                  pattern="[A-Za-z0-9_]{2,32}"
+                  required
+                  title={tr(
+                    "2–32 letters, digits or underscores",
+                    "2至32位字母、数字或下划线",
                   )}
-                  actions={g && actionButtons}
                 />
-              ) : (
-                <div className="felt">
-                  {room.seats.map((seatedName, index) => (
-                    <div className={"seat s" + index} key={index}>
-                      {seatedName ? (
-                        <>
-                          <Avatar name={seatedName} />
-                          <b>{seatedName}</b>
-                          {!room.members.find(
-                            (member) => member.name === seatedName,
-                          )?.online && tr(" (offline)", "（离线）")}
-                        </>
-                      ) : (
-                        button(tr("Sit here", "入座"), () =>
-                          act("seat", { seat: index }),
-                        )
-                      )}
-                    </div>
-                  ))}
-                  <div className="center">
-                    {tr("Waiting for players...", "等待玩家……")}
-                  </div>
-                </div>
-              )}
-              {g ? (
-                <>
-                  {me === -1 && (
-                    <label>
-                      {tr("Perspective", "视角")}{" "}
-                      <select value={idx} onChange={(e) => P(+e.target.value)}>
-                        {g.players.map((p, i) => (
-                          <option key={p.name} value={i}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  {g.redeals > 0 && (
-                    <p>
-                      {tr("Exchange redeals", "撞牌重开")} · {g.redeals}
-                    </p>
-                  )}
-                  {g.phase === "missing" && g.received && (
-                    <p>
-                      {tr("Received", "换入")}{" "}
-                      {g.received.map((t, i) => tile(t, i))}
-                    </p>
-                  )}
-                  <Audit game={g} tr={tr} tile={tile} />
-                </>
-              ) : null}
-              <div className="table-controls">
-                {spectators.length > 0 && (
-                  <div className="table-spectators">
-                    <strong>{tr("Spectators", "旁观者")}</strong>{" "}
-                    {spectators
-                      .map(
-                        (m) =>
-                          m.name +
-                          (m.online ? "" : tr(" (offline)", "（离线）")),
-                      )
-                      .join(", ")}
-                  </div>
-                )}
-                <div className="table-buttons">
-                  {!g && room.owner === name && (!room.last || !canReplay) && (
-                    <button
-                      className="primary"
-                      disabled={room.seats.filter(Boolean).length < 2}
-                      onClick={() => act("start")}
-                    >
-                      {tr("Start game", "开局")}
-                    </button>
-                  )}
-                  {!g &&
-                    seated &&
-                    button(tr("Give up seat", "让座"), () => act("stand"))}
-                  {(!g || me === -1) &&
-                    button(tr("Leave room", "离开房间"), () => act("leave"))}
-                </div>
-              </div>
-              {!shown && room.last && (
-                <RoundResult
-                  record={room.last}
-                  tr={tr}
-                  tile={tile}
-                  heading={tr("Round complete", "本局结束")}
-                  name={name}
-                  onReplay={canReplay ? () => act("start") : undefined}
+              </label>
+              <label>
+                {tr("Password", "密码")}
+                <input
+                  name="password"
+                  type="password"
+                  minLength={6}
+                  autoComplete={signup ? "new-password" : "current-password"}
+                  required
                 />
-              )}
-            </section>
-          ) : view === "rooms" ? (
-            <section>
-              <div className="lobbyLead">
-                <div>
-                  <h1>{tr("Sichuan Blood Battle", "四川血战到底")}</h1>
-                  <p>{tr("2–4 players", "2–4 人")}</p>
-                  {button(tr("Create room", "创建房间"), () => act("create"))}
-                </div>
-                <div className="lobbyArt" aria-hidden="true">
-                  {[1, 4, 7, 10, 13, 16].map((t) => (
-                    <img key={t} src={gameUrl("/tiles/" + t + ".svg")} alt="" />
-                  ))}
-                </div>
-              </div>
-              {!state.rooms.length && (
-                <p className="emptyRooms">
-                  {tr(
-                    "No open tables yet. Create a room to take the first seat.",
-                    "暂无牌桌。创建房间即可入座。",
-                  )}
-                </p>
-              )}
-              {state.rooms.map((r) => (
-                <article key={r.id}>
-                  <span className="seatStrip" aria-hidden="true">
-                    {r.seats.map((n, i) => (
-                      <i key={i} className={n ? "taken" : ""} />
-                    ))}
-                  </span>{" "}
-                  <b>#{r.id}</b> · {r.owner} · {r.seats.filter(Boolean).length}
-                  /4{" "}
-                  {button(
-                    r.playing ? tr("Playing", "对局中") : tr("Join", "加入"),
-                    () => act("join", { id: r.id }),
-                    r.playing,
-                  )}
-                </article>
-              ))}
-            </section>
-          ) : view === "records" ? (
-            <section>
-              <h1>{tr("Records", "对局记录")}</h1>
-              {!state.records.length && (
-                <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
-              )}
-              {state.records.map((r, index) => (
-                <RoundResult
-                  key={r.start + "-" + r.id}
-                  record={r}
-                  name={name}
-                  tr={tr}
-                  tile={tile}
-                  heading={
-                    <>
-                      #{index + 1}{" "}
-                      <time dateTime={new Date(r.end).toISOString()}>
-                        {formatDate(r.end)}
-                      </time>
-                    </>
-                  }
-                />
-              ))}
-            </section>
-          ) : view === "rules" ? (
-            <Tutorial tr={tr} zh={zh} />
-          ) : (
-            <form onSubmit={(e) => auth(e, "password")}>
-              <h2>{tr("Change password", "修改密码")}</h2>
-              {[
-                ["current", "Current password", "当前密码"],
-                ["password", "New password", "新密码"],
-              ].map(([k, a, b]) => (
-                <label key={k}>
-                  {tr(a, b)}
-                  <input
-                    type="password"
-                    name={k}
-                    minLength={6}
-                    required
-                    autoComplete={
-                      k === "current" ? "current-password" : "new-password"
-                    }
-                  />
-                </label>
-              ))}
-              <button>{tr("Save password", "保存密码")}</button>
-              <button type="button" onClick={() => V("rooms")}>
-                {tr("Back", "返回")}
+              </label>
+              <button className="primary">
+                {signup ? tr("Create account", "注册") : tr("Sign in", "登录")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  U(!signup);
+                  E("");
+                }}
+              >
+                {signup
+                  ? tr("Use existing account", "使用已有账号")
+                  : tr("Create account", "创建账号")}
               </button>
             </form>
-          )}
-        </>
-      )}
+          </section>
+        ) : (
+          <>
+            {!state ? (
+              <p>{tr("Connecting…", "连接中…")}</p>
+            ) : room && view !== "password" ? (
+              <section className={shown ? "room-in-play" : undefined}>
+                <div className="table-heading">
+                  <div>
+                    <p>{tr("Sichuan Blood Battle", "四川血战到底")}</p>
+                    <h1>
+                      {tr("Table", "牌桌")} {room.id}
+                    </h1>
+                  </div>
+                  <dl className="table-details">
+                    <div>
+                      <dt>{tr("Owner", "房主")}</dt>
+                      <dd>{room.owner}</dd>
+                    </div>
+                    <div>
+                      <dt>{tr("Created", "创建时间")}</dt>
+                      <dd>
+                        <time dateTime={new Date(room.created).toISOString()}>
+                          {formatDate(room.created)}
+                        </time>
+                      </dd>
+                    </div>
+                  </dl>
+                  <TableAudio sound={room.sound} game={g} tr={tr} />
+                </div>
+                {shown ? (
+                  <div className="table-layout">
+                    <GameTable
+                      room={room}
+                      game={shown}
+                      perspective={shownIndex}
+                      tr={tr}
+                      tile={tile}
+                      suits={suits}
+                      events={events}
+                      talk={room.talk ?? []}
+                      onToss={
+                        g && me !== -1
+                          ? (to, item) => act("toss", { to, item })
+                          : undefined
+                      }
+                      status={{
+                        phase:
+                          frozen || shown.phase === "discard"
+                            ? ""
+                            : labels[shown.phase],
+                        seconds:
+                          frozen || timerSeat === -1
+                            ? null
+                            : Math.max(0, Math.ceil((g.deadline - now) / 1000)),
+                      }}
+                      selectedFaces={
+                        new Set(frozen ? [] : chosen.map((i) => hand[i]))
+                      }
+                      rack={shownHand.map((face, i) =>
+                        tile(face, i, {
+                          active: !frozen && chosen.includes(i),
+                          drawn: !frozen && i === drawnIndex,
+                          onClick:
+                            !frozen &&
+                            me !== -1 &&
+                            g.options.length &&
+                            g.phase !== "missing"
+                              ? () =>
+                                  C((old) =>
+                                    g.phase === "exchange"
+                                      ? old.includes(i)
+                                        ? old.filter((j) => j !== i)
+                                        : [...old.slice(-2), i]
+                                      : old.includes(i)
+                                        ? []
+                                        : [i],
+                                  )
+                              : undefined,
+                        }),
+                      )}
+                      actions={g && actionButtons}
+                    />
+                    <ChatPanel
+                      key={room.id}
+                      talk={room.talk ?? []}
+                      name={name}
+                      tr={tr}
+                      onSay={
+                        g && me !== -1
+                          ? (text) => act("say", { text })
+                          : undefined
+                      }
+                    />
+                  </div>
+                ) : (
+                  <div className="felt">
+                    {room.seats.map((seatedName, index) => (
+                      <div className={"seat s" + index} key={index}>
+                        {seatedName ? (
+                          <>
+                            <Avatar name={seatedName} />
+                            <b>{seatedName}</b>
+                            {!room.members.find(
+                              (member) => member.name === seatedName,
+                            )?.online && tr(" (offline)", "（离线）")}
+                          </>
+                        ) : (
+                          button(tr("Sit here", "入座"), () =>
+                            act("seat", { seat: index }),
+                          )
+                        )}
+                      </div>
+                    ))}
+                    <div className="center">
+                      {tr("Waiting for players...", "等待玩家……")}
+                    </div>
+                  </div>
+                )}
+                {g ? (
+                  <>
+                    {me === -1 && (
+                      <label>
+                        {tr("Perspective", "视角")}{" "}
+                        <select
+                          value={idx}
+                          onChange={(e) => P(+e.target.value)}
+                        >
+                          {g.players.map((p, i) => (
+                            <option key={p.name} value={i}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {g.redeals > 0 && (
+                      <p>
+                        {tr("Exchange redeals", "撞牌重开")} · {g.redeals}
+                      </p>
+                    )}
+                    {g.phase === "missing" && g.received && (
+                      <p>
+                        {tr("Received", "换入")}{" "}
+                        {g.received.map((t, i) => tile(t, i))}
+                      </p>
+                    )}
+                    <Audit game={g} tr={tr} tile={tile} />
+                  </>
+                ) : null}
+                <div className="table-controls">
+                  {spectators.length > 0 && (
+                    <div className="table-spectators">
+                      <strong>{tr("Spectators", "旁观者")}</strong>{" "}
+                      {spectators
+                        .map(
+                          (m) =>
+                            m.name +
+                            (m.online ? "" : tr(" (offline)", "（离线）")),
+                        )
+                        .join(", ")}
+                    </div>
+                  )}
+                  <div className="table-buttons">
+                    {!g &&
+                      room.owner === name &&
+                      (!room.last || !canReplay) && (
+                        <button
+                          className="primary"
+                          disabled={room.seats.filter(Boolean).length < 2}
+                          onClick={() => act("start")}
+                        >
+                          {tr("Start game", "开局")}
+                        </button>
+                      )}
+                    {!g &&
+                      seated &&
+                      button(tr("Give up seat", "让座"), () => act("stand"))}
+                    {(!g || me === -1) &&
+                      button(tr("Leave room", "离开房间"), () => act("leave"))}
+                  </div>
+                </div>
+                {!shown && room.last && (
+                  <RoundResult
+                    record={room.last}
+                    tr={tr}
+                    tile={tile}
+                    heading={tr("Round complete", "本局结束")}
+                    name={name}
+                    onReplay={canReplay ? () => act("start") : undefined}
+                  />
+                )}
+              </section>
+            ) : view === "rooms" ? (
+              <section className="lobby">
+                <div className="lobby-main">
+                  <div className="lobbyLead">
+                    <div>
+                      <h1>{tr("Sichuan Blood Battle", "四川血战到底")}</h1>
+                      <p>{tr("2–4 players", "2–4 人")}</p>
+                      {button(tr("Create room", "创建房间"), () =>
+                        act("create"),
+                      )}
+                    </div>
+                    <div className="lobbyArt" aria-hidden="true">
+                      {[1, 4, 7, 10, 13, 16].map((t) => (
+                        <img
+                          key={t}
+                          src={gameUrl("/tiles/" + t + ".svg")}
+                          alt=""
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="lobby-heading">
+                    <h2>{tr("Tables", "牌桌")}</h2>
+                    <span>
+                      {tr(
+                        `${state.rooms.filter((r) => !r.playing).length} open`,
+                        `${state.rooms.filter((r) => !r.playing).length} 桌可加入`,
+                      )}
+                    </span>
+                  </div>
+                  {!state.rooms.length && (
+                    <p className="emptyRooms">
+                      {tr(
+                        "No open tables yet. Create a room to take the first seat.",
+                        "暂无牌桌。创建房间即可入座。",
+                      )}
+                    </p>
+                  )}
+                  <div className="room-grid">
+                    {state.rooms.map((r) => (
+                      <article key={r.id} className="room-card">
+                        <div className="room-card-head">
+                          <b>#{r.id}</b>
+                          <span>
+                            {tr(r.owner + "'s table", r.owner + " 的桌")}
+                          </span>
+                          <span
+                            className={
+                              "room-state" + (r.playing ? " playing" : "")
+                            }
+                          >
+                            {r.playing
+                              ? tr("In play", "对局中")
+                              : tr("Waiting", "等人中")}
+                          </span>
+                        </div>
+                        <div
+                          className="room-seats"
+                          role="img"
+                          aria-label={tr(
+                            `${r.seats.filter(Boolean).length} of 4 seats taken`,
+                            `4 个座位已坐 ${r.seats.filter(Boolean).length} 人`,
+                          )}
+                        >
+                          {r.seats.map((n, i) =>
+                            n ? <Avatar key={i} name={n} /> : <i key={i} />,
+                          )}
+                          <em>{r.seats.filter(Boolean).length}/4</em>
+                        </div>
+                        <button
+                          className={r.playing ? undefined : "primary"}
+                          disabled={r.playing}
+                          onClick={() => act("join", { id: r.id })}
+                        >
+                          {r.playing
+                            ? tr("Playing", "对局中")
+                            : tr("Join", "加入")}
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+                <div className="lobby-side">
+                  <h2>{tr("Recent rounds", "最近对局")}</h2>
+                  {!state.records.length && (
+                    <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
+                  )}
+                  <ol>
+                    {state.records.slice(0, 6).map((r) => {
+                      // The best score of the round and who made it.
+                      const best = Math.max(...r.scores);
+                      return (
+                        <li key={r.start + "-" + r.id}>
+                          <span>
+                            <b>
+                              {r.winners.length
+                                ? r.winners.join(tr(", ", "、"))
+                                : tr("No winner", "无人胡牌")}
+                            </b>
+                            <time dateTime={new Date(r.end).toISOString()}>
+                              {formatDate(r.end)}
+                            </time>
+                          </span>
+                          <strong>{signedScore(best)}</strong>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {state.records.length > 0 && (
+                    <button onClick={() => V("records")}>
+                      {tr("View all", "查看全部")}
+                    </button>
+                  )}
+                </div>
+              </section>
+            ) : view === "records" ? (
+              <section>
+                <h1>{tr("Records", "对局记录")}</h1>
+                {!state.records.length && (
+                  <p>{tr("No completed games.", "暂无已结束的对局。")}</p>
+                )}
+                {state.records.map((r, index) => (
+                  <RoundResult
+                    key={r.start + "-" + r.id}
+                    record={r}
+                    name={name}
+                    tr={tr}
+                    tile={tile}
+                    heading={
+                      <>
+                        #{index + 1}{" "}
+                        <time dateTime={new Date(r.end).toISOString()}>
+                          {formatDate(r.end)}
+                        </time>
+                      </>
+                    }
+                  />
+                ))}
+              </section>
+            ) : view === "rules" ? (
+              <Tutorial tr={tr} zh={zh} />
+            ) : (
+              <form onSubmit={(e) => auth(e, "password")}>
+                <h2>{tr("Change password", "修改密码")}</h2>
+                {[
+                  ["current", "Current password", "当前密码"],
+                  ["password", "New password", "新密码"],
+                ].map(([k, a, b]) => (
+                  <label key={k}>
+                    {tr(a, b)}
+                    <input
+                      type="password"
+                      name={k}
+                      minLength={6}
+                      required
+                      autoComplete={
+                        k === "current" ? "current-password" : "new-password"
+                      }
+                    />
+                  </label>
+                ))}
+                <button>{tr("Save password", "保存密码")}</button>
+                <button type="button" onClick={() => V("rooms")}>
+                  {tr("Back", "返回")}
+                </button>
+              </form>
+            )}
+          </>
+        )}
+      </div>
     </main>
   );
 }
