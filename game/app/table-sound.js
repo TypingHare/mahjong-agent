@@ -22,13 +22,19 @@ const FULL = { music: 0.45, effects: 1, voice: 1.6 };
 const DEFAULTS = { music: 0.6, effects: 0.8, voice: 0.8 };
 /** Where the browser remembers the slider positions. */
 const STORAGE_KEY = "volumes";
-/** The spoken clips: the 27 tiles, then the calls. See tools/make-voice.sh. */
+/** How many quick lines the chat panel has (QUICK_LINES in table-social.jsx). */
+const QUICK_LINE_COUNT = 6;
+/**
+ * The spoken clips: the 27 tiles, the calls, then the quick lines of the chat
+ * panel. See tools/make-voice.sh.
+ */
 const VOICE_NAMES = [
   ...Array.from({ length: 27 }, (_, tile) => "tile-" + tile),
   "pung",
   "kong",
   "win",
   "self",
+  ...Array.from({ length: QUICK_LINE_COUNT }, (_, line) => "line-" + line),
 ];
 
 /** The slider position (0–1) of every channel, as the player left them. */

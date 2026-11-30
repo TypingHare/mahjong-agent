@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { playSound } from "./table-sound";
+import { playSound, playVoice } from "./table-sound";
 
 // Table talk: what players say, and what they toss at each other. None of it
 // changes the game. The server sends the recent lines with every snapshot
@@ -13,7 +13,11 @@ export const TOSSES = [
   ["coffee", "☕", "Pour coffee", "倒咖啡"],
   ["flower", "🌹", "Send a flower", "送花"],
 ];
-/** Lines a player can say with one tap, in English and Chinese. */
+/**
+ * Lines a player can say with one tap, in English and Chinese. Each one is
+ * also spoken: line number i has the clip `line-i` (see tools/make-voice.sh,
+ * which repeats the Chinese lines in this order).
+ */
 const QUICK_LINES = [
   ["Hurry up!", "搞快点嘛！"],
   ["No rush, take your time.", "莫慌，慢慢来。"],
@@ -221,6 +225,9 @@ export function TableSocial({ talk }) {
       );
       flash("table-bubble " + side, spot(from), line.text);
       playSound("pop");
+      // A quick line is also spoken, whichever language it was sent in.
+      const quick = QUICK_LINES.findIndex((pair) => pair.includes(line.text));
+      if (quick !== -1) playVoice("line-" + quick, 0.15);
     } else if (line.kind === "toss") {
       const to = plateOf(line.to);
       const picture = TOSSES.find(([item]) => item === line.item)?.[1];
