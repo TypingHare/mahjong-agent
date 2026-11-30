@@ -65,6 +65,16 @@ Clear the missing suit before winning. Winners leave play. The round ends when
 one player remains or the wall runs out. Open the bilingual rulebook for
 interactive scoring examples. Account settings and language selection are in the
 username menu. Turn on Sound at the table for background music and action cues.
+Pungs, kongs, wins and payments show an effect on the table, and the points each
+player won or lost float over their name. Each discard and call is spoken; the
+clips are a computer voice in the Sichuan dialect, made by `tools/make-voice.sh`
+with the macOS voice Panpan (`tools/make-voice-openai.js` makes a set with
+OpenAI's speech model instead). The background music is "Folk Chinese" by
+PeriTune, used under CC BY 3.0; `public/audio/CREDITS.md` lists the credits for
+all audio. The username menu has volume sliders for music, effects and calls.
+Every player has a cartoon portrait drawn from their name. A seated player can
+say a short line with the talk button, and press another player's portrait to
+toss a tomato, tea, coffee or a flower at them.
 
 ## Agents and persistence
 

@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { CHANNELS, getVolumes, setVolume } from "./table-sound";
+
+/** The name of each volume slider, in English and Chinese. */
+const VOLUME_LABELS = {
+  music: ["Music", "音乐"],
+  effects: ["Effects", "音效"],
+  voice: ["Calls", "口播"],
+};
 export function Account({ name, tr, language, password, logout }) {
   const [open, O] = useState(false),
     [sub, S] = useState(false),
     ref = useRef(null),
-    trigger = useRef(null);
+    trigger = useRef(null),
+    // The position of each volume slider, 0–1. Read when the menu opens.
+    [volumes, setVolumes] = useState(null);
   function close() {
     O(false);
     S(false);
@@ -34,7 +44,11 @@ export function Account({ name, tr, language, password, logout }) {
         className="account-trigger"
         ref={trigger}
         aria-expanded={open}
-        onClick={() => (open ? close() : O(true))}
+        onClick={() => {
+          if (open) return close();
+          setVolumes(getVolumes());
+          O(true);
+        }}
       >
         <span className="account-initial" aria-hidden="true">
           {name[0].toUpperCase()}
@@ -72,6 +86,48 @@ export function Account({ name, tr, language, password, logout }) {
               </div>
             )}
           </div>
+          <fieldset className="volumes">
+            <legend>{tr("Volume", "音量")}</legend>
+            {CHANNELS.map((channel) => (
+              <label key={channel}>
+                {tr(...VOLUME_LABELS[channel])}
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={Math.round(volumes[channel] * 100)}
+                  onChange={(e) => {
+                    const value = e.target.value / 100;
+                    setVolume(channel, value);
+                    setVolumes((old) => ({ ...old, [channel]: value }));
+                  }}
+                />
+                <output>{Math.round(volumes[channel] * 100)}</output>
+              </label>
+            ))}
+            <small>
+              {tr(
+                "The spoken calls are a computer voice.",
+                "口播是电脑合成的声音。",
+              )}
+            </small>
+            <small>
+              {tr("Music: ", "音乐：")}
+              <a href="http://peritune.com" target="_blank" rel="noreferrer">
+                Folk Chinese · PeriTune
+              </a>{" "}
+              (
+              <a
+                href="https://creativecommons.org/licenses/by/3.0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                CC BY 3.0
+              </a>
+              )
+            </small>
+          </fieldset>
           <button
             onClick={() => {
               close();

@@ -1,33 +1,58 @@
 import { useEffect, useRef, useState } from "react";
 import { gameUrl } from "./url";
+import {
+  loadVoices,
+  playSound,
+  playVoice,
+  setSoundContext,
+  soundOutput,
+} from "./table-sound";
 
-const effects = ["draw", "discard", "pung", "kong", "win"];
-
-async function loadAudio(context, name) {
-  const response = await fetch(gameUrl("/audio/" + name + ".mp3"));
+async function loadAudio(context, file) {
+  const response = await fetch(gameUrl("/audio/" + file));
   if (!response.ok) throw Error("Audio request failed");
   return context.decodeAudioData(await response.arrayBuffer());
 }
 
-function play(context, buffer, volume, { loop = false, delay = 0 } = {}) {
+/** Start the background music. Its volume is the "music" slider's. */
+function playMusic(context, buffer) {
   const source = context.createBufferSource();
-  const gain = context.createGain();
   source.buffer = buffer;
-  source.loop = loop;
-  gain.gain.value = volume;
-  source.connect(gain).connect(context.destination);
-  source.start(context.currentTime + delay);
+  source.loop = true;
+  source.connect(soundOutput("music"));
+  source.start();
 }
 
 // Consume the public cue sequence once. Treat the first snapshot after a
-// connection as a baseline so historical actions stay quiet.
-export function TableAudio({ sound, tr }) {
+// connection as a baseline so historical actions stay quiet. The effects
+// themselves are made in code (`table-sound.js`); the music and the spoken
+// calls are files.
+//
+// `game` is the live game, or null. Each tile that lands on a discard pile is
+// called out by name ("三条"), found by comparing the piles of two snapshots.
+export function TableAudio({ sound, game, tr }) {
   const [enabled, setEnabled] = useState(false);
   const [failed, setFailed] = useState(false);
   const session = useRef(null);
   const seen = useRef(null);
+  const piles = useRef(null);
+  useEffect(() => {
+    const before = piles.current;
+    const round = game?.key.split("/")[0];
+    piles.current = game && {
+      round,
+      sizes: game.players.map((player) => player.river.length),
+    };
+    // The first snapshot of a round, or after a reload, is only a baseline.
+    if (!game || before?.round !== round) return;
+    game.players.forEach((player, i) => {
+      if (player.river.length > before.sizes[i])
+        playVoice("tile-" + player.river.at(-1), 0.1);
+    });
+  }, [game?.key]);
   useEffect(
     () => () => {
+      setSoundContext(null);
       void session.current?.context.close();
       session.current = null;
     },
@@ -40,28 +65,20 @@ export function TableAudio({ sound, tr }) {
       round: sound.round,
       sequence: sound.cues.at(-1)?.sequence ?? 0,
     };
-    if (!baseline || !session.current?.buffers) return;
-    const current = session.current;
-    const newCues = sound.cues.filter(
-      (cue) =>
-        sound.round !== baseline.round || cue.sequence > baseline.sequence,
-    );
-    if (!newCues.length) return;
-    void current.buffers
-      .then((buffers) => {
-        if (session.current !== current) return;
-        newCues.forEach(({ kind }, i) => {
-          if (buffers[kind])
-            play(current.context, buffers[kind], 0.45, { delay: i * 0.14 });
-        });
-      })
-      .catch(() => {});
+    if (!baseline || !session.current) return;
+    sound.cues
+      .filter(
+        (cue) =>
+          sound.round !== baseline.round || cue.sequence > baseline.sequence,
+      )
+      .forEach(({ kind }, i) => playSound(kind, i * 0.14));
   }, [sound]);
 
   async function toggle() {
     const current = session.current;
     if (current) {
       session.current = null;
+      setSoundContext(null);
       setEnabled(false);
       await current.context.close();
       return;
@@ -75,18 +92,15 @@ export function TableAudio({ sound, tr }) {
       setEnabled(true);
       await context.resume();
       if (session.current !== current) return;
-      current.buffers = Promise.all(
-        effects.map(async (kind) => [kind, await loadAudio(context, kind)]),
-      ).then(Object.fromEntries);
-      const [, music] = await Promise.all([
-        current.buffers,
-        loadAudio(context, "table-loop"),
-      ]);
-      if (session.current === current)
-        play(context, music, 0.28, { loop: true });
+      setSoundContext(context);
+      void loadVoices();
+      // "Folk Chinese" by PeriTune, CC BY 3.0: see public/audio/CREDITS.md.
+      const music = await loadAudio(context, "table-loop.m4a");
+      if (session.current === current) playMusic(context, music);
     } catch {
       if (session.current?.context !== context && context) return;
       session.current = null;
+      setSoundContext(null);
       setEnabled(false);
       setFailed(true);
       if (context) void context.close();
