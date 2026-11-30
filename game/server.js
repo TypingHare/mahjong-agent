@@ -151,9 +151,58 @@ function leave(r, n, stand) {
     else rooms.splice(rooms.indexOf(r), 1);
   }
 }
+/** What a seated player may toss at another seat. */
+const TOSSES = ["tomato", "tea", "coffee", "flower"];
+/** The longest line a player may say, in characters. */
+const TALK_LENGTH = 40;
+/** How many recent lines of table talk each snapshot carries. */
+const TALK_KEPT = 12;
+/** The shortest pause between two lines from one player. */
+const TALK_PAUSE_MS = 600;
+/**
+ * Add a line of table talk to a room: something a player said, or something
+ * tossed at another seat. Table talk never changes the game. Like the sound
+ * cues, the recent lines travel with every snapshot, and a client shows the
+ * sequence numbers it has not seen yet. A player who talks faster than
+ * `TALK_PAUSE_MS` is ignored without an error.
+ */
+function talk(r, n, line) {
+  const now = Date.now();
+  r.spoke ??= {};
+  if (now - (r.spoke[n] ?? 0) < TALK_PAUSE_MS) return;
+  r.spoke[n] = now;
+  r.talkSequence = (r.talkSequence ?? 0) + 1;
+  r.talk = [
+    ...(r.talk ?? []),
+    { sequence: r.talkSequence, from: n, ...line },
+  ].slice(-TALK_KEPT);
+}
 function command(n, m) {
   const r = own(n);
   switch (m.action) {
+    case "say": {
+      // One short line of visible characters. Control characters become
+      // spaces, and the cut is made between characters, not inside an emoji.
+      const text =
+        typeof m.text === "string"
+          ? [...m.text.replace(/\p{C}+/gu, " ").trim()]
+              .slice(0, TALK_LENGTH)
+              .join("")
+          : "";
+      check(r?.seats.includes(n) && text);
+      talk(r, n, { kind: "say", text });
+      break;
+    }
+    case "toss":
+      check(
+        r?.seats.includes(n) &&
+          TOSSES.includes(m.item) &&
+          typeof m.to === "string" &&
+          m.to !== n &&
+          r.seats.includes(m.to),
+      );
+      talk(r, n, { kind: "toss", item: m.item, to: m.to });
+      break;
     case "create": {
       check(!r);
       const used = new Set(rooms.map((x) => x.id)),
@@ -259,6 +308,7 @@ function snapshot(n) {
           })),
           last: r.last,
           sound: g ? roundSound(g) : r.lastSound,
+          talk: r.talk ?? [],
           game: g
             ? {
                 phase: g.phase,
