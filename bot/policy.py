@@ -97,13 +97,21 @@ def unseen_counts(game, index):
                 seen[meld["tile"]] += meld["size"]
         win = seat.get("win")
         if win:
-            concealed = list(win["hand"])
-            if win["event"] in ("discard", "afterKong", "rob"):
-                concealed.remove(win["tile"])
+            claimed = win["event"] in ("discard", "afterKong", "rob")
             if win["event"] == "rob" and win["eventId"] not in robbed_events:
                 seen[win["tile"]] += 1
                 robbed_events.add(win["eventId"])
-            seen.update(concealed)
+            if "hand" in win:
+                # v1 and v2 show a winner's whole hand at once.
+                concealed = list(win["hand"])
+                if claimed:
+                    concealed.remove(win["tile"])
+                seen.update(concealed)
+            elif not claimed:
+                # v3 keeps another winner's hand face down until the round ends. Only a
+                # self-drawn winning tile is shown; a claimed one is already
+                # counted in a river or as the robbed kong tile.
+                seen[win["tile"]] += 1
     if game.get("claimKind") == "addedKong":
         seen[game["claim"]] += 1
     return [4 - seen[to_arena([s, r])] for s in range(3) for r in range(1, 10)]

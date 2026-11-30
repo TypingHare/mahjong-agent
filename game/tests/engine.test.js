@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { act, deal, key, options, automatic } from "../lib/engine.js";
+import { act, deal, key, options, automatic, view } from "../lib/engine.js";
 import { evaluate } from "../lib/scoring.js";
 const names = ["A", "B", "C", "D"],
   fresh = () => deal(names);
@@ -101,6 +101,38 @@ test("wall settlement refunds the original payer even after winning", () => {
   expect(g.ledger[1]).toMatchObject({ refundOf: 1 });
   // A returns the kong payment and pays both pig penalties. D is back at zero.
   expect(g.players.map((p) => p.score)).toEqual([-32, 17, 15, 0]);
+});
+test("a winner's tiles and pattern stay private until the hand ends", () => {
+  const g = fresh();
+  g.phase = "discard";
+  g.source = "draw";
+  g.players[0].hand = [10];
+  const [, b] = g.players;
+  // B holds three runs and a single 10, next to a concealed kong.
+  b.hand = [3, 4, 5, 6, 7, 8, 11, 12, 13, 10];
+  b.missing = 2;
+  b.melds = [{ tile: 0, size: 4, concealed: true }];
+  move(g, 0, "discard", { tile: 10 });
+  move(g, 1, "win");
+  expect(g.phase).not.toBe("finished");
+  // Another player and a spectator see that B won, on which tile and for how
+  // much, but not B's tiles, pattern or the face of the concealed kong.
+  for (const viewer of [0, 2, -1]) {
+    const seen = view(g, viewer, 1);
+    expect(seen.win).toEqual({
+      event: "discard",
+      tile: 10,
+      source: 0,
+      eventId: b.win.eventId,
+      amount: b.win.amount,
+    });
+    expect(seen.hand).toBeUndefined();
+    expect(seen.melds).toEqual([{ size: 4, concealed: true }]);
+    expect(seen.wins).toEqual([10]);
+  }
+  // B still sees everything about its own win.
+  expect(view(g, 1, 1).win).toBe(b.win);
+  expect(view(g, 1, 1).melds).toEqual(b.melds);
 });
 test("robbed kong preserves the pung and produces only winning payments", () => {
   const g = fresh();

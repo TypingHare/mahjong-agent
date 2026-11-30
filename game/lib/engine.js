@@ -176,6 +176,36 @@ function selfEvent(g, p) {
     ? "earth"
     : "self";
 }
+// What the other players may know about a win while the hand is still being
+// played: the kind of win, the winning tile, who discarded it and how much each
+// payer paid. The winner's tiles and scoring pattern stay private until the
+// hand ends. The archived record then shows everything.
+function publicWin(win) {
+  if (!win) return win;
+  const { event, tile, source, eventId, amount } = win;
+  return { event, tile, source, eventId, amount };
+}
+// The row of player `j` as viewer `i` may see it. `i` is -1 for a spectator.
+// Private while the hand is played: other players' hands and missing-suit
+// choices that are not locked yet, the face of their concealed kongs, and the
+// tiles and pattern of a winner.
+export function view(g, i, j) {
+  const p = g.players[j],
+    own = i === j;
+  return {
+    name: p.name,
+    score: p.score,
+    wins: p.wins,
+    river: p.river,
+    win: own ? p.win : publicWin(p.win),
+    melds: p.melds.map((m) =>
+      m.concealed && !own ? { size: 4, concealed: true } : m,
+    ),
+    missing: g.phase === "missing" && !own ? null : p.missing,
+    hand: own ? p.hand : undefined,
+    count: p.hand.length,
+  };
+}
 export function options(g, i) {
   const p = g.players[i];
   if (!p || p.win) return [];

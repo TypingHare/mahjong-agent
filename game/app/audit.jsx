@@ -46,7 +46,9 @@ export function Audit({ game, tr, tile }) {
                 <div className="audit-hand" key={p.name}>
                   <>
                     <b>{p.name}</b>{" "}
-                    {p.win
+                    {/* During play the server hides another winner's pattern
+                        and tiles, so such a winner only reads "Won". */}
+                    {p.win?.pattern
                       ? text(p.win.pattern) +
                         " ×" +
                         p.win.base +
@@ -67,7 +69,10 @@ export function Audit({ game, tr, tile }) {
                       {(p.win?.hand ?? p.hand)?.map((t, i) => tile(t, i))}{" "}
                       {(p.win?.melds ?? p.melds)?.map((m, i) => (
                         <span key={i}>
-                          {tile(m.tile, i)} ×{m.size}{" "}
+                          {m.tile == null
+                            ? tr("Concealed kong", "暗杠")
+                            : tile(m.tile, i)}{" "}
+                          ×{m.size}{" "}
                         </span>
                       ))}
                     </div>

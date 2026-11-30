@@ -131,8 +131,8 @@ const chapters = [
   [
     "What the table reveals",
     "信息与记录",
-    "Only you see your hand, draws and your side of an exchange. A concealed kong reveals its count and payments; its face stays private until hand disclosure. Discards, other melds, actors and scores are public. Everyone sees each winner’s complete hand, pattern, roots, event and payments. At exhaustion the remaining hands and settlement evidence are revealed.",
-    "仅本人可看手牌、摸牌和自己的换出换入。暗杠公开事实、张数和收支，牌面在亮手前保密。弃牌、其他副露、行动者和分数公开。胡时公开完整成牌、番型、根、事件及支付；流局公开剩余手牌和结算依据。",
+    "Only you see your hand, draws and your side of an exchange. A concealed kong reveals its count and payments; its face stays private until the round ends. Discards, other melds, actors and scores are public. A winner’s hand stays face down: everyone sees only the winning tile, the event and the payments. When the round ends, every winner’s complete hand, pattern and roots are revealed, and at exhaustion the remaining hands and settlement evidence too.",
+    "仅本人可看手牌、摸牌和自己的换出换入。暗杠公开事实、张数和收支，牌面到本局结束才公开。弃牌、其他副露、行动者和分数公开。胡牌后不亮牌，只公开胡的那张牌、事件及支付；本局结束时公开所有赢家的完整成牌、番型和根，流局时还公开剩余手牌和结算依据。",
     "Only the wall count is public. The server archives each opening wall, collision reason and count, including redeals in the same evaluation sample. Every payment shows its event, reason, payer, recipient, points deducted and points awarded. Refunds reference the original payment. Read final scores after settlement, since even a winner may receive a later refund.",
     "只公开牌墙余量。服务器保存每次发牌的完整牌墙、撞牌原因和次数，重开的耗时与调用仍归原样本。每笔支付记录事件、类型、双方、金额及原因，退税关联原杠款。结清后再取最终分数，已胡者仍可能收到退款。",
   ],

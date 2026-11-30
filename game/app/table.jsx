@@ -27,6 +27,13 @@ export function GameTable({
         />
         {game.players.map((player, index) => {
           const visibleHand = player.hand ?? player.win?.hand;
+          // Another winner's tiles stay face down until the hand ends. Only
+          // the winning tile is shown. A self-drawn one is part of the hand.
+          const hiddenWin = !visibleHand && player.win;
+          const selfDrawn =
+            hiddenWin &&
+            !["discard", "afterKong", "rob"].includes(player.win.event);
+          const backs = player.count - (selfDrawn ? 1 : 0);
           return (
             <div
               className={"table-zone " + position(player.name)}
@@ -61,7 +68,7 @@ export function GameTable({
                   ? rack
                   : visibleHand
                     ? visibleHand.map((face, i) => tile(face, i))
-                    : Array.from({ length: player.count }, (_, i) => (
+                    : Array.from({ length: backs }, (_, i) => (
                         <span
                           key={i}
                           className="table-back"
@@ -69,6 +76,9 @@ export function GameTable({
                           role="img"
                         />
                       ))}
+                {hiddenWin &&
+                  player.win.tile != null &&
+                  tile(player.win.tile, "win")}
               </div>
               <div
                 className="table-melds"
