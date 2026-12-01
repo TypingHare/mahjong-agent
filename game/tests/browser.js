@@ -234,7 +234,6 @@ try {
     await page.getByRole("button", { name: "Characters", exact: true }).click();
   // Table talk reaches the other players: a typed line arrives as plain
   // text, and a tomato lands on the player it was thrown at.
-  await a.locator(".talk-toggle").click();
   await a.locator(".talk-form input").fill("<i>hello</i>");
   await a.getByRole("button", { name: "Send", exact: true }).click();
   const bubble = b.locator(".table-bubble");

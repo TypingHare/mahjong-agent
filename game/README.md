@@ -73,8 +73,14 @@ OpenAI's speech model instead). The background music is "Folk Chinese" by
 PeriTune, used under CC BY 3.0; `public/audio/CREDITS.md` lists the credits for
 all audio. The username menu has volume sliders for music, effects and calls.
 Every player has a cartoon portrait drawn from their name. A seated player can
-say a short line with the talk button, and press another player's portrait to
-toss a tomato, tea, coffee or a flower at them.
+say a short line in the chat panel beside the table, and press another player's
+portrait to toss a tomato, tea, coffee or a flower at them. Each line also shows
+as a bubble next to the player who said it, and the six quick lines are spoken
+by the same voice as the calls.
+
+Outside a room, a rail at the side of the window lists the pages (rooms, records
+and rulebook). The lobby shows every table as a card and the newest rounds next
+to them.
 
 ## Agents and persistence
 

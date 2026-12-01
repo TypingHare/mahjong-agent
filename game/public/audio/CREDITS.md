@@ -13,8 +13,9 @@ https://www.chosic.com/download-audio/27260/.
 
 ## Spoken calls
 
-The clips in `voice/` are spoken by the macOS system voice Panpan (Sichuan),
-made with `tools/make-voice.sh`. Apple allows its system voices for personal,
+The clips in `voice/` (the tiles, the calls and the quick lines of the chat
+panel) are spoken by the macOS system voice Panpan (Sichuan), made with
+`tools/make-voice.sh`. Apple allows its system voices for personal,
 non-commercial projects.
 
 ## Sound effects

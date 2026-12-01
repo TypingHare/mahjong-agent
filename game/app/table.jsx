@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Avatar } from "./avatar";
 import { TableEffects } from "./table-effects";
-import { TableSocial, TalkBox, TOSSES } from "./table-social";
+import { TableSocial, TOSSES } from "./table-social";
 
 // Where each player sits on the screen, counted from the viewer's own seat.
 // Play runs counter-clockwise, so the next player sits on the right.
@@ -30,9 +30,10 @@ export function ledgerNet(ledger, names) {
  * the row of action buttons, shown next to the viewer's name plate. `events`
  * come from `useTable()` and drive the effects on top of the table.
  *
- * `talk` is the room's recent table talk. A seated viewer gets `onSay(text)`
- * and `onToss(name, item)`: a talk button next to their own plate, and a small
- * menu of things to toss when they press another player's portrait.
+ * `talk` is the room's recent table talk, shown as bubbles on the table (the
+ * chat panel beside the table is `ChatPanel`). A seated viewer gets
+ * `onToss(name, item)`: a small menu of things to toss when they press another
+ * player's portrait.
  */
 export function GameTable({
   room,
@@ -44,7 +45,6 @@ export function GameTable({
   status,
   events,
   talk,
-  onSay,
   onToss,
   suits,
   tile,
@@ -228,7 +228,6 @@ export function GameTable({
                 <>
                   <div className="table-mine">
                     {plate}
-                    {onSay && <TalkBox onSay={onSay} tr={tr} />}
                     <p className="table-count" role="status">
                       {face == null
                         ? ""

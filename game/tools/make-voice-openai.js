@@ -6,9 +6,9 @@
 //   VOICE=ash bun --env-file=../../somewhere/.env tools/make-voice-openai.js
 //   bun tools/make-voice-openai.js --only pung,win,tile-9 --out /tmp/try
 //
-// It makes the same 31 files as `tools/make-voice.sh` (27 tiles and 4 calls),
-// so either script can fill public/audio/voice/. One full run costs less than
-// one US cent. The key is read from the environment and never printed.
+// It makes the same 37 files as `tools/make-voice.sh` (27 tiles, 4 calls and
+// the 6 quick lines of the chat panel), so either script can fill
+// public/audio/voice/. One full run costs about one US cent. The key is read from the environment and never printed.
 //
 // Each clip is asked for as a WAV, trimmed to the spoken part, brought to the
 // same loudness, and packed with `afconvert`, which comes with macOS.
@@ -26,6 +26,8 @@ const TRIES = 3;
 /** A clip outside this range (seconds) is odd: cut short, or with extra words. */
 const SHORTEST = 0.3;
 const LONGEST = 1.4;
+/** A quick line of the chat panel is a whole sentence, so it may be longer. */
+const LONGEST_LINE = 3;
 
 const args = process.argv.slice(2);
 const option = (name) =>
@@ -43,7 +45,18 @@ const STYLES = {
   kong: PLAYER + "这是得意地喊出来的：很高兴，尾音上扬，像捡到大便宜。",
   win: PLAYER + "这是胡牌了：非常高兴，大声喊出来，带着笑。",
   self: PLAYER + "这是自摸了大牌：狂喜，得意洋洋，拖一点长音。",
+  line: PLAYER + "这是牌桌上随口说的一句话：自然、带笑、像和熟人聊天。",
 };
+// The quick lines of the chat panel, in the order of QUICK_LINES in
+// app/table-social.jsx: the file of line number i is line-i.
+const QUICK = [
+  "搞快点嘛！",
+  "莫慌，慢慢来。",
+  "打得好！",
+  "手气不错哦！",
+  "哎呀，点炮了。",
+  "再来一局！",
+];
 
 const NUMBERS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
 const SUITS = ["万", "条", "筒"];
@@ -59,6 +72,12 @@ const LINES = [
   { name: "kong", text: "杠！", style: STYLES.kong },
   { name: "win", text: "胡了！", style: STYLES.win },
   { name: "self", text: "自摸！", style: STYLES.self },
+  ...QUICK.map((text, i) => ({
+    name: "line-" + i,
+    text,
+    style: STYLES.line,
+    longest: LONGEST_LINE,
+  })),
 ].filter((line) => !ONLY || ONLY.includes(line.name));
 
 const key = process.env.OPENAI_API_KEY;
@@ -163,7 +182,8 @@ async function worker() {
       let clip;
       for (let attempt = 1; attempt <= TRIES; attempt++) {
         clip = tidy(await speak(line));
-        if (clip.seconds >= SHORTEST && clip.seconds <= LONGEST) break;
+        const longest = line.longest ?? LONGEST;
+        if (clip.seconds >= SHORTEST && clip.seconds <= longest) break;
       }
       const wav = join(folder, line.name + ".wav");
       writeFileSync(wav, clip.file);

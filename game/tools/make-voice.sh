@@ -1,6 +1,7 @@
 #!/bin/bash
 # Make the spoken calls of the game: one short clip for each of the 27 tiles
-# ("一万" … "九筒") and one for each call (碰, 杠, 胡, 自摸).
+# ("一万" … "九筒"), one for each call (碰, 杠, 胡, 自摸), and one for each of
+# the six quick lines of the chat panel.
 #
 # The clips are spoken by a voice of macOS, so this script runs on a Mac only.
 # It needs nothing installed: `say` speaks and `afconvert` packs the result.
@@ -47,4 +48,10 @@ speak pung "碰"
 speak kong "杠"
 speak win "胡了"
 speak self "自摸"
+# The quick lines of the chat panel, in the order of QUICK_LINES in
+# app/table-social.jsx: the file of line number i is line-i.
+QUICK=("搞快点嘛！" "莫慌，慢慢来。" "打得好！" "手气不错哦！" "哎呀，点炮了。" "再来一局！")
+for i in "${!QUICK[@]}"; do
+  speak "line-$i" "${QUICK[$i]}"
+done
 echo "Made $(ls "$OUT" | wc -l | tr -d ' ') clips in $OUT with the voice $VOICE."
