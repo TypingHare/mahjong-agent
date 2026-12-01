@@ -79,17 +79,17 @@ class LLMSetup:
         return lines
 
 
-def llm_setup(config: Config) -> LLMSetup:
+def llm_setup(config: Config, *, client_factory=OpenAIClient) -> LLMSetup:
     """Create the budget and one metered client for each of the two roles."""
     control = RunControl(config.game_budget_usd, config.batch_budget_usd)
     cheap = MeteredClient(
-        OpenAIClient(config.openai_api_key, config.model, config.reasoning_effort),
+        client_factory(config.openai_api_key, config.model, config.reasoning_effort),
         control,
         config.input_price,
         config.output_price,
     )
     strong = MeteredClient(
-        OpenAIClient(
+        client_factory(
             config.openai_api_key, config.lead_model, config.lead_reasoning_effort
         ),
         control,

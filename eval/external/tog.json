@@ -1,0 +1,8 @@
+{
+  "id": "tog",
+  "kind": "command",
+  "label": "To-G · Normal",
+  "revision": "5efc551a1c601c8f88e4d62cafe2f87c9ab65a71/adapter-1",
+  "command": ["node", "eval/external/tog.mjs"],
+  "settings": { "level": "normal", "exchange": "arena-simple" }
+}

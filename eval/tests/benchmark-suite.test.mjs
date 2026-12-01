@@ -2,10 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import {
+  appendFile,
+  mkdtemp,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   cellsFor,
   createSuite,
@@ -19,6 +27,71 @@ import { saveReports } from "../evaluate.mjs";
 
 const run = promisify(execFile);
 const cli = fileURLToPath(new URL("../benchmark.mjs", import.meta.url));
+
+test("LF and CRLF checkouts both reproduce the published versions; source edits change only the affected component", async (t) => {
+  const checkout = await mkdtemp(join(tmpdir(), "mahjong-fingerprints-"));
+  t.after(() => rm(checkout, { recursive: true, force: true }));
+  const source = new URL("../../", import.meta.url);
+  const vendor = "bot/vendor/ebony72/";
+  const paths = [
+    "eval/ebony_seat.py",
+    "bot/policy.py",
+    "game/lib/engine.js",
+    "game/lib/player-view.js",
+    "game/lib/scoring.js",
+    "game/lib/round-record.js",
+    "eval/benchmark-suite.mjs",
+    "eval/seeded-wall.mjs",
+    "eval/benchmark-seat.mjs",
+    "eval/benchmark-round.mjs",
+    ...(await readdir(new URL(vendor, source), { recursive: true }))
+      .filter((path) => path.endsWith(".py"))
+      .map((path) => vendor + path.replaceAll("\\", "/")),
+  ];
+  const expected = {
+    opponentVersion:
+      "ebony72-sha256-0b26320ef4a7d735cd5a6321b15f2f439449e092607221617e5fcf3ea9fd07be",
+    engine: "ec3834962becdfb8a036f2c7f2b6bafd742c4945cc9d5eae8d7d729a747fb65a",
+    runner: "a64e1a91e117dfc9d40daa0cb285fbacc7c9a79d04926b2bc9e22469360eb4c1",
+    rulesVersion: "sichuan-blood-battle-3",
+  };
+  const root = pathToFileURL(checkout + sep);
+  for (const lineEnding of ["\n", "\r\n"]) {
+    for (const path of paths) {
+      const text = await readFile(new URL(path, source), "utf8");
+      const dest = join(checkout, path);
+      await mkdir(dirname(dest), { recursive: true });
+      await writeFile(
+        dest,
+        text.replaceAll("\r\n", "\n").replaceAll("\n", lineEnding),
+      );
+    }
+    assert.deepEqual(await installedVersions(root), expected);
+  }
+  for (const [component, path, edit] of [
+    [
+      "opponentVersion",
+      "bot/policy.py",
+      '\nraise RuntimeError("new policy")\n',
+    ],
+    ["engine", "game/lib/engine.js", '\nthrow new Error("new engine");\n'],
+    [
+      "runner",
+      "eval/benchmark-round.mjs",
+      '\nthrow new Error("new runner");\n',
+    ],
+  ]) {
+    const original = await readFile(join(checkout, path));
+    await appendFile(join(checkout, path), edit);
+    const changed = await installedVersions(root);
+    assert.notEqual(changed[component], expected[component]);
+    assert.deepEqual(
+      { ...changed, [component]: expected[component] },
+      expected,
+    );
+    await writeFile(join(checkout, path), original);
+  }
+});
 
 test("the suite has identical walls in four seat rotations and eight single-exposure human rounds", () => {
   const suite = createSuite({});

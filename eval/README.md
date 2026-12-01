@@ -1,5 +1,10 @@
 # Mahjong benchmark and archive evaluator
 
+The [Friday demo](demo/README.md) includes the offline dashboard and the results
+of 400 fixed-opponent rounds. It compares Ebony, Joaquin and both To-G policies
+against three Simple bots. The [runbook](FRIDAY.md) explains how to reproduce
+those results, replay decisions against Ebony and run the four-agent table.
+
 ## Run the benchmark
 
 Use Node **22.13+** with built-in SQLite enabled and Python 3. The default suite

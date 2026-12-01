@@ -111,7 +111,9 @@ class Harness:
         # reach the state or a prompt.
         self._before: dict[str, Any] | None = None
 
-    async def on_state(self, message: dict[str, Any]) -> dict[str, Any] | None:
+    async def on_state(
+        self, message: dict[str, Any], *, observe_only: bool = False
+    ) -> dict[str, Any] | None:
         """Handle one `state` frame. Return the message to send, or None."""
         events = self.state.update(message)
         game = self.state.game
@@ -138,6 +140,10 @@ class Harness:
 
         if notify:
             notify(self.state, events)
+        # The offline tournament broadcasts the same public updates as the
+        # arena, but requests simultaneous exchange/claim answers one at a time.
+        if observe_only:
+            return None
         legal = legal_actions(self.state)
         # Run control limits LLM seats only. A baseline bot costs nothing.
         limited = self.control is not None and self.decider.source == "llm"

@@ -1,0 +1,8 @@
+{
+  "id": "team-l2-qa",
+  "kind": "command",
+  "label": "Team Harness L2 (integration test only)",
+  "revision": "6238ee6/l2-seat-1",
+  "command": ["python", "-B", "eval/team_seat.py", "L2"],
+  "settings": { "decider": "L2", "official": false }
+}

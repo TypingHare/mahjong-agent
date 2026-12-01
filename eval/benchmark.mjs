@@ -185,13 +185,32 @@ async function saveRound(dir, name, result) {
   // Rename publishes a complete directory. Interrupted staging directories are never scored.
   const staging = await mkdtemp(join(dir, ".partial-"));
   await Promise.all(
-    ["archive", "manifest", "trace"].map((field) =>
-      writeFile(join(staging, field + ".json"), json(result[field])),
+    [
+      "archive",
+      "manifest",
+      "trace",
+      ...(result.tableTrace ? ["table-trace"] : []),
+    ].map((field) =>
+      writeFile(
+        join(staging, field + ".json"),
+        json(field === "table-trace" ? result.tableTrace : result[field]),
+      ),
     ),
   );
   await saveReports(staging, result.report);
   await rename(staging, join(dir, name));
 }
+
+// Shared by the fixed-field and four-way tournament CLI; all formats still use
+// the same atomic round publication and candidate validation.
+export {
+  cellName,
+  optionalJSON,
+  readJSON,
+  saveRound,
+  validateCandidate,
+  withLock,
+};
 
 async function runCandidate(out, suite, candidate, mode, python) {
   const dir = join(out, "candidates", candidate.id);

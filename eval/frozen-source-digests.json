@@ -1,0 +1,21 @@
+{
+  "ebony": {
+    "publishedDigest": "0b26320ef4a7d735cd5a6321b15f2f439449e092607221617e5fcf3ea9fd07be",
+    "canonicalDigests": [
+      "86d72a1b6e0f9b60a4ef58bebd500226c139744d48a2069d41124b611741847c"
+    ]
+  },
+  "engine": {
+    "publishedDigest": "ec3834962becdfb8a036f2c7f2b6bafd742c4945cc9d5eae8d7d729a747fb65a",
+    "canonicalDigests": [
+      "f32aae96a0b4db983b4884d78ff967e7846687b2384048e2405c5ad562e55cb3"
+    ]
+  },
+  "runner": {
+    "publishedDigest": "a64e1a91e117dfc9d40daa0cb285fbacc7c9a79d04926b2bc9e22469360eb4c1",
+    "canonicalDigests": [
+      "95714a800f960f25e2071a86a30193a5aac9ffe27cb316a67158ac89172b00dc",
+      "6d7f1d9b5066f827f3b8109b84455268f117d0f11686cd3f60b6ba3a02e79c34"
+    ]
+  }
+}

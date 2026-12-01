@@ -6,42 +6,62 @@ import { VERSION } from "../game/lib/engine.js";
 import { seededWall } from "./baseline.mjs";
 
 const digest = (s) => createHash("sha256").update(s).digest("hex");
-const root = new URL("../", import.meta.url);
+const frozen = JSON.parse(
+  await readFile(
+    new URL("./frozen-source-digests.json", import.meta.url),
+    "utf8",
+  ),
+);
 
-async function hashSources(paths) {
+async function hashSources(root, paths, component) {
   const files = await Promise.all(
-    paths
-      .sort()
-      .map(async (path) => [path, digest(await readFile(new URL(path, root)))]),
+    paths.sort().map(async (path) => {
+      const source = await readFile(new URL(path, root), "utf8");
+      return [path, digest(source.replaceAll("\r\n", "\n"))];
+    }),
   );
-  return digest(JSON.stringify(files));
+  const canonical = digest(JSON.stringify(files));
+  // The published suite hashed a mixture of LF and CRLF files. Only these
+  // verified source snapshots retain its public component identifiers.
+  const { canonicalDigests, publishedDigest } = frozen[component];
+  return canonicalDigests.includes(canonical) ? publishedDigest : canonical;
 }
 
 /** Fingerprint actual workspace files so an uncommitted policy change gets a new suite. */
-export async function installedVersions() {
+export async function installedVersions(
+  root = new URL("../", import.meta.url),
+) {
   const vendor = "bot/vendor/ebony72/";
   const vendored = (
     await readdir(fileURLToPath(new URL(vendor, root)), { recursive: true })
   )
     .filter((p) => p.endsWith(".py"))
     .map((p) => vendor + p.replaceAll("\\", "/"));
-  const opponentVersion = await hashSources([
-    "bot/policy.py",
-    "eval/ebony_seat.py",
-    ...vendored,
-  ]);
-  const engine = await hashSources([
-    "game/lib/engine.js",
-    "game/lib/scoring.js",
-    "game/lib/player-view.js",
-    "game/lib/round-record.js",
-  ]);
-  const runner = await hashSources([
-    "eval/seeded-wall.mjs",
-    "eval/benchmark-suite.mjs",
-    "eval/benchmark-round.mjs",
-    "eval/benchmark-seat.mjs",
-  ]);
+  const opponentVersion = await hashSources(
+    root,
+    ["bot/policy.py", "eval/ebony_seat.py", ...vendored],
+    "ebony",
+  );
+  const engine = await hashSources(
+    root,
+    [
+      "game/lib/engine.js",
+      "game/lib/scoring.js",
+      "game/lib/player-view.js",
+      "game/lib/round-record.js",
+    ],
+    "engine",
+  );
+  const runner = await hashSources(
+    root,
+    [
+      "eval/seeded-wall.mjs",
+      "eval/benchmark-suite.mjs",
+      "eval/benchmark-round.mjs",
+      "eval/benchmark-seat.mjs",
+    ],
+    "runner",
+  );
   return {
     opponentVersion: "ebony72-sha256-" + opponentVersion,
     engine,

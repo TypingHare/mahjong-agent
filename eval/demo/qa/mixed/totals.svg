@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="482" viewBox="0 0 1040 482" role="img" aria-labelledby="title desc">
+<title id="title">Four-player table · Total net points</title>
+<desc id="desc">Four different policies share each table. Team Harness L2 (integration test only): +13; To-G · Normal: +13; Joaquin · BaselineAI: -12; ebony: -14</desc>
+<rect width="100%" height="100%" rx="16" fill="#f7f6f1"/>
+<g font-family="system-ui, sans-serif" fill="#162e38">
+<text x="38" y="50" font-size="32" font-weight="700">Four-player table</text>
+<text x="39" y="82" font-size="20">Four different policies share each table</text>
+<text x="40" y="112" font-size="16" fill="#425f69">1 deals × 4 seats · 4 rounds per entrant · 4 entrants</text>
+<text x="590.5555555555555" y="145" text-anchor="middle" font-size="15">0</text>
+<path d="M590.5555555555555 152V420" stroke="#516971" stroke-width="2"/>
+<text x="38" y="188" font-size="20" font-weight="600">Team Harness L2 (int…</text>
+<text x="39" y="209" font-size="14" fill="#49636a">4/4 verified</text>
+<rect x="590.5555555555555" y="168" width="339.44444444444446" height="31" rx="3" fill="#126b68"/>
+<text x="937" y="191" text-anchor="start" font-size="20" font-weight="700">+13</text>
+<text x="38" y="254" font-size="20" font-weight="600">To-G · Normal</text>
+<text x="39" y="275" font-size="14" fill="#49636a">4/4 verified</text>
+<rect x="590.5555555555555" y="234" width="339.44444444444446" height="31" rx="3" fill="#126b68"/>
+<text x="937" y="257" text-anchor="start" font-size="20" font-weight="700">+13</text>
+<text x="38" y="320" font-size="20" font-weight="600">Joaquin · BaselineAI</text>
+<text x="39" y="341" font-size="14" fill="#49636a">4/4 verified</text>
+<rect x="277.22222222222223" y="300" width="313.3333333333333" height="31" rx="3" fill="#a34737"/>
+<text x="270.22222222222223" y="323" text-anchor="end" font-size="20" font-weight="700">-12</text>
+<text x="38" y="386" font-size="20" font-weight="600">ebony</text>
+<text x="39" y="407" font-size="14" fill="#49636a">4/4 verified</text>
+<rect x="225" y="366" width="365.55555555555554" height="31" rx="3" fill="#a34737"/>
+<text x="218" y="389" text-anchor="end" font-size="20" font-weight="700">-14</text>
+<text x="39" y="456" font-size="16" fill="#405d63">Total net points summed across verified rounds</text>
+</g></svg>

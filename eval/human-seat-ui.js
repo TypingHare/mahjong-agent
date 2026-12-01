@@ -130,7 +130,7 @@ function render() {
         "Seat " +
           (i + 1) +
           (i === seat ? " · You" : "") +
-          (i === view.dealer ? " · 庄家 Dealer" : "") +
+          (i === view.dealer ? " · Dealer" : "") +
           " · " +
           p.score +
           " pts",

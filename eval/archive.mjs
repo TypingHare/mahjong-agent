@@ -204,7 +204,7 @@ export function publicEvents(before, after) {
 }
 
 /** No review inputs escape until all decisions, openings and the settlement match. */
-export function replay(archive, seat) {
+function replayVerified(archive, seat, frames) {
   const { record, game: saved } = archive;
   validateArchive(archive);
   if (saved.version === legacyVersion)
@@ -220,6 +220,12 @@ export function replay(archive, seat) {
     history = [];
   let before = blindView(g, seat);
   for (const [index, d] of saved.decisions.entries()) {
+    // A stateful shadow policy observes opponent turns as well as its own.
+    // Key changes are public; replace the game UUID with an anonymous prefix.
+    frames?.push({
+      decisionIndex: d.seat === seat ? index + 1 : null,
+      view: { ...before, key: "replay/" + g.step },
+    });
     if (d.seat === seat) {
       decisions.push({
         index: index + 1,
@@ -266,4 +272,15 @@ export function replay(archive, seat) {
       "Settlement mismatch in " + field,
     );
   return decisions;
+}
+
+export function replay(archive, seat) {
+  return replayVerified(archive, seat);
+}
+
+/** Chronological pre-action seat views and separate answers for blind comparison. */
+export function replaySeatTimeline(archive, seat) {
+  const frames = [];
+  const decisions = replayVerified(archive, seat, frames);
+  return { frames, decisions };
 }

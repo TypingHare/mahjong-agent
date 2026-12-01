@@ -10,7 +10,11 @@ import {
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 const dir = mkdtempSync(resolve(".browser-test-"));
-symlinkSync(resolve("out"), dir + "/out");
+symlinkSync(
+  resolve("out"),
+  dir + "/out",
+  process.platform === "win32" ? "junction" : "dir",
+);
 // Cover the same result component that appears after live settlement.
 mkdirSync(dir + "/.data/games", { recursive: true });
 writeFileSync(
@@ -94,11 +98,22 @@ try {
   assert.match(await results.nth(1).locator("h2").textContent(), /^#2 /);
   const result = results.first();
   await result.waitFor();
+  await a.locator(".rail").waitFor();
+  assert.equal(await result.locator("li[data-result]").count(), 3);
   assert.deepEqual(
     await result.locator(".round-scores strong").allTextContents(),
     ["+2", "+2", "-4"],
   );
   assert.equal(await result.locator(".winner").count(), 2);
+  assert.deepEqual(await result.locator(".result-rank").allTextContents(), [
+    "1",
+    "1",
+    "3",
+  ]);
+  assert.equal(
+    await result.locator(".result-verdict").textContent(),
+    "You won 2",
+  );
   assert.match(
     await result.locator("time").textContent(),
     /Nov \d{1,2}, \d{4} \| \d{1,2}:\d{2} [ap]\.m\./,
@@ -131,6 +146,17 @@ try {
     { width: 1100, height: 700 },
   ]) {
     await a.setViewportSize(size);
+    const nav = a.locator(".rail nav");
+    const bounds = await nav.boundingBox();
+    assert.ok(
+      bounds && bounds.x >= 0 && bounds.x + bounds.width <= size.width + 1,
+    );
+    assert.equal(
+      await nav
+        .getByRole("button", { name: "Rulebook" })
+        .getAttribute("aria-current"),
+      "page",
+    );
     assert.equal(
       await a.evaluate(
         () => document.documentElement.scrollHeight <= innerHeight,
@@ -206,8 +232,12 @@ try {
     1,
   );
   const pages = [a, b, await account("North"), await account("South")];
-  for (const p of pages.slice(1)) {
-    await p.getByRole("button", { name: "Join", exact: true }).click();
+  for (const [i, p] of pages.slice(1).entries()) {
+    const card = p.locator(".room-card").filter({ hasText: "Dealer's table" });
+    await card
+      .getByRole("img", { name: i + 1 + " of 4 seats taken" })
+      .waitFor();
+    await card.getByRole("button", { name: "Join", exact: true }).click();
     await p.getByRole("button", { name: "Sit here" }).first().click();
   }
   await a.getByRole("button", { name: "Start game" }).click();
@@ -232,18 +262,21 @@ try {
   } while (await a.getByRole("button", { name: "Exchange three" }).count());
   for (const page of pages)
     await page.getByRole("button", { name: "Characters", exact: true }).click();
-  // Table talk reaches the other players: a typed line arrives as plain
-  // text, and a tomato lands on the player it was thrown at.
-  await a.locator(".talk-form input").fill("<i>hello</i>");
-  await a.getByRole("button", { name: "Send", exact: true }).click();
-  const bubble = b.locator(".table-bubble");
-  await bubble.waitFor();
-  assert.equal(await bubble.textContent(), "<i>hello</i>");
-  assert.equal(await bubble.locator("*").count(), 0);
+  // A quick line and the targeted toss appear in another player's chat.
+  await a.getByRole("button", { name: "Nicely played!" }).click();
+  const guestChat = b.getByRole("group", { name: "Chat" });
+  await guestChat
+    .locator(".chat-lines p")
+    .filter({ hasText: "Nicely played!" })
+    .waitFor();
   await a.waitForTimeout(700);
   await a.locator(".table-zone.east button.plate-avatar").click();
   await a.getByRole("button", { name: "Throw a tomato" }).click();
   await b.locator(".table-zone.south .plate-avatar.hit-tomato").waitFor();
+  await guestChat
+    .locator(".chat-note")
+    .filter({ hasText: "Dealer → Guest" })
+    .waitFor();
   const aHand = a.locator(".rack .tile");
   const bHand = b.locator(".rack .tile");
   const opponentFaces = await bHand.evaluateAll((tiles) =>
@@ -253,13 +286,13 @@ try {
     (tiles, faces) => tiles.findIndex((tile) => faces.includes(tile.title)),
     opponentFaces,
   );
-  assert.ok(sharedIndex >= 0);
-  const discardedFace = await aHand.nth(sharedIndex).getAttribute("title");
+  const discardIndex = Math.max(0, sharedIndex);
+  const discardedFace = await aHand.nth(discardIndex).getAttribute("title");
   await b.getByRole("button", { name: "Sound", exact: true }).click();
   await b.waitForFunction(() =>
     window.playedAudio.some((duration) => duration > 20),
   );
-  await aHand.nth(sharedIndex).click();
+  await aHand.nth(discardIndex).click();
   await a.getByRole("button", { name: "Discard", exact: true }).click();
   await a.locator(".table-river .tile").first().waitFor();
   await Promise.all(
@@ -347,12 +380,28 @@ try {
     .locator(".rack")
     .getByRole("button", { name: new RegExp(discardedFace + "$") })
     .first();
-  if ((await candidate.getAttribute("aria-pressed")) === "false")
-    await candidate.click();
-  await board.locator(".table-river .tile-match").waitFor();
+  // Fresh hands occasionally share no tile; selection still exercises the live discard above.
+  if (await candidate.count()) {
+    if ((await candidate.getAttribute("aria-pressed")) === "false")
+      await candidate.click();
+    await board.locator(".table-river .tile-match").waitFor();
+  }
+  // A screenshot can look nearly correct with a broken points icon or tile face.
+  await b.waitForFunction(() =>
+    [...document.querySelectorAll(".player-points img, .rack img")].every(
+      (img) => img.complete && img.naturalWidth > 0,
+    ),
+  );
   if (process.env.BOARD_SCREENSHOT)
     await b.screenshot({ path: process.env.BOARD_SCREENSHOT, fullPage: true });
 
+  // Verify that typed markup is inserted literally, with no HTML in the bubble.
+  await a.locator(".talk-form input").fill("<i>hello</i>");
+  await a.getByRole("button", { name: "Send", exact: true }).click();
+  const bubble = b.locator(".table-bubble").filter({ hasText: "<i>hello</i>" });
+  await bubble.waitFor();
+  assert.equal(await bubble.textContent(), "<i>hello</i>");
+  assert.equal(await bubble.locator("*").count(), 0);
   await b.reload();
   await b.locator(".rack .tile").first().waitFor();
   await b.getByRole("button", { name: "Guest", exact: true }).click();

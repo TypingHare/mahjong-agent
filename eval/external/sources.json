@@ -1,0 +1,24 @@
+{
+  "joaquin": {
+    "repository": "JiaQing-Joaquin/sichuan-mahjong-ai",
+    "commit": "415ba3f60a123cbb147ddf9231cd02812fc4e173",
+    "files": {
+      "src/sichuan_mahjong/__init__.py": "03cd639945735bacfb11c3031f093490801af1bdf7a8f271e27445449abc4b36",
+      "src/sichuan_mahjong/tiles.py": "bae9e5348ac60b7e257cf5c760a8565056962090e3952fb0a64e23752c23e73d",
+      "src/sichuan_mahjong/game.py": "a982df0369a5f824b6b7ea703e94a8e613ae32799af6013856660af54c74cc38",
+      "src/sichuan_mahjong/baseline.py": "0f0f8e4c021f5276c1b9d073f1d48b991c676b9d6036163a671a64da0955585f",
+      "src/sichuan_mahjong/hand.py": "0065a6262bd24eaea1d7f44f5f6a2b5b0f1ec51d80ec652c5e708bda12407475",
+      "src/sichuan_mahjong/scoring.py": "738991edd3b547439fd0879093823c4d3df42c87f3a199128c2f8885fadc01ba"
+    }
+  },
+  "tog": {
+    "repository": "To-G/mahjong-ai",
+    "commit": "5efc551a1c601c8f88e4d62cafe2f87c9ab65a71",
+    "files": {
+      "js/ai.js": "8f4ac8f94edec81b01a935eda01e8f4c8206c4a8f38872b5ba8fd62b6c50a8d1",
+      "js/tiles.js": "719ff2660d45fb72de855cd9becd05250e4becf9a2113e7d091ac5aac4b72900",
+      "js/melds.js": "7be07000083aabd09527e60edc73b7a0059d673fb12a0b3d5e53cdfc1e3e4749",
+      "js/shanten.js": "35a518e5d6b43f414086f7fdb7f6895c27f6a95e0910ca9f6d23527525e14426"
+    }
+  }
+}

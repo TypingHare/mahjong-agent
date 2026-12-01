@@ -41,8 +41,8 @@ async function requestUntil(client, request, deadline) {
   }
 }
 
-function seatFailure(error, isCandidate) {
-  const kind = isCandidate ? "Candidate" : "Ebony opponent";
+function seatFailure(error, isCandidate, seat) {
+  const kind = (isCandidate ? "Candidate" : "Opponent") + " seat " + seat;
   return Object.assign(
     new Error(kind + ": " + error.message, { cause: error }),
     {
@@ -52,7 +52,13 @@ function seatFailure(error, isCandidate) {
 }
 
 /** Observe without charging an idle seat's acknowledgment to the acting seat. */
-async function observe(game, clients, candidateSeat, skipSeat) {
+async function observe(
+  game,
+  clients,
+  candidateSeat,
+  skipSeat,
+  allParticipants,
+) {
   const results = await Promise.all(
     clients.map(async (client, seat) => {
       if (seat === skipSeat) return null;
@@ -67,7 +73,11 @@ async function observe(game, clients, candidateSeat, skipSeat) {
           Date.now() + observerMs,
         );
       } catch (error) {
-        throw seatFailure(error, seat === candidateSeat);
+        throw seatFailure(
+          error,
+          allParticipants || seat === candidateSeat,
+          seat,
+        );
       }
     }),
   );
@@ -84,8 +94,9 @@ export async function takeTurn({
   candidateSeat,
   decisionMs,
   trace,
+  allParticipants = false,
 }) {
-  const isCandidate = actor === candidateSeat;
+  const isCandidate = allParticipants || actor === candidateSeat;
   const startedAt = Date.now();
   const deadlineAt = startedAt + decisionMs;
   const view = playerView(game, actor, deadlineAt);
@@ -108,7 +119,7 @@ export async function takeTurn({
       reply = await requestUntil(client, request, deadlineAt);
     } catch (error) {
       if (error.code !== "SEAT_TIMEOUT" || !isCandidate)
-        throw seatFailure(error, isCandidate);
+        throw seatFailure(error, isCandidate, actor);
       act(game, actor, { ...simpleMove(view, actor, false), key: token });
       game.decisions.at(-1).origin = "timeout";
       trace.push({ ...attempt, status: "timeout", respondedAt: Date.now() });
@@ -133,7 +144,7 @@ export async function takeTurn({
       return;
     }
     if (!isCandidate)
-      throw seatFailure(Error("Illegal move at " + token), false);
+      throw seatFailure(Error("Illegal move at " + token), false, actor);
     errorMessage =
       "Illegal move. Choose one of the offered actions with legal tiles.";
     trace.push({ ...attempt, status: "rejected", reason: errorMessage });
@@ -155,6 +166,7 @@ export async function playRound({
   suiteId,
   humanClient,
   legacyBaseline = false,
+  participants,
 }) {
   if (![seat, dealer].every((s) => Number.isInteger(s) && s >= 0 && s < 4))
     throw Error("Candidate and dealer seats must be 0 through 3");
@@ -165,8 +177,19 @@ export async function playRound({
   )
     throw Error("Invalid benchmark decision time limit");
   const start = Date.now();
+  if (
+    participants &&
+    (participants.length !== 4 || participants[seat]?.id !== candidate.id)
+  )
+    throw Error(
+      "The lineup requires four participants and the declared candidate seat",
+    );
   const names = Array.from({ length: 4 }, (_, i) =>
-    i === seat && !legacyBaseline ? "Candidate" : "Ebony" + i,
+    participants
+      ? "Seat" + i
+      : i === seat && !legacyBaseline
+        ? "Candidate"
+        : "Ebony" + i,
   );
   const game = deal(names, dealer, (opening) => seededWall(seed, opening));
   const manifest = {
@@ -182,7 +205,15 @@ export async function playRound({
     revision: candidate.revision,
     candidate: { seat, account: names[seat] },
     opponents: names.flatMap((account, i) =>
-      i === seat ? [] : [{ seat: i, account, version: opponentVersion }],
+      i === seat
+        ? []
+        : [
+            {
+              seat: i,
+              account,
+              version: participants?.[i].revision ?? opponentVersion,
+            },
+          ],
     ),
     seed,
     dealer,
@@ -192,37 +223,59 @@ export async function playRound({
     settings: candidate.settings ?? {},
     limits: { decisionMs, costUsd: null },
   };
+  if (participants)
+    manifest.participants = participants.map(({ id, revision }, seat) => ({
+      seat,
+      id,
+      revision,
+    }));
   const clients = [],
     trace = [];
   try {
     for (let i = 0; i < 4; i++) {
       clients.push(
-        i === seat
-          ? createCandidateClient({ candidate, python, humanClient })
-          : createCandidateClient({ candidate: { kind: "ebony" }, python }),
+        participants
+          ? createCandidateClient({ candidate: participants[i], python })
+          : i === seat
+            ? createCandidateClient({ candidate, python, humanClient })
+            : createCandidateClient({ candidate: { kind: "ebony" }, python }),
       );
     }
     while (game.phase !== "finished") {
       const actor = game.players.findIndex((_, i) => options(game, i).length);
       if (actor < 0) throw Error("No active decision");
-      await observe(game, clients, seat, actor);
+      await observe(game, clients, seat, actor, Boolean(participants));
       await takeTurn({
         game,
         actor,
         client: clients[actor],
-        candidate,
+        candidate: participants?.[actor] ?? candidate,
         candidateSeat: seat,
         decisionMs,
         trace,
+        allParticipants: Boolean(participants),
       });
     }
-    await observe(game, clients, seat, -1);
+    await observe(game, clients, seat, -1, Boolean(participants));
   } finally {
     for (const client of clients) client.close();
   }
   const archive = { record: roundRecord(game, 0, start, Date.now()), game };
-  const report = await evaluateTrial({ archive, manifest, trace });
+  const candidateTrace = participants
+    ? trace.filter((attempt) => attempt.seat === seat)
+    : trace;
+  const report = await evaluateTrial({
+    archive,
+    manifest,
+    trace: candidateTrace,
+  });
   if (!report.replay.verified || !report.ledgerVerified)
     throw Error(report.replay.error ?? "Benchmark ledger failed verification");
-  return { archive, manifest, trace, report };
+  return {
+    archive,
+    manifest,
+    trace: candidateTrace,
+    report,
+    ...(participants ? { tableTrace: trace } : {}),
+  };
 }

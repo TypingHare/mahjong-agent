@@ -349,7 +349,7 @@ async function handler(req, res, pathname) {
     res.writeHead(400).end();
     return;
   }
-  if (path === root) path += "/index.html";
+  if (path === root) path = resolve(root, "index.html");
   if (!path.startsWith(root + sep) || !["GET", "HEAD"].includes(req.method)) {
     res.writeHead(404).end();
     return;

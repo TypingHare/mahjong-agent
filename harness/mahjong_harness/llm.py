@@ -110,17 +110,21 @@ def _arguments(text: str) -> dict[str, Any]:
 class OpenAIClient:
     """Calls an OpenAI chat model and asks for a JSON object."""
 
-    def __init__(self, api_key: str, model: str, reasoning_effort: str = "") -> None:
+    def __init__(
+        self, api_key: str, model: str, reasoning_effort: str = "", *, sdk: Any = None
+    ) -> None:
         # Imported here so the rest of the harness works without the library.
-        from openai import AsyncOpenAI
-
         self.model = model
         # Extra settings for the call. An empty reasoning effort is not sent,
         # because models without the setting reject it.
         self._extra = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
         # No automatic retries: the harness has its own repair and backup
         # steps, and a hidden retry would break the time limits.
-        self._client = AsyncOpenAI(api_key=api_key, max_retries=0)
+        if sdk is None:
+            from openai import AsyncOpenAI
+
+            sdk = AsyncOpenAI(api_key=api_key, max_retries=0)
+        self._client = sdk
 
     async def _request(self, call: Awaitable[Any], timeout_s: float) -> Any:
         """Wait for one API request and turn every failure into `LLMError`."""

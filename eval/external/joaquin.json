@@ -1,0 +1,8 @@
+{
+  "id": "joaquin",
+  "kind": "command",
+  "label": "Joaquin · BaselineAI",
+  "revision": "415ba3f60a123cbb147ddf9231cd02812fc4e173/adapter-1",
+  "command": ["python", "-B", "eval/external/joaquin.py"],
+  "settings": { "rngSeed": 0, "mustDiscardMissing": true }
+}
