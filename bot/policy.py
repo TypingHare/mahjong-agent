@@ -121,7 +121,8 @@ class PublicTable:
     def __init__(self, game, recent):
         self.seats = game["players"]
         self.must_discard_missing = game["version"] == FORCED_CLEAR_RULES
-        self.dqc = [SUITS[p["missing"]] for p in self.seats]
+        # Ebony looks up all four positions. Empty seats hold no tiles and declare no suit.
+        self.dqc = [SUITS[p["missing"]] for p in self.seats] + [None] * (4 - len(self.seats))
         self.numWl = game["remaining"]
         self.table = [to_ebony(t) for t in recent]
         if game["phase"] == "claim" and game.get("claim") is not None:
@@ -130,13 +131,14 @@ class PublicTable:
                 self.table.append(to_ebony(game["claim"]))
 
     def n_hu(self):
-        return sum(bool(s.get("win")) for s in self.seats)
+        # Ebony uses 4 - n_hu() as the number of players still taking turns.
+        return 4 - sum(not seat.get("win") for seat in self.seats)
 
     def guess_color_distribution(self, index):
         """Estimate concealed suit counts from visible discards and declared missing suit."""
-        seat = self.seats[index]
-        if seat.get("win"):
+        if index >= len(self.seats) or self.seats[index].get("win"):
             return [0, 0, 0]
+        seat = self.seats[index]
         discarded = Counter(SUITS[t // 9] for t in seat["river"])
         missing = self.dqc[index]
         weights = [1 / (1 + discarded[s]) for s in range(3)]

@@ -1,0 +1,7 @@
+{
+  "id": "ebony-via-command",
+  "kind": "command",
+  "revision": "local-ebony-adapter-v1",
+  "command": ["python", "eval/ebony_seat.py"],
+  "settings": { "workers": 0 }
+}

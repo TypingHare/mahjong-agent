@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mahjong benchmark · Candidate seat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: clamp(1rem, 4vw, 3rem);
+      background: #e9ede6;
+      color: #142d29;
+      font:
+        1rem/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 62rem;
+      margin: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0.35rem 0;
+    }
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+    }
+    h2 {
+      font-size: 1.2rem;
+    }
+    h3 {
+      font-size: 1rem;
+    }
+    #clock {
+      font:
+        700 1.3rem ui-monospace,
+        monospace;
+      white-space: nowrap;
+    }
+    #table {
+      margin: 1rem 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    article {
+      background: #f8faf6;
+      border: 1px solid #acbcb2;
+      border-radius: 0.5rem;
+      padding: 0.7rem;
+    }
+    .active {
+      border: 2px solid #177163;
+    }
+    .rack {
+      background: #16483d;
+      color: #fff;
+      padding: 1rem;
+      border-radius: 0.6rem;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-wrap: wrap;
+    }
+    .tile {
+      background: #fff9e8;
+      border: 1px solid #d8cfb1;
+      border-radius: 0.25rem;
+      width: 2.5rem;
+      height: 3.35rem;
+      padding: 0;
+      vertical-align: middle;
+    }
+    .tile img {
+      width: 100%;
+      height: 100%;
+    }
+    .river .tile {
+      width: 1.4rem;
+      height: 1.85rem;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      padding: 0.37rem 0.7rem;
+      background: #fff9e8;
+      color: #17382f;
+      border: 2px solid #b3bbae;
+      border-radius: 0.3rem;
+    }
+    button[aria-pressed="true"] {
+      outline: 3px solid #f6b639;
+      transform: translateY(-0.2rem);
+    }
+    button:focus-visible {
+      outline: 3px solid #308df3;
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    #actions {
+      margin: 0.8rem 0 0.25rem;
+    }
+    #notice {
+      color: #7b2818;
+    }
+    @media (max-width: 34rem) {
+      #table {
+        grid-template-columns: 1fr;
+      }
+      .tile {
+        width: 2rem;
+        height: 2.75rem;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Mahjong benchmark</h1>
+      <output id="clock" aria-label="Decision time remaining"></output>
+    </header>
+    <p id="status" role="status">Waiting for the round.</p>
+    <p id="notice" role="alert"></p>
+    <section id="table" aria-label="Public table"></section>
+    <section class="rack">
+      <h2>Your hand</h2>
+      <p id="details"></p>
+      <div id="hand" class="row"></div>
+      <div id="actions" class="row" aria-label="Legal moves"></div>
+    </section>
+    <p><button type="button" id="withdraw">End session</button></p>
+  </main>
+  <script type="module" src="ui.js"></script>
+</html>

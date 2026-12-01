@@ -11,11 +11,24 @@ function remove(h, t) {
   h.splice(h.indexOf(t), 1);
 }
 const active = (g) => g.players.filter((p) => !p.win);
-function opening(g) {
+function shuffledWall() {
   const wall = tiles.flatMap((t) => Array(4).fill(t));
   for (let i = 107; i > 0; i--) {
     const j = randomInt(i + 1);
     [wall[i], wall[j]] = [wall[j], wall[i]];
+  }
+  return wall;
+}
+// A local replay or experiment may supply a private wall for each opening.
+// Keeping the provider outside the game makes it impossible to serialize it.
+const wallProviders = new WeakMap();
+function opening(g) {
+  const provider = wallProviders.get(g);
+  const wall = provider ? [...provider(g.openings.length)] : shuffledWall();
+  if (provider) {
+    check(
+      wall.length === 108 && tiles.every((tile) => count(wall, tile) === 4),
+    );
   }
   g.openings.push({ wall: wall.slice(), time: Date.now() });
   g.wall = wall;
@@ -34,7 +47,7 @@ function opening(g) {
     }),
   );
 }
-export function deal(names, dealer = 0) {
+export function deal(names, dealer = 0, wallForOpening) {
   check(
     names.length >= 2 &&
       names.length <= 4 &&
@@ -55,6 +68,7 @@ export function deal(names, dealer = 0) {
     drawn: null,
     interrupted: false,
   };
+  if (wallForOpening) wallProviders.set(g, wallForOpening);
   opening(g);
   return g;
 }
@@ -420,4 +434,5 @@ export function automatic(g, i) {
     m.tile = legal[randomInt(legal.length)];
   }
   act(g, i, m);
+  g.decisions.at(-1).origin = "timeout";
 }

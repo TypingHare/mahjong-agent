@@ -15,6 +15,8 @@ import {
 import { WebSocketServer } from "ws";
 import { SignJWT, jwtVerify } from "jose";
 import * as battle from "./lib/engine.js";
+import { playerView } from "./lib/player-view.js";
+import { roundRecord } from "./lib/round-record.js";
 
 function number(key, max) {
   const v = process.env[key];
@@ -90,29 +92,8 @@ function persist() {
   save(".data/rooms.json", rooms);
 }
 function archive(r) {
-  const g = r.game,
-    end = Date.now(),
-    best = Math.max(...g.players.map((p) => p.score));
-  const record = {
-    id: r.id,
-    version: g.version,
-    endReason: g.end,
-    ledger: g.ledger,
-    openings: g.openings?.length,
-    results: g.players.map((p) => ({
-      name: p.name,
-      win: p.win,
-      status: p.status,
-      waits: p.waits,
-      hand: g.end === "wall" ? p.hand : undefined,
-      melds: g.end === "wall" ? p.melds : undefined,
-    })),
-    start: r.started,
-    end,
-    players: g.players.map((p) => p.name),
-    winners: g.players.filter((p) => p.score === best).map((p) => p.name),
-    scores: g.players.map((p) => p.score),
-  };
+  const g = r.game;
+  const record = roundRecord(g, r.id, r.started, Date.now());
   save(".data/games/" + stamp(r.started) + "_" + r.id + ".json", {
     record,
     game: g,
@@ -273,13 +254,21 @@ function command(n, m) {
     }
     default:
       check(r?.game);
-      advance(r, () =>
+      advance(r, () => {
         battle.act(
           r.game,
           r.game.players.findIndex((p) => p.name === n),
           m,
-        ),
-      );
+        );
+        // An optional client correlation ID ties one accepted retry to the archive.
+        const accepted = r.game.decisions.at(-1);
+        if (
+          typeof m.attemptId === "string" &&
+          m.attemptId.length <= 128 &&
+          m.attemptId
+        )
+          accepted.attemptId = m.attemptId;
+      });
   }
   persist();
   broadcast();
@@ -309,34 +298,7 @@ function snapshot(n) {
           last: r.last,
           sound: g ? roundSound(g) : r.lastSound,
           talk: r.talk ?? [],
-          game: g
-            ? {
-                phase: g.phase,
-                turn: g.turn,
-                remaining: g.wall.length,
-                deadline: r.deadline,
-                drawn: g.phase === "discard" && i === g.turn ? g.drawn : null,
-                claim: g.claim?.tile,
-                claimKind: g.claim
-                  ? g.claim.upgrade
-                    ? "addedKong"
-                    : "discard"
-                  : null,
-                version: g.version,
-                key: battle.key(g),
-                dealer: g.dealer,
-                redeals: g.openings ? g.openings.length - 1 : 0,
-                ledger: g.ledger,
-                sent: g.players[i]?.exchange,
-                received: g.players[i]?.received,
-                legalDiscards:
-                  g.turn === i && g.phase === "discard"
-                    ? g.players[i].hand
-                    : [],
-                options: battle.options(g, i),
-                players: g.players.map((_, j) => battle.view(g, i, j)),
-              }
-            : null,
+          game: g ? playerView(g, i, r.deadline) : null,
         }
       : null,
   };
