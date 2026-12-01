@@ -1,0 +1,1026 @@
+{
+  "便宜组合（nano + mini），20 局": {
+    "updated": "2026-11-29",
+    "prompt": "h3.4",
+    "folders": [".data/round5"],
+    "hands": 20,
+    "decisions": 354,
+    "sources": {
+      "llm": 220,
+      "gate": 134
+    },
+    "llm_share": 0.621,
+    "roles": {
+      "attack": {
+        "asked": 152,
+        "failed": 0,
+        "median_ms": 924,
+        "cost_share": 0.398
+      },
+      "claim": {
+        "asked": 32,
+        "failed": 0,
+        "median_ms": 1377,
+        "cost_share": 0.113
+      },
+      "defense": {
+        "asked": 167,
+        "failed": 1,
+        "median_ms": 901,
+        "cost_share": 0.387
+      },
+      "exchange": {
+        "asked": 24,
+        "failed": 0,
+        "median_ms": 921,
+        "cost_share": 0.046
+      },
+      "win": {
+        "asked": 12,
+        "failed": 0,
+        "median_ms": 1835,
+        "cost_share": 0.055
+      }
+    },
+    "decided_by": {
+      "single": 54,
+      "agree": 93,
+      "lead": 73
+    },
+    "discards": {
+      "n": 151,
+      "setback": 1,
+      "narrower": 46,
+      "narrower_share": 0.305,
+      "mean_live_lost": 4.1,
+      "by_decider": {
+        "agree": {
+          "n": 82,
+          "setback": 0,
+          "narrower": 13,
+          "narrower_share": 0.159
+        },
+        "lead": {
+          "n": 58,
+          "setback": 0,
+          "narrower": 28,
+          "narrower_share": 0.483
+        },
+        "single": {
+          "n": 11,
+          "setback": 1,
+          "narrower": 5,
+          "narrower_share": 0.455
+        }
+      }
+    },
+    "ready": {
+      "n": 84,
+      "not_widest": 12,
+      "thin": 28,
+      "thin_with_wider": 8
+    },
+    "advisors": {
+      "both_asked": 140,
+      "first_choice_differs": 58,
+      "lead_followed": {
+        "defense": 31,
+        "attack": 19,
+        "neither": 8
+      }
+    },
+    "wins": {
+      "offered": 12,
+      "taken": 10
+    },
+    "claims": {
+      "pung": 14,
+      "kong.exposed": 3,
+      "pass": 15
+    },
+    "plans": {
+      "mean": 0,
+      "max": 0
+    },
+    "results": {
+      "mean_nominal": -0.65,
+      "hands_with_ledger": 0,
+      "deal_ins": 0,
+      "deal_in_points": 0,
+      "points_from_self_wins": 0,
+      "points_from_discard_wins": 0
+    }
+  },
+  "两档各升一级（mini + gpt-5.4），10 局": {
+    "updated": "2026-11-29",
+    "prompt": "h3.4",
+    "folders": [".data/round7"],
+    "hands": 10,
+    "decisions": 155,
+    "sources": {
+      "llm": 94,
+      "gate": 61
+    },
+    "llm_share": 0.606,
+    "roles": {
+      "attack": {
+        "asked": 67,
+        "failed": 0,
+        "median_ms": 768,
+        "cost_share": 0.419
+      },
+      "claim": {
+        "asked": 10,
+        "failed": 0,
+        "median_ms": 2122,
+        "cost_share": 0.079
+      },
+      "defense": {
+        "asked": 69,
+        "failed": 0,
+        "median_ms": 780,
+        "cost_share": 0.393
+      },
+      "exchange": {
+        "asked": 10,
+        "failed": 0,
+        "median_ms": 760,
+        "cost_share": 0.045
+      },
+      "win": {
+        "asked": 7,
+        "failed": 0,
+        "median_ms": 2858,
+        "cost_share": 0.064
+      }
+    },
+    "decided_by": {
+      "single": 25,
+      "rank_sum": 3,
+      "lead": 43,
+      "agree": 23
+    },
+    "discards": {
+      "n": 66,
+      "setback": 0,
+      "narrower": 26,
+      "narrower_share": 0.394,
+      "mean_live_lost": 3.7,
+      "by_decider": {
+        "agree": {
+          "n": 16,
+          "setback": 0,
+          "narrower": 3,
+          "narrower_share": 0.188
+        },
+        "lead": {
+          "n": 43,
+          "setback": 0,
+          "narrower": 18,
+          "narrower_share": 0.419
+        },
+        "rank_sum": {
+          "n": 2,
+          "setback": 0,
+          "narrower": 2,
+          "narrower_share": 1.0
+        },
+        "single": {
+          "n": 5,
+          "setback": 0,
+          "narrower": 3,
+          "narrower_share": 0.6
+        }
+      }
+    },
+    "ready": {
+      "n": 28,
+      "not_widest": 5,
+      "thin": 7,
+      "thin_with_wider": 2
+    },
+    "advisors": {
+      "both_asked": 61,
+      "first_choice_differs": 45,
+      "lead_followed": {
+        "defense": 26,
+        "attack": 11,
+        "neither": 6
+      }
+    },
+    "wins": {
+      "offered": 7,
+      "taken": 5
+    },
+    "claims": {
+      "pung": 4,
+      "pass": 6
+    },
+    "plans": {
+      "mean": 3.1,
+      "max": 5
+    },
+    "results": {
+      "mean_nominal": 0,
+      "hands_with_ledger": 0,
+      "deal_ins": 0,
+      "deal_in_points": 0,
+      "points_from_self_wins": 0,
+      "points_from_discard_wins": 0
+    }
+  },
+  "2026-11-29 和真人、线上的对局，10 个座位局": {
+    "updated": "2026-11-29",
+    "prompt": "h3.4",
+    "folders": [".data/decisions"],
+    "hands": 10,
+    "decisions": 155,
+    "sources": {
+      "llm": 89,
+      "gate": 65,
+      "backup": 1
+    },
+    "llm_share": 0.574,
+    "roles": {
+      "attack": {
+        "asked": 58,
+        "failed": 1,
+        "median_ms": 918,
+        "cost_share": 0.425
+      },
+      "claim": {
+        "asked": 16,
+        "failed": 0,
+        "median_ms": 1551,
+        "cost_share": 0.111
+      },
+      "defense": {
+        "asked": 66,
+        "failed": 1,
+        "median_ms": 911,
+        "cost_share": 0.365
+      },
+      "exchange": {
+        "asked": 10,
+        "failed": 1,
+        "median_ms": 1409,
+        "cost_share": 0.046
+      },
+      "win": {
+        "asked": 6,
+        "failed": 0,
+        "median_ms": 2122,
+        "cost_share": 0.053
+      }
+    },
+    "decided_by": {
+      "single": 25,
+      "rank_sum": 1,
+      "lead": 31,
+      "agree": 32
+    },
+    "discards": {
+      "n": 58,
+      "setback": 0,
+      "narrower": 16,
+      "narrower_share": 0.276,
+      "mean_live_lost": 5.3,
+      "by_decider": {
+        "agree": {
+          "n": 26,
+          "setback": 0,
+          "narrower": 5,
+          "narrower_share": 0.192
+        },
+        "lead": {
+          "n": 26,
+          "setback": 0,
+          "narrower": 9,
+          "narrower_share": 0.346
+        },
+        "single": {
+          "n": 6,
+          "setback": 0,
+          "narrower": 2,
+          "narrower_share": 0.333
+        }
+      }
+    },
+    "ready": {
+      "n": 32,
+      "not_widest": 4,
+      "thin": 9,
+      "thin_with_wider": 2
+    },
+    "advisors": {
+      "both_asked": 52,
+      "first_choice_differs": 26,
+      "lead_followed": {
+        "defense": 22,
+        "attack": 3,
+        "neither": 1
+      }
+    },
+    "wins": {
+      "offered": 6,
+      "taken": 6
+    },
+    "claims": {
+      "pung": 9,
+      "pass": 6,
+      "kong.exposed": 1
+    },
+    "plans": {
+      "mean": 2,
+      "max": 3
+    },
+    "results": {
+      "mean_nominal": 0.1,
+      "hands_with_ledger": 0,
+      "deal_ins": 0,
+      "deal_in_points": 0,
+      "points_from_self_wins": 0,
+      "points_from_discard_wins": 0
+    }
+  },
+  "基线：配置 A，同牌换座 10 组（40 局）": {
+    "updated": "2026-11-29",
+    "prompt": "",
+    "folders": [".data/evaluation/baseline-A-logs/A"],
+    "hands": 40,
+    "decisions": 627,
+    "sources": {
+      "llm": 371,
+      "gate": 253,
+      "backup": 3
+    },
+    "llm_share": 0.592,
+    "roles": {
+      "attack": {
+        "asked": 222,
+        "failed": 0,
+        "median_ms": 2874,
+        "cost_share": 0.392
+      },
+      "claim": {
+        "asked": 51,
+        "failed": 0,
+        "median_ms": 1565,
+        "cost_share": 0.048
+      },
+      "defense": {
+        "asked": 240,
+        "failed": 2,
+        "median_ms": 2517,
+        "cost_share": 0.366
+      },
+      "exchange": {
+        "asked": 42,
+        "failed": 3,
+        "median_ms": 5070,
+        "cost_share": 0.103
+      },
+      "missing": {
+        "asked": 40,
+        "failed": 0,
+        "median_ms": 2722,
+        "cost_share": 0.068
+      },
+      "win": {
+        "asked": 19,
+        "failed": 0,
+        "median_ms": 1657,
+        "cost_share": 0.024
+      }
+    },
+    "decided_by": {
+      "single": 133,
+      "agree": 120,
+      "lead": 118
+    },
+    "discards": {
+      "n": 222,
+      "setback": 1,
+      "narrower": 79,
+      "narrower_share": 0.356,
+      "mean_live_lost": 6.1,
+      "by_decider": {
+        "agree": {
+          "n": 101,
+          "setback": 0,
+          "narrower": 16,
+          "narrower_share": 0.158
+        },
+        "lead": {
+          "n": 99,
+          "setback": 1,
+          "narrower": 54,
+          "narrower_share": 0.545
+        },
+        "single": {
+          "n": 22,
+          "setback": 0,
+          "narrower": 9,
+          "narrower_share": 0.409
+        }
+      }
+    },
+    "ready": {
+      "n": 99,
+      "not_widest": 5,
+      "thin": 31,
+      "thin_with_wider": 3
+    },
+    "advisors": {
+      "both_asked": 200,
+      "first_choice_differs": 99,
+      "lead_followed": {
+        "defense": 63,
+        "attack": 25,
+        "neither": 11
+      }
+    },
+    "lead_tool": {
+      "offered": 64,
+      "used": 44,
+      "groups": {
+        "unused": {
+          "n": 20,
+          "with_chances": 20,
+          "top_chance": 11,
+          "mean_gap": 4.7,
+          "discards": 13,
+          "narrower": 4
+        },
+        "used": {
+          "n": 44,
+          "with_chances": 44,
+          "top_chance": 35,
+          "mean_gap": 2.1,
+          "discards": 32,
+          "narrower": 7
+        }
+      }
+    },
+    "wins": {
+      "offered": 19,
+      "taken": 19
+    },
+    "claims": {
+      "pass": 38,
+      "pung": 13
+    },
+    "plans": {
+      "mean": 2.3,
+      "max": 4
+    },
+    "results": {
+      "mean_nominal": -2.27,
+      "hands_with_ledger": 40,
+      "deal_ins": 29,
+      "deal_in_points": 42,
+      "points_from_self_wins": 8,
+      "points_from_discard_wins": 15
+    }
+  },
+  "放宽工具的时间规则后：配置 A，同牌换座 10 组（40 局）": {
+    "updated": "2026-11-30",
+    "prompt": "",
+    "folders": [".data/evaluation/tool6s-A-logs/A"],
+    "hands": 40,
+    "decisions": 576,
+    "sources": {
+      "llm": 340,
+      "gate": 229,
+      "backup": 7
+    },
+    "llm_share": 0.59,
+    "roles": {
+      "attack": {
+        "asked": 193,
+        "failed": 3,
+        "median_ms": 3203,
+        "cost_share": 0.379
+      },
+      "claim": {
+        "asked": 43,
+        "failed": 0,
+        "median_ms": 1635,
+        "cost_share": 0.043
+      },
+      "defense": {
+        "asked": 198,
+        "failed": 8,
+        "median_ms": 3148,
+        "cost_share": 0.356
+      },
+      "exchange": {
+        "asked": 42,
+        "failed": 6,
+        "median_ms": 5515,
+        "cost_share": 0.104
+      },
+      "missing": {
+        "asked": 40,
+        "failed": 0,
+        "median_ms": 2904,
+        "cost_share": 0.078
+      },
+      "win": {
+        "asked": 29,
+        "failed": 0,
+        "median_ms": 1802,
+        "cost_share": 0.04
+      }
+    },
+    "decided_by": {
+      "single": 152,
+      "agree": 86,
+      "lead": 100,
+      "rank_sum": 2
+    },
+    "discards": {
+      "n": 192,
+      "setback": 0,
+      "narrower": 65,
+      "narrower_share": 0.339,
+      "mean_live_lost": 4.9,
+      "by_decider": {
+        "agree": {
+          "n": 70,
+          "setback": 0,
+          "narrower": 10,
+          "narrower_share": 0.143
+        },
+        "lead": {
+          "n": 87,
+          "setback": 0,
+          "narrower": 41,
+          "narrower_share": 0.471
+        },
+        "rank_sum": {
+          "n": 2,
+          "setback": 0,
+          "narrower": 2,
+          "narrower_share": 1.0
+        },
+        "single": {
+          "n": 33,
+          "setback": 0,
+          "narrower": 12,
+          "narrower_share": 0.364
+        }
+      }
+    },
+    "ready": {
+      "n": 87,
+      "not_widest": 4,
+      "thin": 6,
+      "thin_with_wider": 2
+    },
+    "advisors": {
+      "both_asked": 159,
+      "first_choice_differs": 89,
+      "lead_followed": {
+        "neither": 19,
+        "attack": 21,
+        "defense": 47
+      }
+    },
+    "lead_tool": {
+      "offered": 98,
+      "used": 70,
+      "groups": {
+        "unused": {
+          "n": 28,
+          "with_chances": 28,
+          "top_chance": 9,
+          "mean_gap": 9.4,
+          "discards": 23,
+          "narrower": 16
+        },
+        "used": {
+          "n": 70,
+          "with_chances": 70,
+          "top_chance": 55,
+          "mean_gap": 1.4,
+          "discards": 62,
+          "narrower": 23
+        }
+      }
+    },
+    "wins": {
+      "offered": 29,
+      "taken": 25
+    },
+    "claims": {
+      "pung": 14,
+      "pass": 29
+    },
+    "plans": {
+      "mean": 2.2,
+      "max": 6
+    },
+    "results": {
+      "mean_nominal": -1.75,
+      "hands_with_ledger": 40,
+      "deal_ins": 27,
+      "deal_in_points": 39,
+      "points_from_self_wins": 12,
+      "points_from_discard_wins": 24
+    }
+  },
+  "去掉防守顾问：同牌换座 10 组（40 局）": {
+    "updated": "2026-11-30",
+    "prompt": "",
+    "folders": [".data/evaluation/nodefense-A-logs/A-defense"],
+    "hands": 40,
+    "decisions": 630,
+    "sources": {
+      "llm": 376,
+      "gate": 252,
+      "backup": 2
+    },
+    "llm_share": 0.597,
+    "roles": {
+      "attack": {
+        "asked": 230,
+        "failed": 2,
+        "median_ms": 3501,
+        "cost_share": 0.622
+      },
+      "claim": {
+        "asked": 47,
+        "failed": 0,
+        "median_ms": 1604,
+        "cost_share": 0.06
+      },
+      "exchange": {
+        "asked": 40,
+        "failed": 0,
+        "median_ms": 6514,
+        "cost_share": 0.168
+      },
+      "missing": {
+        "asked": 40,
+        "failed": 0,
+        "median_ms": 3452,
+        "cost_share": 0.109
+      },
+      "win": {
+        "asked": 21,
+        "failed": 0,
+        "median_ms": 2138,
+        "cost_share": 0.041
+      }
+    },
+    "decided_by": {
+      "single": 376
+    },
+    "discards": {
+      "n": 227,
+      "setback": 1,
+      "narrower": 63,
+      "narrower_share": 0.278,
+      "mean_live_lost": 5.2,
+      "by_decider": {
+        "single": {
+          "n": 227,
+          "setback": 1,
+          "narrower": 63,
+          "narrower_share": 0.278
+        }
+      }
+    },
+    "ready": {
+      "n": 120,
+      "not_widest": 3,
+      "thin": 29,
+      "thin_with_wider": 2
+    },
+    "advisors": {
+      "both_asked": 0,
+      "first_choice_differs": 0,
+      "lead_followed": {}
+    },
+    "lead_tool": {
+      "offered": 0,
+      "used": 0,
+      "groups": {}
+    },
+    "wins": {
+      "offered": 21,
+      "taken": 19
+    },
+    "claims": {
+      "pung": 19,
+      "pass": 27,
+      "kong.exposed": 1
+    },
+    "plans": {
+      "mean": 2.2,
+      "max": 4
+    },
+    "results": {
+      "mean_nominal": -2.4,
+      "hands_with_ledger": 40,
+      "deal_ins": 26,
+      "deal_in_points": 47,
+      "points_from_self_wins": 14,
+      "points_from_discard_wins": 12
+    }
+  },
+  "换三张时限放长后：配置 A，同牌换座 5 组（20 局）": {
+    "updated": "2026-11-30",
+    "prompt": "",
+    "folders": [".data/evaluation/d33-A-logs/A"],
+    "hands": 20,
+    "decisions": 344,
+    "sources": {
+      "llm": 214,
+      "gate": 130
+    },
+    "llm_share": 0.622,
+    "roles": {
+      "attack": {
+        "asked": 128,
+        "failed": 2,
+        "median_ms": 3720,
+        "cost_share": 0.396
+      },
+      "claim": {
+        "asked": 32,
+        "failed": 0,
+        "median_ms": 1668,
+        "cost_share": 0.048
+      },
+      "defense": {
+        "asked": 138,
+        "failed": 5,
+        "median_ms": 3428,
+        "cost_share": 0.377
+      },
+      "exchange": {
+        "asked": 21,
+        "failed": 0,
+        "median_ms": 6235,
+        "cost_share": 0.095
+      },
+      "missing": {
+        "asked": 20,
+        "failed": 0,
+        "median_ms": 3327,
+        "cost_share": 0.057
+      },
+      "win": {
+        "asked": 13,
+        "failed": 0,
+        "median_ms": 2357,
+        "cost_share": 0.027
+      }
+    },
+    "decided_by": {
+      "single": 83,
+      "agree": 81,
+      "lead": 48,
+      "rank_sum": 2
+    },
+    "discards": {
+      "n": 128,
+      "setback": 0,
+      "narrower": 33,
+      "narrower_share": 0.258,
+      "mean_live_lost": 4.6,
+      "by_decider": {
+        "agree": {
+          "n": 62,
+          "setback": 0,
+          "narrower": 9,
+          "narrower_share": 0.145
+        },
+        "lead": {
+          "n": 43,
+          "setback": 0,
+          "narrower": 15,
+          "narrower_share": 0.349
+        },
+        "rank_sum": {
+          "n": 2,
+          "setback": 0,
+          "narrower": 1,
+          "narrower_share": 0.5
+        },
+        "single": {
+          "n": 21,
+          "setback": 0,
+          "narrower": 8,
+          "narrower_share": 0.381
+        }
+      }
+    },
+    "ready": {
+      "n": 55,
+      "not_widest": 4,
+      "thin": 7,
+      "thin_with_wider": 4
+    },
+    "advisors": {
+      "both_asked": 107,
+      "first_choice_differs": 45,
+      "lead_followed": {
+        "defense": 20,
+        "neither": 8,
+        "attack": 15
+      }
+    },
+    "lead_tool": {
+      "offered": 47,
+      "used": 32,
+      "groups": {
+        "unused": {
+          "n": 15,
+          "with_chances": 15,
+          "top_chance": 9,
+          "mean_gap": 5.3,
+          "discards": 12,
+          "narrower": 5
+        },
+        "used": {
+          "n": 32,
+          "with_chances": 32,
+          "top_chance": 28,
+          "mean_gap": 1.9,
+          "discards": 30,
+          "narrower": 10
+        }
+      }
+    },
+    "wins": {
+      "offered": 13,
+      "taken": 12
+    },
+    "claims": {
+      "pass": 26,
+      "pung": 6
+    },
+    "plans": {
+      "mean": 2.5,
+      "max": 5
+    },
+    "results": {
+      "mean_nominal": -0.4,
+      "hands_with_ledger": 20,
+      "deal_ins": 10,
+      "deal_in_points": 11,
+      "points_from_self_wins": 10,
+      "points_from_discard_wins": 22
+    }
+  },
+  "换三张候选带数字后（h3.7）：配置 A，同牌换座 10 组（40 局）": {
+    "updated": "2026-11-30",
+    "prompt": "",
+    "folders": [".data/evaluation/d34-A-logs/A"],
+    "hands": 40,
+    "decisions": 559,
+    "sources": {
+      "llm": 368,
+      "gate": 191
+    },
+    "llm_share": 0.658,
+    "roles": {
+      "attack": {
+        "asked": 214,
+        "failed": 1,
+        "median_ms": 3452,
+        "cost_share": 0.404
+      },
+      "claim": {
+        "asked": 43,
+        "failed": 0,
+        "median_ms": 1874,
+        "cost_share": 0.043
+      },
+      "defense": {
+        "asked": 206,
+        "failed": 5,
+        "median_ms": 2761,
+        "cost_share": 0.34
+      },
+      "exchange": {
+        "asked": 43,
+        "failed": 0,
+        "median_ms": 4302,
+        "cost_share": 0.098
+      },
+      "missing": {
+        "asked": 40,
+        "failed": 0,
+        "median_ms": 3260,
+        "cost_share": 0.073
+      },
+      "win": {
+        "asked": 28,
+        "failed": 0,
+        "median_ms": 2320,
+        "cost_share": 0.042
+      }
+    },
+    "decided_by": {
+      "single": 168,
+      "lead": 101,
+      "agree": 98,
+      "rank_sum": 1
+    },
+    "discards": {
+      "n": 214,
+      "setback": 0,
+      "narrower": 73,
+      "narrower_share": 0.341,
+      "mean_live_lost": 4.2,
+      "by_decider": {
+        "agree": {
+          "n": 82,
+          "setback": 0,
+          "narrower": 9,
+          "narrower_share": 0.11
+        },
+        "lead": {
+          "n": 89,
+          "setback": 0,
+          "narrower": 48,
+          "narrower_share": 0.539
+        },
+        "rank_sum": {
+          "n": 1,
+          "setback": 0,
+          "narrower": 1,
+          "narrower_share": 1.0
+        },
+        "single": {
+          "n": 42,
+          "setback": 0,
+          "narrower": 15,
+          "narrower_share": 0.357
+        }
+      }
+    },
+    "ready": {
+      "n": 99,
+      "not_widest": 10,
+      "thin": 7,
+      "thin_with_wider": 5
+    },
+    "advisors": {
+      "both_asked": 172,
+      "first_choice_differs": 90,
+      "lead_followed": {
+        "defense": 44,
+        "neither": 21,
+        "attack": 24
+      }
+    },
+    "lead_tool": {
+      "offered": 101,
+      "used": 74,
+      "groups": {
+        "unused": {
+          "n": 27,
+          "with_chances": 27,
+          "top_chance": 9,
+          "mean_gap": 7.0,
+          "discards": 22,
+          "narrower": 13
+        },
+        "used": {
+          "n": 74,
+          "with_chances": 74,
+          "top_chance": 60,
+          "mean_gap": 1.6,
+          "discards": 67,
+          "narrower": 35
+        }
+      }
+    },
+    "wins": {
+      "offered": 28,
+      "taken": 26
+    },
+    "claims": {
+      "pass": 26,
+      "pung": 16,
+      "kong.exposed": 1
+    },
+    "plans": {
+      "mean": 2.0,
+      "max": 3
+    },
+    "results": {
+      "mean_nominal": -0.78,
+      "hands_with_ledger": 40,
+      "deal_ins": 22,
+      "deal_in_points": 26,
+      "points_from_self_wins": 28,
+      "points_from_discard_wins": 17
+    }
+  }
+}
