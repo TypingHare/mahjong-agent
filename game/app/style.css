@@ -740,20 +740,20 @@ input[type="range"] {
   height: 1.35rem;
 }
 
-/* The result of a finished round, in the room and in the records. */
+/* The settlement of a finished round, in the room and in the records: a
+   line for the viewer, then one card for each player, best score first. */
 .round-result {
   display: block;
-  padding: clamp(0.75rem, 3vw, 1.4rem);
+  padding: clamp(0.9rem, 3vw, 1.5rem);
   margin-block: 1rem;
   border-top: 2px solid var(--brass);
 }
 .result-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 .result-heading h2 {
   margin: 0;
@@ -762,42 +762,139 @@ input[type="range"] {
   font-size: 0.75em;
   color: var(--muted);
 }
+.result-heading button {
+  margin-inline-start: auto;
+}
+/* "You won 6": brass for a gain, cinnabar for a loss. */
+.result-verdict {
+  margin: 0;
+  padding: 0.1rem 0.9rem;
+  font: 400 1.2rem/1.5 var(--brush);
+  color: var(--muted);
+  background: #ffffff0d;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.result-verdict[data-result="gain"] {
+  color: var(--brass);
+  background: #f4c95a1f;
+  border-color: #f4c95a80;
+}
+.result-verdict[data-result="loss"] {
+  color: #ffb4a6;
+  background: #e2503a26;
+  border-color: #e2503a80;
+}
 .round-scores {
   display: grid;
-  gap: 0.4rem;
-  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.8rem;
+  margin: 0 0 0.4rem;
   padding: 0;
   list-style: none;
 }
 .round-scores li {
+  position: relative;
   display: grid;
-  grid-template-columns: 1.65rem minmax(0, 1fr) minmax(2rem, 1.5fr) minmax(
-      2.7rem,
-      auto
-    );
-  align-items: center;
-  gap: clamp(0.3rem, 1.4vw, 0.8rem);
-  padding: 0.45rem 0.55rem;
-  background: #ffffff0d;
-  border: 1px solid transparent;
-  border-radius: 0.45rem;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 1.1rem 0.7rem 1rem;
+  text-align: center;
+  background: #07120f99;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
   overflow-wrap: anywhere;
+  animation: result-rise 420ms both;
+  animation-delay: calc(var(--order, 0) * 90ms);
 }
+@keyframes result-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .round-scores li {
+    animation: none;
+  }
+}
+/* The viewer's own card. */
 .round-scores li[aria-current] {
-  border-color: var(--jade-hi);
+  outline: 2px solid var(--jade-hi);
+  outline-offset: 2px;
 }
+/* The best score of the round: a card of polished brass, raised like a tile. */
 .round-scores .winner {
   color: #2b1c05;
-  background: linear-gradient(180deg, #ffe9a6, #e9b443);
-  box-shadow: inset 0 1px 0 #fff7d6;
+  background: linear-gradient(180deg, #fff0b8 0%, #ffe08a 30%, #e0a52c 100%);
+  border-color: #b9821b;
+  box-shadow:
+    inset 0 1px 0 #fff7d6,
+    0 0.3rem 0 var(--brass-side),
+    0 0.7rem 1rem #0008;
 }
+/* The place of a player, in a corner of the card. First place is a red seal. */
 .result-rank {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-start: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font: 400 0.95rem/1 var(--brush);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.winner .result-rank {
+  color: #fff7d6;
+  background: var(--cinnabar);
+  border-color: #8f2a1c;
+}
+.round-scores .avatar {
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-bottom: 0.2rem;
+  border: 2px solid var(--brass-side);
+  border-radius: 50%;
+}
+.round-scores b small {
+  margin-inline-start: 0.35rem;
+  padding: 0 0.3rem;
+  font-size: 0.7em;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  opacity: 0.75;
+}
+/* How the round ended for this player; the line keeps its height when empty. */
+.result-how {
+  min-height: 1.45em;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.winner .result-how {
+  color: #5a3d0a;
 }
 .round-scores strong {
-  text-align: right;
+  font: 400 2rem/1.15 var(--brush);
   font-variant-numeric: tabular-nums;
+}
+.round-scores li[data-result="gain"] strong {
+  color: var(--brass);
+}
+.round-scores li[data-result="loss"] strong {
+  color: #ff9c8a;
+}
+/* On brass the score is dark, whatever its sign. */
+.round-scores li.winner[data-result] strong {
+  color: #2b1c05;
+}
+.round-scores .score-meter {
+  width: 100%;
+  margin-top: 0.35rem;
 }
 .score-meter {
   position: relative;

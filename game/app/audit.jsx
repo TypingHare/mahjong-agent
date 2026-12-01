@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { patterns } from "./tutorial";
-const reasons = {
+/** The words for a kind of win, a kind of payment or a hand pattern. */
+export const reasons = {
   added: ["Added kong", "补杠"],
   concealed: ["Concealed kong", "暗杠"],
   exposed: ["Exposed kong", "直杠"],

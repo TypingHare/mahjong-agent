@@ -453,6 +453,16 @@ export default function Page() {
                   </dl>
                   <TableAudio sound={room.sound} game={g} tr={tr} />
                 </div>
+                {!shown && room.last && (
+                  <RoundResult
+                    record={room.last}
+                    tr={tr}
+                    tile={tile}
+                    heading={tr("Round complete", "本局结束")}
+                    name={name}
+                    onReplay={canReplay ? () => act("start") : undefined}
+                  />
+                )}
                 {shown ? (
                   <div className="table-layout">
                     <GameTable
@@ -605,16 +615,6 @@ export default function Page() {
                       button(tr("Leave room", "离开房间"), () => act("leave"))}
                   </div>
                 </div>
-                {!shown && room.last && (
-                  <RoundResult
-                    record={room.last}
-                    tr={tr}
-                    tile={tile}
-                    heading={tr("Round complete", "本局结束")}
-                    name={name}
-                    onReplay={canReplay ? () => act("start") : undefined}
-                  />
-                )}
               </section>
             ) : view === "rooms" ? (
               <section className="lobby">
