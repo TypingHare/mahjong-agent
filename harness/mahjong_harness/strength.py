@@ -19,8 +19,13 @@ What the switch never touches: a possible win (a beginner wins too), a step
 with one legal action, and the fixed rule that clears the missing suit. Those
 never reach a decider, or are left alone here.
 
-The switch is fixed before a hand and does not change during it. The adaptive
-controller stays shelved (invariant 9 in CLAUDE.md).
+The switch is fixed before a hand and does not change during it. In an
+evaluation the tier never changes at all.
+
+At a table with people the tier may move between two hands (decision D-40):
+`AdaptiveStrength` makes the agent one tier weaker when the people lost two
+hands in a row, and one tier stronger when they won two in a row. It only
+turns the same knob, so everything above still holds.
 """
 
 from __future__ import annotations
@@ -38,6 +43,13 @@ from mahjong_harness.tiles import suit
 # Measured against three Ebony bots (D-36): win rates of about 70%, 50%, 30%.
 TIERS: dict[str, float] = {"top": 0.0, "senior": 0.23, "novice": 0.45}
 DEFAULT_TIER = "top"
+# The tiers from the weakest to the strongest. The adaptive controller moves
+# one place along this ladder at a time.
+LADDER: tuple[str, ...] = ("novice", "senior", "top")
+# The tier an adaptive agent starts with: the middle one.
+ADAPTIVE_START = "senior"
+# This many hands in a row with the same outcome move the tier one place.
+ADAPTIVE_STREAK = 2
 # The decision log's `source` of a step that the switch played.
 SOURCE = "strength"
 
@@ -100,13 +112,20 @@ class StrengthDecider:
         if tier not in TIERS:
             raise ValueError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
         self.inner = inner
-        self.tier = tier
-        self.rate = forced_rate(tier, own_error)
+        self.own_error = own_error
         self.rng = rng or random.Random()
         self.source = inner.source
-        self.name = f"{getattr(inner, 'name', type(inner).__name__)}@{tier}"
         # How many decisions the switch played, for reports.
         self.forced = 0
+        self.set_tier(tier)
+
+    def set_tier(self, tier: str) -> None:
+        """Change the tier. Call this only between two hands (decision D-40)."""
+        if tier not in TIERS:
+            raise ValueError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
+        self.tier = tier
+        self.rate = forced_rate(tier, self.own_error)
+        self.name = f"{getattr(self.inner, 'name', type(self.inner).__name__)}@{tier}"
 
     def __getattr__(self, name: str) -> Any:
         # Only called for names this class does not have: pass them on.
@@ -146,6 +165,53 @@ def with_strength(
     if forced_rate(tier, own_error) == 0.0:
         return decider
     return StrengthDecider(decider, tier, rng, own_error)
+
+
+class AdaptiveStrength:
+    """Chooses the tier for the next hand from how the people at the table did.
+
+    The aim is a table where the people win some hands and lose some (decision
+    D-40, which brings back a part of D-04). The rule is small on purpose,
+    because a room plays only a few hands:
+
+    - The people lost `streak` hands in a row: one tier weaker.
+    - The people won `streak` hands in a row: one tier stronger.
+    - After a change the count starts again.
+
+    "The people" are the seats that are not AI players. Their result for a
+    hand is the mean of their scores for that hand; scores of a hand add up to
+    zero over the table. The controller looks at finished hands only, never at
+    a tile, and it changes the tier only between two hands.
+    """
+
+    def __init__(self, start: str = ADAPTIVE_START, streak: int = ADAPTIVE_STREAK):
+        if start not in LADDER:
+            raise ValueError(f"unknown tier {start!r}; choose one of {LADDER}")
+        if streak < 1:
+            raise ValueError("streak must be at least 1")
+        self.tier = start
+        self.streak = streak
+        # Hands in a row the people won (positive) or lost (negative).
+        self.run = 0
+
+    def after_hand(self, people_scores: list[float]) -> str:
+        """Take the people's scores of one finished hand; return the next tier.
+
+        An empty list (no person was seated) or a mean of zero breaks a run
+        and changes nothing.
+        """
+        mean = sum(people_scores) / len(people_scores) if people_scores else 0.0
+        if mean == 0:
+            self.run = 0
+            return self.tier
+        direction = 1 if mean > 0 else -1
+        # A hand that went the other way starts a new run.
+        self.run = self.run + direction if self.run * direction > 0 else direction
+        if abs(self.run) >= self.streak:
+            place = LADDER.index(self.tier) + direction
+            self.tier = LADDER[min(max(place, 0), len(LADDER) - 1)]
+            self.run = 0
+        return self.tier
 
 
 def split_tier(name: str) -> tuple[str, str]:

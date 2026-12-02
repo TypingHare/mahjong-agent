@@ -104,10 +104,13 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
    moves are labeled `source: gate`. A move the server made for the seat when
    time ran out is labeled `source: server`. A move the strength switch played
    is labeled `source: strength`.
-9. The 1–10 strength levels and the adaptive controller (D-04) are shelved. Do
-   not build them. The owner decided on three fixed tiers on 2026-11-30 (D-35 to
-   D-37, `mahjong_harness/strength.py`): a tier is set before a hand and never
-   changes during it, and the switch never changes a possible win.
+9. The 1–10 strength levels of D-04 are shelved. Do not build them. The owner
+   decided on three tiers on 2026-11-30 (D-35 to D-37,
+   `mahjong_harness/strength.py`): a tier is set before a hand and never changes
+   during it, and the switch never changes a possible win. An agent that the
+   owner of a room added moves one tier between two hands (decision D-40,
+   2026-12-02). Nothing else changes the tier, and an evaluation uses fixed
+   tiers only.
 10. Every rules or tool change adds or updates a test from
     `docs/agent-tools.zh.md` §8.
 11. Wins and losses in prompts, memory, and evaluation use nominal points: the

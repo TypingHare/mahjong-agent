@@ -307,8 +307,22 @@ class ArenaClient:
         await asyncio.sleep(1.1)
         await socket.send(json.dumps(command))
 
+    def before_state(self, state: dict[str, Any]) -> None:
+        """Called with every snapshot, before anything else. Does nothing here.
+
+        A subclass may read the room from it (see `room_seat.py`).
+        """
+
+    def after_hand(self, room: dict[str, Any] | None) -> None:
+        """Called once after each finished hand. Does nothing here.
+
+        `room` is the room of the snapshot that ended the hand; its `last` is
+        the record of that hand. A subclass may use it (see `room_seat.py`).
+        """
+
     async def _on_state(self, socket: Any, state: dict[str, Any]) -> None:
         """Send a room command, or pass a running hand's snapshot to the harness."""
+        self.before_state(state)
         room = state.get("room")
         game = room.get("game") if room else None
         if game is None:
@@ -416,6 +430,7 @@ class ArenaClient:
             f"{self.name}: hand {len(self.results)} ended "
             f"({last.get('endReason')}), score {score}"
         )
+        self.after_hand(room)
 
 
 def read_password(name: str) -> str:
