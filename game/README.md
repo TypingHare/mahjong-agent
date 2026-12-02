@@ -82,6 +82,38 @@ Outside a room, a rail at the side of the window lists the pages (rooms, records
 and rulebook). The lobby shows every table as a card and the newest rounds next
 to them.
 
+## AI players
+
+The owner of a room can put an AI player into a free seat, between rounds: the
+rule-based Ebony bot from the `bot` workspace, or the team's LLM agent from the
+`harness` workspace. Only the owner can add or remove one. The seat shows an
+"AI" mark beside the name.
+
+This is off until a command is set in `.env`; see `.env.example` for the two
+commands. The server then starts one process for each AI seat, from this
+directory, and gives it a session of its own. The process connects to the
+WebSocket like any client and sees only its own player view. The code is in
+`lib/ai-seats.js`, `ai/ebony_seat.py` and `harness/tools/room_agent.py`.
+
+To use the commands of `.env.example`, install [uv](https://docs.astral.sh/uv/)
+and run `uv sync` in `harness`. The Ebony bot needs nothing else and costs
+nothing. The agent also needs `harness/.env` with an API key (copy
+`harness/.env.example`), and it spends API money: about 2 US cents for each
+agent and round with the settings of the example file. All agent seats on the
+machine share one limit for a day (`--daily-budget`, 2 US dollars unless the
+command says otherwise). When it is used up, the agents keep playing with a free
+backup move until the next day.
+
+An AI player takes at least 10 seconds for its own turn and 2 seconds to answer
+another player's tile, so that people can follow the table
+(`--min-turn-seconds`, `--min-claim-seconds` in both commands). The agent moves
+its strength one of three tiers between rounds: weaker after the people at the
+table lost two rounds in a row, stronger after they won two in a row.
+
+AI players leave when the last person leaves the room, or after ten minutes in
+which no person of the room was connected. They stop with the server and are
+started again with it. `AI_SEATS_MAX` limits the seats over all rooms.
+
 ## Agents and persistence
 
 See the [WebSocket protocol](docs/websocket.md) for agent login, actions, and
@@ -96,6 +128,6 @@ decision (one-based); refundOf references an original ledger entry. Final public
 results include final points, revealed hands and structural waits on exhaustion.
 Production needs write access here. DEBUG logs contain private hands.
 
-After building, run `bun test` for engine and live WebSocket tests. Run
+After building, run `bun test` for engine, AI seat and live WebSocket tests. Run
 `CHROME_PATH=/path/to/chrome bun tests/browser.js` for four-browser play. Both
 network checks use temporary accounts in isolated work directories.

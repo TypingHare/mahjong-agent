@@ -394,6 +394,59 @@ input {
   border: 2px solid #ffffff59;
   border-radius: 50%;
 }
+/* A free seat: the button to sit down and, for the owner, the buttons that
+   put an AI player there. */
+.seat-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+}
+.ai-adds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+/* The seats at the top and the bottom have room to the sides, not below. */
+.s0 .ai-adds,
+.s2 .ai-adds {
+  flex-direction: row;
+}
+.seat .ai-add,
+.seat .ai-remove {
+  white-space: nowrap;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+  color: #dcebe4;
+  background: #07161266;
+  border: 1px dashed #ffffff59;
+}
+.seat .ai-add:hover,
+.seat .ai-remove:hover {
+  background: #071612b3;
+}
+/* A small round button beside the name, so that the seat stays compact. */
+.seat .ai-remove {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: 0.3rem;
+  padding: 0;
+  line-height: 1;
+  border-radius: 50%;
+}
+/* Marks a seat as an AI player, next to its name. */
+.ai-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  font-size: 0.7em;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #0b2019;
+  vertical-align: middle;
+  background: #f0c75e;
+  border-radius: 0.3rem;
+}
 /* A seated player's name, on a plate like the ones on the game table. */
 .seat b {
   display: inline-block;

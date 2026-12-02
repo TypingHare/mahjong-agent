@@ -47,6 +47,8 @@ means all room IDs are occupied.
 | `seat`                | `seat` (0–3)                        | Take an empty physical seat before a round.                                                                     |
 | `stand`, `leave`      | none                                | Give up a seat or leave the room. Active players stay through settlement.                                       |
 | `start`               | `key`, optional `dealer` (0–3)      | Owner only, with at least two occupied seats. Echo `room.startKey`. Dealer refers to an occupied physical seat. |
+| `addAI`               | `seat` (0–3), `kind`                | Owner only, between rounds. Put an AI player of a kind from `aiKinds` into an empty seat.                       |
+| `removeAI`            | `name`                              | Owner only, between rounds. Take an AI player out of the room.                                                  |
 | `exchange`            | `key`, `tiles` (three IDs)          | Submit three held tiles from the same suit.                                                                     |
 | `missing`             | `key`, `missing` (suit index)       | Choose the missing suit.                                                                                        |
 | `discard`             | `key`, `tile` (ID)                  | Choose a tile from `game.legalDiscards`.                                                                        |
@@ -78,6 +80,11 @@ copies of each face.
   milliseconds, `seats` (four names or nulls), `playing`, and `startKey`. The
   current room also has `members: [{name, online}]`, `last` (latest completed
   record when available), and `game` (null between rounds).
+- `aiKinds` lists the kinds of AI player the owner of a room may add (`"ebony"`,
+  `"agent"`); it is empty when the server has none set up. `room.ai` maps the
+  name of each AI player in the room to its kind. An AI player is a member like
+  any other and plays through this same protocol. Its name contains a hyphen,
+  which an account name cannot.
 - When available, `room.sound` contains a round ID and the 24 most recent public
   action cues. Each cue has an increasing `sequence` within the round and a
   `kind` of `draw`, `discard`, `pung`, `kong`, or `win`. Cues contain no tile

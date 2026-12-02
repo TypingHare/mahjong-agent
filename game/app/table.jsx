@@ -146,6 +146,7 @@ export function GameTable({
               )}
               <b className="plate-name">
                 {player.name}
+                {room.ai?.[player.name] && <span className="ai-badge">AI</span>}
                 {!online(player.name) && (
                   <span
                     className="offline-dot"
