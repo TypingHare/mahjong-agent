@@ -5,7 +5,13 @@ from pathlib import Path
 import pytest
 from dotenv import dotenv_values
 
-from mahjong_harness.config import REQUIRED_VARIABLES, Config, ConfigError, load_config
+from mahjong_harness.config import (
+    OPTIONAL_VARIABLES,
+    REQUIRED_VARIABLES,
+    Config,
+    ConfigError,
+    load_config,
+)
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 
@@ -62,10 +68,10 @@ def test_valid_values_are_read():
     )
 
 
-def test_env_example_lists_exactly_the_required_variables():
+def test_env_example_lists_exactly_the_known_variables():
     example = dotenv_values(WORKSPACE_ROOT / ".env.example")
 
-    assert set(example) == set(REQUIRED_VARIABLES)
+    assert set(example) == set(REQUIRED_VARIABLES) | set(OPTIONAL_VARIABLES)
 
 
 def test_env_example_is_valid_once_key_and_model_are_filled_in():

@@ -40,6 +40,8 @@ REQUIRED_VARIABLES = (
     "OBSERVER",
     "LEAD_TOOL",
 )
+# Variables that may be left out. Each has a default (see `load_config`).
+OPTIONAL_VARIABLES = ("STRENGTH", "STRENGTH_OWN_ERROR")
 
 
 class ConfigError(ValueError):
@@ -83,6 +85,11 @@ class Config:
     observer: bool
     # True: the lead agent may call the tool `win_chance` (decision D-30).
     lead_tool: bool
+    # The strength tier: "top", "senior" or "novice" (decision D-37).
+    strength: str = "top"
+    # The share of bad decisions the agent already makes by itself, measured
+    # against the baseline bot L1. The switch plays that many fewer.
+    strength_own_error: float = 0.0
 
 
 def _read_text(env: Mapping[str, str], key: str, errors: list[str]) -> str:
@@ -131,6 +138,9 @@ def _read_positive_number(env: Mapping[str, str], key: str, errors: list[str]) -
 # Values the OpenAI API knows for `reasoning_effort`. Which of them a model
 # accepts depends on the model. An empty value means: do not send the setting.
 REASONING_EFFORTS = ("", "none", "minimal", "low", "medium", "high")
+# The strength tiers, strongest first (decision D-37). What each one means is
+# in `mahjong_harness/strength.py`.
+STRENGTH_TIERS = ("top", "senior", "novice")
 
 
 def _read_choice(
@@ -145,6 +155,33 @@ def _read_choice(
         names = ", ".join(repr(item) for item in allowed)
         errors.append(f"{key} must be one of {names}; got {value!r}")
         return ""
+    return value
+
+
+def _read_tier(env: Mapping[str, str], errors: list[str]) -> str:
+    """Return the strength tier. A missing or empty variable means "top"."""
+    value = env.get("STRENGTH", "").strip() or STRENGTH_TIERS[0]
+    if value not in STRENGTH_TIERS:
+        names = ", ".join(repr(item) for item in STRENGTH_TIERS)
+        errors.append(f"STRENGTH must be one of {names}; got {value!r}")
+        return STRENGTH_TIERS[0]
+    return value
+
+
+def _read_share(env: Mapping[str, str], key: str, errors: list[str]) -> float:
+    """Return a number from 0 up to, not including, 1. Missing or empty is 0."""
+    raw = env.get(key, "").strip()
+    if not raw:
+        return 0.0
+    try:
+        value = float(raw)
+    except ValueError:
+        errors.append(f"{key} must be a number, got {raw!r}")
+        return 0.0
+    # `0 <= value < 1` is False for NaN.
+    if not (0.0 <= value < 1.0):
+        errors.append(f"{key} must be at least 0 and below 1, got {raw!r}")
+        return 0.0
     return value
 
 
@@ -199,6 +236,8 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
         environment=_read_flag(env, "ENVIRONMENT", errors),
         observer=_read_flag(env, "OBSERVER", errors),
         lead_tool=_read_flag(env, "LEAD_TOOL", errors),
+        strength=_read_tier(env, errors),
+        strength_own_error=_read_share(env, "STRENGTH_OWN_ERROR", errors),
     )
 
     # A single call must fit inside the time for a whole decision. Compare only

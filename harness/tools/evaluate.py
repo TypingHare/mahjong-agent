@@ -37,6 +37,7 @@ from typing import Any
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
 
+from mahjong_harness.config import STRENGTH_TIERS as TIERS  # noqa: E402
 from mahjong_harness.config import ConfigError, load_config  # noqa: E402
 from mahjong_harness.evaluation import (  # noqa: E402
     BOT_CONFIGS,
@@ -48,6 +49,7 @@ from mahjong_harness.evaluation import (  # noqa: E402
     bot_decider_factory,
     compare,
     is_llm_config,
+    known_config,
     llm_decider_factory,
     run_match,
     run_pass3,
@@ -150,13 +152,14 @@ def match(args: argparse.Namespace) -> int:
     configs = args.configs.split(",")
     control = args.control or configs[-1]
     for name in configs + [control]:
-        if name not in CONFIGS:
+        if not known_config(name):
             sys.exit(
                 f"unknown configuration {name!r}; choose from {', '.join(CONFIGS)}"
+                f", with a tier if wanted, such as A@senior ({', '.join(TIERS)})"
             )
     if control not in configs:
         sys.exit(f"--control {control} must be one of --configs")
-    if args.opponent not in BOT_CONFIGS:
+    if not known_config(args.opponent, bots_only=True):
         sys.exit(f"--opponent must be a bot: {', '.join(BOT_CONFIGS)}")
     # Every LLM configuration gets the same share of the money, so that the
     # first one cannot use up the budget of the others.
@@ -250,7 +253,7 @@ def match(args: argparse.Namespace) -> int:
 
 
 def pass3(args: argparse.Namespace) -> int:
-    if args.config not in CONFIGS:
+    if not known_config(args.config):
         sys.exit(
             f"unknown configuration {args.config!r}; choose from {', '.join(CONFIGS)}"
         )

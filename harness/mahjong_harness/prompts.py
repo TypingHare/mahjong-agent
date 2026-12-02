@@ -41,7 +41,7 @@ from mahjong_harness.tools import (
     waits,
 )
 
-PROMPT_VERSION = "h3.7"
+PROMPT_VERSION = "h3.8"
 
 SUIT_WORDS = ("万子", "条子", "筒子")
 PATTERN_NAMES = {
@@ -284,8 +284,8 @@ def _needed_text(shanten: int, needed: list[dict[str, int]]) -> str:
     total = sum(n["unseen"] for n in needed)
     if shanten == 1 and len(needed) <= 8:
         parts = "、".join(f"{tile_name(n['tile'])}（{n['unseen']} 张）" for n in needed)
-        return f"还差 1 步听牌。需要 {parts}，共 {total} 张没出现。"
-    return f"还差 {shanten} 步听牌。有 {len(needed)} 种牌能让我近一步，共 {total} 张没出现。"
+        return f"还差 1 步听牌。有用的牌：{parts}，共 {total} 张没出现。"
+    return f"还差 {shanten} 步听牌。有用的牌 {len(needed)} 种，共 {total} 张没出现。"
 
 
 def _seats(seats: list[int], me: int | None) -> str:
@@ -632,6 +632,23 @@ def _attack_lines(state: SeatState, legal: LegalActions) -> dict[str, str]:
         elif action.kind == "win":
             lines[action.id] = _win_text(state)
     return lines
+
+
+# Under the attack agent's candidates (decision D-38). The agent read "共 N 张
+# 没出现" as "N tiles short" and picked the smallest number; this says which
+# way the number counts. The last line keeps the choice open.
+ATTACK_HINTS = """【常识提醒】
+- “有用的牌”是摸到就能近一步的牌；“听”后面是摸到就能胡的牌。“共 N 张没出现”是这些牌里还没出现的张数。
+- 这个张数越多越好：没出现的张数多，更容易摸到。张数少不是“差得少”，而是机会少。
+- 先比离听牌的步数，步数少的更近；步数一样，再比没出现的张数。
+- 听牌时也一样：能胡的牌没出现的越多，越容易胡；只剩 0 到 1 张的听牌很难胡到。
+- 这是只看快慢的比法。为了做更大的牌型，可以不选张数最多的。"""
+
+# The same point for the lead agent, which is shown the attack agent's lines.
+LEAD_COUNT_NOTE = (
+    "说明：进攻顾问那一行里的“共 N 张没出现”，是能帮到我的牌里还没出现的张数。"
+    "步数一样时，这个数越大越容易摸到。"
+)
 
 
 def _attack_notes(state: SeatState) -> list[str]:
@@ -1151,6 +1168,7 @@ def build_agent_prompt(
             title = "【候选】按牌面顺序。“没出现”的牌可能在牌墙里，也可能在别人手里。"
             body = common + [
                 _candidates(title, shown, lines),
+                ATTACK_HINTS,
                 "\n".join(_attack_notes(state)),
                 tail,
             ]
@@ -1216,6 +1234,7 @@ def build_lead_prompt(
         "【两位顾问的意见】\n" + "\n".join(opinions),
         "【候选】只列两位顾问提到的动作，以及他们各自看到的事实。\n"
         + "\n".join(candidates),
+        "" if claiming else LEAD_COUNT_NOTE,
         "【问题】" + question,
     ]
     return Prompt(

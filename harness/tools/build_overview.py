@@ -569,6 +569,15 @@ def build() -> str:
     cheap = env.get("MODEL") or "（未设置）"
     strong = env.get("LEAD_MODEL") or "（未设置）"
     head = status["headline"]
+    # Optional: what the next person (or their coding agent) has to run.
+    notes = status.get("handoff") or []
+    handoff = (
+        '<section>\n  <h2>交接：接下来由队友跑</h2>\n  <div class="warn"><ul>'
+        + "".join(f"<li>{esc(item)}</li>" for item in notes)
+        + "</ul></div>\n</section>\n"
+        if notes
+        else ""
+    )
     tag = {"code": '<span class="tag code">代码</span>'}
     tag["cheap"] = f'<span class="tag cheap">{esc(cheap)}</span>'
     tag["strong"] = f'<span class="tag strong">{esc(strong)}</span>'
@@ -630,6 +639,8 @@ def build() -> str:
         "ENVIRONMENT": "提示词里带【环境】（1 是）",
         "OBSERVER": "使用观察 agent（1 是）",
         "LEAD_TOOL": "主 agent 可以调用胡牌概率工具（1 是）",
+        "STRENGTH": "强度档位：top、senior、novice（空着是 top）",
+        "STRENGTH_OWN_ERROR": "agent 自带的错误比例，开关只补差额（空着是 0）",
     }
     config_rows = [
         [
@@ -694,6 +705,7 @@ def build() -> str:
   </div>
 </section>
 
+{handoff}
 <section>
   <h2>一次决策怎么走</h2>
   <figure>{diagram(cheap, strong)}

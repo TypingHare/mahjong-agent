@@ -43,6 +43,9 @@ class Choice:
 
     action_id: str
     detail: dict[str, Any] = field(default_factory=dict)
+    # Set when the move did not come from the decider's own source: the
+    # strength switch plays some steps itself (`strength.py`).
+    source: str | None = None
 
 
 class Decider(Protocol):
@@ -188,7 +191,8 @@ class Harness:
             try:
                 choice = await self.decider.decide(self.state, legal)
                 act(legal, choice.action_id)  # raises for an id not in the list
-                record.update(source=self.decider.source, detail=choice.detail)
+                source = choice.source or self.decider.source
+                record.update(source=source, detail=choice.detail)
                 action_id = choice.action_id
             except Exception as error:  # noqa: BLE001 - any failure means backup
                 reason = f"{type(error).__name__}: {error}"
