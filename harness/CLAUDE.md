@@ -102,10 +102,12 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
    snake_case.
 8. A backup move is always labeled `source: backup` in the decision log. Gate
    moves are labeled `source: gate`. A move the server made for the seat when
-   time ran out is labeled `source: server`.
+   time ran out is labeled `source: server`. A move the strength switch played
+   is labeled `source: strength`.
 9. The 1–10 strength levels and the adaptive controller (D-04) are shelved. Do
-   not build them. Fixed difficulty tiers made from existing switches are
-   optional; build them only after the owner decides at the end.
+   not build them. The owner decided on three fixed tiers on 2026-11-30 (D-35 to
+   D-37, `mahjong_harness/strength.py`): a tier is set before a hand and never
+   changes during it, and the switch never changes a possible win.
 10. Every rules or tool change adds or updates a test from
     `docs/agent-tools.zh.md` §8.
 11. Wins and losses in prompts, memory, and evaluation use nominal points: the
@@ -171,6 +173,10 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
   This spends API money, so `--budget` (US dollars, the most the run may spend)
   is required. Quote the cost to the owner and wait for a yes before running:
   `uv run python tools/evaluate.py match --configs A,B,D,C --groups 25 --parallel 4 --budget 10`
+- a configuration name may carry a strength tier, `@senior` or `@novice` (D-37).
+  `L1@senior` and `L1@novice` are the benchmark bots of the tiers and cost
+  nothing; `A@senior` is the LLM agent at that tier and spends money:
+  `uv run python tools/evaluate.py match --configs L1@senior,L1@novice,L1 --opponent L1 --groups 250`
 - reliability pass^3 and decision time (H-AC18, H-AC19); an LLM configuration
   needs `--budget` here too:
   `uv run python tools/evaluate.py pass3 --config C --cases 100`

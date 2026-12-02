@@ -2,8 +2,12 @@
 
     uv run python tools/ebony_match.py --decider L1 --hands 10
     uv run python tools/ebony_match.py --decider LLM --hands 10 --logs .data/decisions
+    uv run python tools/ebony_match.py --decider L1@senior --hands 100
 
 A `LLM` decider spends API money. The other deciders (L0, L1, L2) are free.
+A decider may name a strength tier: `L1@senior` and `L1@novice` are the
+benchmark bots of the tiers, `LLM@novice` is the agent at the novice tier
+(`mahjong_harness/strength.py`).
 
 What the script does:
 
@@ -56,6 +60,7 @@ from mahjong_harness.decision_log import DecisionLog  # noqa: E402
 from mahjong_harness.factory import LLMSetup, llm_setup  # noqa: E402
 from mahjong_harness.harness import BotDecider, Harness  # noqa: E402
 from mahjong_harness.local_engine import find_game_dir  # noqa: E402
+from mahjong_harness.strength import TIERS, split_tier, with_strength  # noqa: E402
 
 BOT_NAMES = ["Ebony1", "Ebony2", "Ebony3"]
 # Seconds one hand may take before the run is stopped. A normal hand with an
@@ -159,17 +164,23 @@ async def play(
     them for the report when the match is stopped half-way.
     """
     setup: LLMSetup | None = None
-    if decider_kind == "LLM":
+    kind, tier = split_tier(decider_kind)
+    if tier not in TIERS:
+        raise RuntimeError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
+    if kind == "LLM":
         setup = llm_setup(load_config())
-        decider: Any = setup.make_decider()
+        # A tier in the name wins over the tier in `.env`.
+        named = tier if "@" in decider_kind else None
+        decider: Any = setup.make_decider(strength=named)
         control = setup.control
     elif slow_seconds:
         # A free stand-in for an LLM seat: an L1 bot that takes as long.
         decider, control = SlowDecider(slow_seconds, random.Random()), None
     else:
-        decider = BotDecider(make_bot(decider_kind), random.Random())
+        rng = random.Random()
+        decider = with_strength(BotDecider(make_bot(kind), rng), tier, rng)
         control = None
-    name = f"agent_{decider_kind.lower()}"
+    name = f"agent_{decider_kind.lower().replace('@', '_')}"
     # Random passwords for throwaway accounts on this machine only.
     cookie = authenticate(base, name, secrets.token_urlsafe(16), signup=True)
     passwords = [secrets.token_urlsafe(16) for _ in BOT_NAMES]
@@ -337,7 +348,9 @@ def report(folder: Path, state: dict[str, Any], bot_log: Path, save: Path | None
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--decider", default="L1", help="LLM, L0, L1 or L2")
+    parser.add_argument(
+        "--decider", default="L1", help="LLM, L0, L1 or L2; with a tier: L1@senior"
+    )
     parser.add_argument("--hands", type=int, default=1)
     parser.add_argument("--logs", type=Path, help="folder for our decision logs")
     parser.add_argument("--save", type=Path, help="folder for a copy of the archive")

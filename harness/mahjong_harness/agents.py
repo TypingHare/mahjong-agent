@@ -290,7 +290,10 @@ def fixed_action(state: SeatState, legal: LegalActions) -> tuple[str, str] | Non
     the choice of the missing suit, and whether to take a self-drawn win. The
     team wants the agents, not rules in code, to make the decisions.
 
-    When several tiles fit the rule, the internal ranking picks among them.
+    When several tiles fit the rule, the one that the baseline bot L1 would
+    throw is taken (decision D-39): the ranking by tile efficiency only. The
+    full ranking was used before. It threw the tile that is safest for the
+    others first and kept the more dangerous ones for later.
     """
     player = my_player(state)
     if legal.situation.startswith("discard") and player["missing"] is not None:
@@ -300,7 +303,7 @@ def fixed_action(state: SeatState, legal: LegalActions) -> tuple[str, str] | Non
             if action.kind == "discard" and suit(action.tile) == player["missing"]
         }
         if dead:
-            for item in rank_actions(state, legal):
+            for item in rank_actions(state, legal, efficiency_only=True):
                 if item.action.id in dead:
                     return item.action.id, "rule: discard the missing suit first"
     return None

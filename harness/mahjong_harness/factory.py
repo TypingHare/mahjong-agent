@@ -6,13 +6,16 @@ two metered clients that share one budget, and a decider that uses them.
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from typing import Any
 
 from mahjong_harness.agents import LLMDecider
 from mahjong_harness.config import Config
+from mahjong_harness.harness import Decider
 from mahjong_harness.llm import OpenAIClient
 from mahjong_harness.run_control import MeteredClient, RunControl
+from mahjong_harness.strength import with_strength
 
 
 @dataclass
@@ -28,13 +31,22 @@ class LLMSetup:
     deciders: list[LLMDecider] = field(default_factory=list)
 
     def make_decider(
-        self, kind: type[LLMDecider] = LLMDecider, **changes: Any
-    ) -> LLMDecider:
+        self,
+        kind: type[LLMDecider] = LLMDecider,
+        strength: str | None = None,
+        rng: random.Random | None = None,
+        **changes: Any,
+    ) -> Decider:
         """Return a new decider for one seat. All seats share the budget.
 
         The evaluation compares variants of the agent: `kind` is the decider
         class of the variant, and `changes` replace settings from `.env`, for
         example `observer=False` (see `mahjong_harness/variants.py`).
+
+        `strength` is the tier ("top", "senior" or "novice"); without it the
+        tier of `.env` is used. Below the top tier the decider is wrapped in
+        the strength switch, which plays a share of the steps itself; `rng`
+        is the switch's random source (see `mahjong_harness/strength.py`).
         """
         config = self.config
         options: dict[str, Any] = {
@@ -47,8 +59,11 @@ class LLMSetup:
             "lead_tool": config.lead_tool,
         }
         decider = kind(self.cheap, **{**options, **changes})
+        # The report reads the LLM decider itself, with or without the switch.
         self.deciders.append(decider)
-        return decider
+        return with_strength(
+            decider, strength or config.strength, rng, config.strength_own_error
+        )
 
     def report(self) -> list[str]:
         """Return lines that sum up the calls, the tokens and the cost."""

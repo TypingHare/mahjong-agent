@@ -24,6 +24,7 @@ from mahjong_harness.agents import (
     rank_sum,
     under_threat,
 )
+from mahjong_harness.analysis import rank_actions
 from mahjong_harness.harness import Harness
 from mahjong_harness.llm import ScriptedLLM
 from mahjong_harness.prompts import build_agent_prompt, build_observer_prompt
@@ -988,6 +989,41 @@ def test_missing_suit_tiles_are_discarded_by_the_code_first():
     assert message["action"] == "discard" and message["tile"] in (18, 26)
     assert llm.calls == []
     assert harness.counts == {"gate": 1}
+
+
+def test_the_code_throws_the_missing_suit_tile_that_l1_would_throw():
+    """D-39: among the missing-suit tiles, L1's choice, not the safest one."""
+    # I miss 筒 and hold 五筒 and 九筒. The others miss 条 and have discarded,
+    # so 五筒 is the more dangerous of the two for them.
+    game = my_turn(READY[:12] + [22, 26], ["discard"], drawn=26)
+    for player in game["players"][1:]:
+        player["missing"] = 1
+        player["river"] = [0, 1, 2, 3]
+    state = state_for(game)
+    legal = legal_actions(state)
+    dead = {action.id for action in legal.actions if action.tile in (22, 26)}
+
+    # The full ranking, used before D-39, keeps 五筒 for later.
+    full = next(i.action for i in rank_actions(state, legal) if i.action.id in dead)
+    l1 = rank_actions(state, legal, efficiency_only=True)[0].action
+    assert (full.tile, l1.tile) == (26, 22)
+
+    assert fixed_action(state, legal) == (l1.id, "rule: discard the missing suit first")
+
+
+def test_the_rule_discards_where_l1_would_kong():
+    """D-39 changes which tile is thrown, not that a tile is thrown."""
+    # Four 一万 and one missing-suit tile (五筒): L1 declares the kong first.
+    hand = [0, 0, 0, 0, 3, 4, 5, 9, 10, 11, 13, 14, 16, 22]
+    state = state_for(my_turn(hand, ["discard", "kong"], drawn=0))
+    legal = legal_actions(state)
+    l1 = rank_actions(state, legal, efficiency_only=True)[0].action
+    assert l1.kind == "kong.concealed"
+
+    chosen, _ = fixed_action(state, legal)
+
+    played = next(action for action in legal.actions if action.id == chosen)
+    assert (played.kind, played.tile) == ("discard", 22)
 
 
 def test_without_missing_suit_tiles_the_agents_decide():

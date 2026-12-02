@@ -46,6 +46,8 @@ from mahjong_harness.harness import BotDecider, Decider, Harness
 from mahjong_harness.local_engine import EngineBridge
 from mahjong_harness.local_match import play_hand
 from mahjong_harness.run_control import RunControl
+from mahjong_harness.strength import SOURCE as STRENGTH_SOURCE
+from mahjong_harness.strength import TIERS, split_tier, with_strength
 from mahjong_harness.variants import VARIANTS
 
 SEATS = 4
@@ -142,14 +144,30 @@ def latency_summary(ms: list[float]) -> dict[str, Any]:
 # --- Deciders ----------------------------------------------------------------
 
 
+def known_config(name: str, bots_only: bool = False) -> bool:
+    """Return True for a configuration name, with or without a strength tier.
+
+    "A@senior" is configuration A at the senior tier; "L1@novice" is the
+    benchmark bot of the novice tier (see `mahjong_harness/strength.py`).
+    """
+    base, tier = split_tier(name)
+    return tier in TIERS and base in (BOT_CONFIGS if bots_only else CONFIGS)
+
+
 def is_llm_config(name: str) -> bool:
     """Return True when the configuration calls the LLM (and so costs money)."""
-    return name in VARIANTS
+    return split_tier(name)[0] in VARIANTS
 
 
 def bot_decider_factory(name: str, rng: random.Random) -> Decider:
-    """Return the decider of a configuration that needs no LLM: L0, L1, L2 or C."""
-    return BotDecider(make_bot(BOT_ALIASES.get(name, name)), rng)
+    """Return the decider of a configuration that needs no LLM: L0, L1, L2 or C.
+
+    With a tier, such as "L1@senior", the bot plays through the strength
+    switch. The switch and the bot share the seat's random numbers.
+    """
+    base, tier = split_tier(name)
+    bot = BotDecider(make_bot(BOT_ALIASES.get(base, base)), rng)
+    return with_strength(bot, tier, rng)
 
 
 def llm_decider_factory(setup: LLMSetup, background: bool = True) -> DeciderFactory:
@@ -161,12 +179,15 @@ def llm_decider_factory(setup: LLMSetup, background: bool = True) -> DeciderFact
     """
 
     def make(name: str, rng: random.Random) -> Decider:
-        if name not in VARIANTS:
+        base, tier = split_tier(name)
+        if base not in VARIANTS:
             return bot_decider_factory(name, rng)
-        kind, changes = VARIANTS[name]
+        kind, changes = VARIANTS[base]
         if not background:
             changes = {**changes, "observer": False, "planner": False}
-        return setup.make_decider(kind, **changes)
+        # The tier comes from the name, never from `.env`: a plain "A" is the
+        # top tier in every evaluation.
+        return setup.make_decider(kind, strength=tier, rng=rng, **changes)
 
     return make
 
@@ -282,7 +303,8 @@ async def play_game(
     result.decision_ms = [
         record["ms"]
         for record in log.records
-        if record["source"] not in ("gate", "server") and "ms" in record
+        if record["source"] not in ("gate", "server", STRENGTH_SOURCE)
+        and "ms" in record
     ]
     return result
 
@@ -515,7 +537,8 @@ async def run_trial(
     failure = ""
     if out is None:
         failure = "none"
-    elif source != decider.source:
+    elif source not in (decider.source, STRENGTH_SOURCE):
+        # A step the strength switch played is an answer of this configuration.
         failure = "backup"
     elif ms > limit_s * 1000:
         failure = "late"

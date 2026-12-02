@@ -50,8 +50,10 @@ Engineering 期末项目。集成冲刺 2026-12-04，演示 2026-12-11。
 | 弱点诊断：从决策日志里看 LLM 座位哪里做得好、哪里不好（不花钱）                                                                   | `uv run python tools/diagnose.py .data/decisions --save`                                                                              |
 | 评测：同一副牌墙换座，比较几种配置（L0、L1、L2、C 不花钱）                                                                        | `uv run python tools/evaluate.py match --configs C,L1 --opponent L1 --groups 500`                                                     |
 | 评测：比较 LLM 的配置 A、B、D 和 C（要花 API 费用，必须用 `--budget` 给出这次最多花多少美元）                                     | `uv run python tools/evaluate.py match --configs A,B,D,C --groups 25 --parallel 4 --budget 10`                                        |
+| 强度三档的基准机器人（不花钱）；LLM agent 的某一档写成 `A@senior`，要花 API 费用                                                  | `uv run python tools/evaluate.py match --configs L1@senior,L1@novice,L1 --opponent L1 --groups 250`                                   |
 | 可靠性 pass^3 和决策用时（H-AC18、H-AC19；LLM 的配置同样要 `--budget`）                                                           | `uv run python tools/evaluate.py pass3 --config C --cases 100`                                                                        |
 | 和队友的三个 Ebony 规则机器人对打（在本机起服务器；`--decider LLM` 要花 API 费用）                                                | `uv run python tools/ebony_match.py --decider L1 --hands 10 --save .data/ebony/run1`                                                  |
+| 某一档的基准机器人对三个 Ebony（不花钱）                                                                                          | `uv run python tools/ebony_match.py --decider L1@senior --hands 100`                                                                  |
 | 让 agent 加入你在网页上开的房间（自己的回合至少 10 秒，可用 `--min-turn-seconds` 改；agent 会说几句话、回丢东西，`--quiet` 关掉） | `uv run python tools/join_agents.py --room <房间号> --seats LLM,LLM,LLM --hands 3`                                                    |
 
 第一次使用时，把 `.env.example` 复制成 `.env`，填上 `OPENAI_API_KEY` 和
