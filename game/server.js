@@ -2,6 +2,7 @@ import "dotenv/config";
 import { readBasePath } from "./lib/base-path.mjs";
 import { resolve, sep } from "node:path";
 import http from "node:http";
+import { spawn } from "node:child_process";
 import { isIP } from "node:net";
 import { randomInt, randomUUID } from "node:crypto";
 import {
@@ -17,6 +18,7 @@ import { SignJWT, jwtVerify } from "jose";
 import * as battle from "./lib/engine.js";
 import { playerView } from "./lib/player-view.js";
 import { roundRecord } from "./lib/round-record.js";
+import { createAISeats, people, readAICommands } from "./lib/ai-seats.js";
 
 function number(key, max) {
   const v = process.env[key];
@@ -30,6 +32,9 @@ for (const k of ["DEBUG", "SECURE_COOKIE"])
   if (!["0", "1"].includes(process.env[k])) throw Error("Invalid " + k);
 if ((process.env.JWT_SECRET || "").length < 32)
   throw Error("Invalid JWT_SECRET");
+// AI players are optional: without a command no kind is offered.
+const aiCommands = readAICommands(process.env),
+  aiLimit = process.env.AI_SEATS_MAX ? number("AI_SEATS_MAX", 1000) : 12;
 const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 // Proxy mode only listens on loopback. NGINX terminates TLS and overwrites
 // X-Real-IP, so browser-supplied forwarding headers cannot set rate-limit keys.
@@ -127,9 +132,14 @@ function leave(r, n, stand) {
   r.seats = r.seats.map((x) => (x === n ? null : x));
   if (!stand) r.members = r.members.filter((x) => x !== n);
   if (n === r.owner) {
-    const others = r.members.filter((x) => x !== n);
+    // Only a person can own a room. A room without people is closed, and
+    // its AI players are stopped.
+    const others = people(r).filter((x) => x !== n);
     if (others.length) r.owner = others[randomInt(others.length)];
-    else rooms.splice(rooms.indexOf(r), 1);
+    else {
+      for (const name of Object.keys(r.ai ?? {})) ai.remove(r, name);
+      rooms.splice(rooms.indexOf(r), 1);
+    }
   }
 }
 /** What a seated player may toss at another seat. */
@@ -212,6 +222,23 @@ function command(n, m) {
       check(r);
       leave(r, n, m.action === "stand");
       break;
+    case "addAI":
+      // Only the owner adds an AI player, to a free seat, between rounds.
+      check(
+        r &&
+          !r.game &&
+          r.owner === n &&
+          Number.isInteger(m.seat) &&
+          r.seats[m.seat] === null &&
+          ai.kinds.includes(m.kind) &&
+          ai.hasRoom(),
+      );
+      ai.add(r, m.seat, m.kind);
+      break;
+    case "removeAI":
+      check(r && !r.game && r.owner === n && Object.hasOwn(r.ai ?? {}, m.name));
+      ai.remove(r, m.name);
+      break;
     case "seat":
       check(
         r && !r.game && Number.isInteger(m.seat) && r.seats[m.seat] === null,
@@ -284,6 +311,8 @@ function snapshot(n) {
   return {
     type: "state",
     name: n,
+    // The kinds of AI player an owner may add; empty when none is set up.
+    aiKinds: ai.kinds,
     rooms: rooms.map(summary),
     records: records
       .filter((x) => x.players.includes(n))
@@ -295,6 +324,8 @@ function snapshot(n) {
             name,
             online: sockets.has(name),
           })),
+          // Which members are AI players, and of which kind.
+          ai: r.ai ?? {},
           last: r.last,
           sound: g ? roundSound(g) : r.lastSound,
           talk: r.talk ?? [],
@@ -327,13 +358,32 @@ async function identity(req) {
     const { payload } = await jwtVerify(token, secret, {
       algorithms: ["HS256"],
     });
-    if (users.get(payload.sub)?.version === payload.v) return payload.sub;
+    // An account, or an AI player that this server started.
+    const version = users.get(payload.sub)?.version ?? ai.version(payload.sub);
+    if (version === payload.v) return payload.sub;
   } catch {}
 }
 // Next exports the browser application at build time. Bun serves its static
 // files and the authenticated WebSocket on the same LAN-visible listener.
 const basePath = readBasePath(process.env.BASE_PATH);
 const cookiePath = basePath + "/";
+/** Sign a session token for an account or an AI player. */
+function sessionToken(name, version) {
+  return new SignJWT({ v: version })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(name)
+    .setExpirationTime("30d")
+    .sign(secret);
+}
+const ai = createAISeats({
+  commands: aiCommands,
+  limit: aiLimit,
+  url: `http://127.0.0.1:${port}${basePath}`,
+  token: sessionToken,
+  spawn,
+});
+/** AI players leave a room that no person has visited for this long. */
+const AI_IDLE_MS = 10 * 60 * 1000;
 const cookieAttributes = `Path=${cookiePath}; HttpOnly; SameSite=Strict${secureCookie ? "; Secure" : ""}`;
 let authInFlight = 0;
 const root = resolve("out"),
@@ -473,11 +523,7 @@ const server = http.createServer(
           sockets.get(user)?.close(4002, "reauthenticate");
         } else check(path === "/auth/login", "invalidRequest");
       }
-      const token = await new SignJWT({ v: users.get(user).version })
-        .setProtectedHeader({ alg: "HS256" })
-        .setSubject(user)
-        .setExpirationTime("30d")
-        .sign(secret);
+      const token = await sessionToken(user, users.get(user).version);
       res.setHeader(
         "Set-Cookie",
         `session=${token}; ${cookieAttributes}; Max-Age=2592000`,
@@ -555,6 +601,21 @@ setInterval(() => {
     }
   }
   for (const [k, v] of attempts) if (v.until < Date.now()) attempts.delete(k);
+  // AI players do not wait forever in a room that its people have left
+  // without closing it. A running round is finished first.
+  let changed = false;
+  for (const r of rooms) {
+    if (!Object.keys(r.ai ?? {}).length) continue;
+    if (people(r).some((name) => sockets.has(name))) r.peopleSeen = Date.now();
+    else if (!r.game && Date.now() - (r.peopleSeen ?? 0) > AI_IDLE_MS) {
+      for (const name of Object.keys(r.ai)) ai.remove(r, name);
+      changed = true;
+    }
+  }
+  if (changed) {
+    persist();
+    broadcast();
+  }
 }, 30000);
 setInterval(() => {
   for (const r of rooms)
@@ -571,8 +632,21 @@ setInterval(() => {
       broadcast();
     }
 }, 250);
-server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () =>
+server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () => {
   console.log(
     `Mahjong listening on ${port} at ${basePath || ""}/${publicOrigin ? " for " + publicOrigin : ""}`,
-  ),
-);
+  );
+  // The rooms were saved with their AI players: start those again. Their
+  // people get ten minutes to come back before the AI players leave.
+  for (const r of rooms) {
+    r.peopleSeen = Date.now();
+    ai.restore(r);
+  }
+  persist();
+});
+// The AI players are processes of this server and stop with it.
+for (const signal of ["SIGINT", "SIGTERM"])
+  process.on(signal, () => {
+    ai.stopAll();
+    process.exit(0);
+  });

@@ -43,11 +43,11 @@ from mahjong_harness.arena import (  # noqa: E402
     websocket_url,
 )
 from mahjong_harness.bots import make_bot  # noqa: E402
+from mahjong_harness.chat import make_talk  # noqa: E402
 from mahjong_harness.config import ConfigError, load_config  # noqa: E402
 from mahjong_harness.decision_log import DecisionLog  # noqa: E402
 from mahjong_harness.factory import LLMSetup, llm_setup  # noqa: E402
 from mahjong_harness.harness import BotDecider, Harness  # noqa: E402
-from mahjong_harness.table_talk import TableTalk  # noqa: E402
 
 
 async def play(args: argparse.Namespace, setup: LLMSetup | None) -> list[ArenaClient]:
@@ -78,7 +78,16 @@ async def play(args: argparse.Namespace, setup: LLMSetup | None) -> list[ArenaCl
             hands=args.hands,
             min_turn_s=args.min_turn_seconds,
             min_claim_s=args.min_claim_seconds,
-            talk=None if args.quiet else TableTalk(name, peers=peers),
+            # An LLM seat talks as `CHAT` in `.env` says (decision D-41);
+            # the other seats say fixed sentences.
+            talk=None
+            if args.quiet
+            else make_talk(
+                name,
+                setup if kind == "LLM" else None,
+                peers=peers,
+                logs=Path(".data") / "chat",
+            ),
         )
         clients.append(client)
         runs.append(asyncio.ensure_future(client.run(url, cookie)))

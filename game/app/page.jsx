@@ -11,6 +11,21 @@ import { ChatPanel } from "./table-social";
 import { useTable } from "./table-effects";
 import { TableAudio } from "./table-audio";
 import { Audit } from "./audit";
+// The kinds of AI player the owner of a room can add (see `lib/ai-seats.js`).
+// For each: the button's label and its hint, in English and in Chinese.
+const AI_PLAYERS = {
+  ebony: {
+    add: ["+ Ebony bot", "＋ Ebony 机器人"],
+    hint: ["A rule-based bot.", "按规则打牌的机器人。"],
+  },
+  agent: {
+    add: ["+ LLM agent", "＋ LLM Agent"],
+    hint: [
+      "Our LLM agent. It adjusts its strength to the table between rounds.",
+      "我们的 LLM agent，每局之间会按牌桌的输赢调整强度。",
+    ],
+  },
+};
 const errors = {
   invalidMove: ["That move is unavailable.", "当前无法执行此操作。"],
   duplicate: [
@@ -160,7 +175,7 @@ export default function Page() {
       {label}
     </button>
   );
-  function tile(t, i, { onClick, active, drawn, match, offered } = {}) {
+  function tile(t, i, { onClick, active, drawn, match, offered, dead } = {}) {
     const label = drawn
       ? tr("Just drawn", "刚摸到") + " · " + tileName(t)
       : match
@@ -179,6 +194,7 @@ export default function Page() {
           drawn && "drawn-tile",
           match && "tile-match",
           offered && "tile-offered",
+          dead && "tile-dead",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -496,6 +512,12 @@ export default function Page() {
                         tile(face, i, {
                           active: !frozen && chosen.includes(i),
                           drawn: !frozen && i === drawnIndex,
+                          // A tile of the suit the viewer gave up is shown
+                          // darker: it has to go and cannot be part of a win.
+                          dead:
+                            shown.players[shownIndex]?.missing != null &&
+                            Math.floor(face / 9) ===
+                              shown.players[shownIndex].missing,
                           onClick:
                             !frozen &&
                             me !== -1 &&
@@ -530,23 +552,74 @@ export default function Page() {
                   </div>
                 ) : (
                   <div className="felt">
-                    {room.seats.map((seatedName, index) => (
-                      <div className={"seat s" + index} key={index}>
-                        {seatedName ? (
-                          <>
-                            <Avatar name={seatedName} />
-                            <b>{seatedName}</b>
-                            {!room.members.find(
-                              (member) => member.name === seatedName,
-                            )?.online && tr(" (offline)", "（离线）")}
-                          </>
-                        ) : (
-                          button(tr("Sit here", "入座"), () =>
-                            act("seat", { seat: index }),
-                          )
-                        )}
-                      </div>
-                    ))}
+                    {room.seats.map((seatedName, index) => {
+                      // An AI player is a member like any other; `room.ai`
+                      // tells which members they are.
+                      const isAI = Boolean(room.ai?.[seatedName]);
+                      const online = room.members.find(
+                        (member) => member.name === seatedName,
+                      )?.online;
+                      return (
+                        <div className={"seat s" + index} key={index}>
+                          {seatedName ? (
+                            <>
+                              <Avatar name={seatedName} />
+                              <b>
+                                {seatedName}
+                                {isAI && <span className="ai-badge">AI</span>}
+                              </b>
+                              {!online &&
+                                (isAI
+                                  ? tr(" (starting…)", "（启动中…）")
+                                  : tr(" (offline)", "（离线）"))}
+                              {isAI && room.owner === name && (
+                                <button
+                                  className="ai-remove"
+                                  title={tr(
+                                    "Remove this AI player",
+                                    "移除这个 AI",
+                                  )}
+                                  aria-label={tr(
+                                    "Remove " + seatedName,
+                                    "移除 " + seatedName,
+                                  )}
+                                  onClick={() =>
+                                    act("removeAI", { name: seatedName })
+                                  }
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <div className="seat-open">
+                              {button(tr("Sit here", "入座"), () =>
+                                act("seat", { seat: index }),
+                              )}
+                              {/* Only the owner fills a free seat with an AI
+                                  player, and only with a kind the server has
+                                  set up. */}
+                              {room.owner === name && (
+                                <div className="ai-adds">
+                                  {(state.aiKinds ?? []).map((kind) => (
+                                    <button
+                                      key={kind}
+                                      className="ai-add"
+                                      title={tr(...AI_PLAYERS[kind].hint)}
+                                      onClick={() =>
+                                        act("addAI", { seat: index, kind })
+                                      }
+                                    >
+                                      {tr(...AI_PLAYERS[kind].add)}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                     <div className="center">
                       {tr("Waiting for players...", "等待玩家……")}
                     </div>

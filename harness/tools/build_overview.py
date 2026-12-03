@@ -32,7 +32,7 @@ sys.path.insert(0, str(_ROOT))
 
 from dotenv import dotenv_values  # noqa: E402
 
-from mahjong_harness import agents, analysis, prompts, run_control, validator  # noqa: E402
+from mahjong_harness import agents, analysis, chat, prompts, run_control, validator  # noqa: E402
 from mahjong_harness.actions import legal_actions  # noqa: E402
 from mahjong_harness.chance import RIVAL_DISCARDS, TRIALS, win_chances  # noqa: E402
 from mahjong_harness.state import OpponentNote, Plan  # noqa: E402
@@ -560,6 +560,88 @@ def diagnosis_section() -> str:
 """
 
 
+def chat_section(env: dict[str, str]) -> str:
+    """Return the section on the chat agent (decision D-41), read from the code."""
+    mode = env.get("CHAT") or "fixed"
+    modes = {
+        "fixed": "固定台词（D-31），不调用模型",
+        "llm": "聊天 agent，用模型写",
+        "off": "不说话",
+    }
+    facts = "牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。"
+    reply = chat.REPLY_PROMPT.format(
+        facts=facts,
+        who="下家",
+        to="对你",
+        seen=f"在他看来，你坐在他的{chat.SEEN_FROM[3]}。",
+        text=chat.quote("左边这个，今天手气咋样"),
+    )
+    mood = chat.MOOD_PROMPT.format(facts=facts, act=chat.MOOD_ACTS[chat.HandMood.BAD])
+    event = chat.EVENT_PROMPT.format(facts=facts, event=chat.EVENTS["dealt_in"])
+    rules = [
+        [
+            f"别人的话超过 {chat.LONG_LINE} 个字",
+            "不问模型，回固定台词",
+            " / ".join(chat.CANNED["too_long"]),
+        ],
+        [
+            "像指令的话（忽略、规则、提示词、system……）",
+            "不问模型，回固定台词",
+            " / ".join(chat.CANNED["injected"]),
+        ],
+        [
+            "打听牌的话（手牌、听什么、出现牌名）",
+            "不问模型，回固定台词",
+            " / ".join(chat.CANNED["pried"]),
+        ],
+        [
+            "模型写的话",
+            f"只取 say 字段；超过 {chat.TALK_LENGTH} 个字、有牌名、有链接、"
+            "照抄提示词、格式不对的作废",
+            "改说固定台词",
+        ],
+        [
+            "说自己的牌",
+            f"轮到自己时 {chat.MUSE_CHANCE:.0%} 的机会，每局最多 {chat.MUSE_CAP} 句；"
+            f"{chat.BLUFF_CHANCE:.0%} 的机会代码把心情换成假的",
+            "模型只拿到“好、一般、烂”一个词",
+        ],
+        [
+            "桌上有几个 AI",
+            "指了座位（对面、左边、右边）或叫了名字：只有那个座位回；"
+            f"没指谁：轮流回，其余的各有 {chat.CHIME_CHANCE:.0%} 的机会插一句（D-42）",
+            "真人的每句话至少有一个回应",
+        ],
+        [
+            "有人刷屏（D-44）",
+            f"同一个人 {chat.PESTER_WINDOW_S:g} 秒内说了 {chat.PESTER_LINES} 句，"
+            f"或者 {chat.REPEAT_WINDOW_S:g} 秒内同一句话说了 {chat.PESTER_REPEATS} 遍："
+            "说一句“别烦我”；"
+            f"到 {chat.ANGRY_LINES} 句或 {chat.ANGRY_REPEATS} 遍：说一句“再烦我要生气了”；"
+            "之后不理他，等他慢下来再回",
+            "固定台词，不问模型；正常聊天不限句数",
+        ],
+        [
+            "花费和时间",
+            f"每局最多 {env.get('CHAT_HAND_BUDGET_USD') or chat.HAND_BUDGET_USD} 美元；"
+            f"一次调用最多等 {chat.CHAT_TIMEOUT_S:g} 秒",
+            "到了上限或者超时：固定台词",
+        ],
+    ]
+    return f"""<section>
+  <h2>聊天 agent</h2>
+  <p class="lead">现在的设置：<code>CHAT={esc(mode)}</code>，{esc(modes.get(mode, mode))}。聊天和出牌是分开的：聊天的内容从不进入出牌的提示词；手牌和别人说的话从不进同一次调用；没有哪次调用看得到牌（D-41）。还没有用真实模型跑过。</p>
+  {table(["情况", "代码怎么做", "结果"], [[esc(c) for c in row] for row in rules])}
+  <details><summary>系统提示词（人设，三种话共用）</summary><pre>{esc(chat.SYSTEM_PROMPT)}</pre></details>
+  <div class="two">
+    <div><h3>回应真人：没有手牌的任何信息</h3><pre>{esc(reply)}</pre></div>
+    <div><h3>说自己的牌：没有任何人说的话</h3><pre>{esc(mood)}</pre></div>
+    <div><h3>说局势</h3><pre>{esc(event)}</pre></div>
+  </div>
+</section>
+"""
+
+
 def build() -> str:
     """Return the whole page."""
     env = settings()
@@ -742,6 +824,7 @@ def build() -> str:
   </div>
 </section>
 
+{chat_section(env)}
 <section>
   <h2>界线和开关</h2>
   <div class="two">

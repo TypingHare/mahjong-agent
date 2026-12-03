@@ -307,8 +307,22 @@ class ArenaClient:
         await asyncio.sleep(1.1)
         await socket.send(json.dumps(command))
 
+    def before_state(self, state: dict[str, Any]) -> None:
+        """Called with every snapshot, before anything else. Does nothing here.
+
+        A subclass may read the room from it (see `room_seat.py`).
+        """
+
+    def after_hand(self, room: dict[str, Any] | None) -> None:
+        """Called once after each finished hand. Does nothing here.
+
+        `room` is the room of the snapshot that ended the hand; its `last` is
+        the record of that hand. A subclass may use it (see `room_seat.py`).
+        """
+
     async def _on_state(self, socket: Any, state: dict[str, Any]) -> None:
         """Send a room command, or pass a running hand's snapshot to the harness."""
+        self.before_state(state)
         room = state.get("room")
         game = room.get("game") if room else None
         if game is None:
@@ -378,13 +392,19 @@ class ArenaClient:
         except Exception as error:  # noqa: BLE001 - reported by the reading loop
             self._failure = error
 
-    async def _say(self, delay: float, line: dict[str, Any]) -> None:
+    async def _say(self, delay: float, line: Any) -> None:
         """Send one line of table talk after a pause, if the hand still runs.
 
         A line that cannot be sent is dropped: table talk is never repeated,
         and a failure here must not disturb the game.
         """
         try:
+            if callable(line):
+                # A line of the chat agent that is still being written
+                # (decision D-41). It returns None to say nothing after all.
+                line = await line()
+                if line is None:
+                    return
             await asyncio.sleep(delay)
             if not self._playing:
                 return
@@ -416,6 +436,7 @@ class ArenaClient:
             f"{self.name}: hand {len(self.results)} ended "
             f"({last.get('endReason')}), score {score}"
         )
+        self.after_hand(room)
 
 
 def read_password(name: str) -> str:
