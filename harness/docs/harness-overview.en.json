@@ -7,9 +7,9 @@
     "zh": "为什么交接：负责人的 OpenAI 额度不多，花钱的运行改由队友跑（2026-12-01）。代码在团队仓库的 harness/ 工作区；先读 harness/CLAUDE.md 和 harness/README.zh.md，数字的来历在 harness/docs/evaluation.zh.md，决定在 harness/docs/decisions.zh.md（D-35 到 D-39 是最新的）。",
     "en": "Why the handoff: the owner has little OpenAI credit left, so a teammate now makes the runs that cost money (2026-12-01). The code is in the harness/ workspace of the team repository. Read harness/CLAUDE.md and harness/README.zh.md first. Where the numbers come from is in harness/docs/evaluation.zh.md, and the decisions are in harness/docs/decisions.zh.md (D-35 to D-39 are the newest)."
   },
-  "5829a7fcd0fa": {
-    "zh": "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（315 个通过）。",
-    "en": "Setup: run uv sync inside harness/. Node.js is needed. Copy .env.example to .env and fill in the API key; keep the example's other values (STRENGTH_OWN_ERROR=0.13 was used to calibrate the senior and novice tiers and must not be left out). First run uv run python -m mahjong_harness --call to try one real call. A check that costs nothing: uv run pytest (315 pass)."
+  "e2d153979246": {
+    "zh": "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（466 个通过）。",
+    "en": "Setup: run uv sync in harness/; Node.js is needed; copy .env.example to .env and fill in the API key, and keep the other values of the example (STRENGTH_OWN_ERROR=0.13 was used to calibrate the senior and novice tiers and must not be left out). First run uv run python -m mahjong_harness --call to try one real call. A check that costs nothing: uv run pytest (466 pass)."
   },
   "aadff73641fd": {
     "zh": "费用参考（全部 gpt-5.4-nano，实测）：配置 A 每局约 2.2 美分，40 局约 0.9 美元；对三个 Ebony 每 40 局约 0.8 到 1.0 美元。tools/evaluate.py 的花钱运行必须带 --budget（美元上限，到了就停）；tools/ebony_match.py 没有这个参数，用 --hands 控制。",
@@ -26,6 +26,10 @@
   "9a9ac3fd2228": {
     "zh": "要跑的第 3 项（可选），真实模型的可靠性 pass^3（H-AC18、H-AC19，只用假的 LLM 跑过）：uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 2 --save .data/evaluation/pass3-A.json 。费用没有实测，估计约 1 美元。配置 B、D 的对照（--configs A,B,D,L1）也没有跑过，费用没有实测。",
     "en": "Run 3 (optional), reliability pass^3 with the real model (H-AC18, H-AC19; so far run only with a fake LLM): uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 2 --save .data/evaluation/pass3-A.json . The cost has not been measured; the estimate is about 1 dollar. The comparison with configurations B and D (--configs A,B,D,L1) has not been run either, and its cost has not been measured."
+  },
+  "b155ee8225fc": {
+    "zh": "要跑的第 4 项，自适应评测（D-45，2026-12-03 加的，只用机器人，不花钱，不需要 API key）：uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json ，共 15,000 局，约 10 分钟。再跑三次替身不换档的，用来数误换档：uv run python tools/evaluate.py adapt --phases top --phase-hands 300 --runs 5 --parallel 5 --seed 2027 --no-control --save .data/evaluation/adapt-top.json ，把 --phases 换成 senior 和 novice 各一次。通过线和怎么读输出在 docs/evaluation.zh.md 第 4.4 节；计划图：https://claude.ai/artifact/9d647hkNmo6EiyBxQMYB7b （要负责人分享后才能打开）。",
+    "en": "Run 4, the adaptation evaluation (D-45, added on 2026-12-03; bots only, costs nothing, needs no API key): uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json . This is 15,000 hands and takes about 10 minutes. Then run it three times with a stand-in that never changes its tier, to count the changes made by luck: uv run python tools/evaluate.py adapt --phases top --phase-hands 300 --runs 5 --parallel 5 --seed 2027 --no-control --save .data/evaluation/adapt-top.json , and once each with --phases senior and --phases novice. The pass lines and how to read the output are in docs/evaluation.zh.md, section 4.4; the plan as a picture: https://claude.ai/artifact/9d647hkNmo6EiyBxQMYB7b (it opens only after the owner shares it)."
   },
   "c90032040216": {
     "zh": "跑完之后：把结果写进 docs/evaluation.zh.md 和 docs/harness-status.json，运行 uv run python tools/build_overview.py 重建这一页。结果文件和决策日志在 .data/ 里，不进 git；API key 不要写进日志、提示词或提交。",
@@ -287,6 +291,14 @@
     "zh": "弃牌选了进张更少的从 34% 降到 12%，进攻顾问单独决定时从 36% 降到 0%；放炮 18 次（第 12 轮 22 次）。分数没有测出变化：按组和第 12 轮比 −0.03 ± 1.05；和第 8 轮比 +1.48 ± 1.17。备用动作 0 次",
     "en": "Discards that chose fewer useful draws fell from 34% to 12%, and from 36% to 0% when the attack adviser decided alone; 18 deal-ins (round 12: 22). No change in points was measured: group by group against round 12, −0.03 ± 1.05; against round 8, +1.48 ± 1.17. 0 backup moves"
   },
+  "de80722520e9": {
+    "zh": "调档改看真人最近 10 局的平均名次：到 3.0 弱一档，到 2.0 强一档；写了自适应评测",
+    "en": "The tier now follows the people's mean place over their last 10 hands: one tier weaker at 3.0, one tier stronger at 2.0; an adaptation evaluation was written"
+  },
+  "fa8112d7ac50": {
+    "zh": "已接受 2026-12-03（负责人）；规则只用机器人数据模拟过；评测已写好，正式的一轮还没有跑（交给队友）",
+    "en": "Accepted 2026-12-03 (owner); the rule was only simulated with bot data; the evaluation is written, and the official run has not been made (a teammate will make it)"
+  },
   "55eed81d7717": {
     "zh": "聊天 agent：正常聊天不限句数；有人刷屏时先说“别烦我”，再说“要生气了”，之后不理他",
     "en": "Chat agent: normal chat has no limit on lines; when someone spams, it first says \"stop bothering me\", then \"I am getting angry\", then ignores them"
@@ -323,9 +335,9 @@
     "zh": "房间里的 AI 座位：房主在网页上添加；我们的 agent 在两局之间自动调档",
     "en": "AI seats in a room: the room owner adds them on the web page; our agent moves its tier by itself between two hands"
   },
-  "11275f921863": {
-    "zh": "已接受 2026-12-02（负责人）；恢复 D-04 的自适应部分；只用免费的打法在本机验证过，没有用真实模型打过，没有真人试过",
-    "en": "Accepted 2026-12-02 (owner); brings back the adaptive part of D-04; checked on this machine only with free players, never played with the real model, no person has tried it"
+  "6d851d30e7c8": {
+    "zh": "已接受 2026-12-02（负责人）；恢复 D-04 的自适应部分；只用免费的打法在本机验证过，没有用真实模型打过，没有真人试过；调档的规则被 D-45 换掉",
+    "en": "Accepted 2026-12-02 (owner); brings back the adaptive part of D-04; checked on this machine with free players only, not played with the real model, not tried by people; the rule for changing the tier was replaced by D-45"
   },
   "85a214a50bc1": {
     "zh": "清缺时有几张缺门牌：打 L1 会打的那张（修改 D-21 的一句）",
@@ -2903,9 +2915,13 @@
     "zh": "三档强度：LLM agent 每档只验证了 40 局，误差约 ±15 个百分点；每一档相当于打了几年牌，要等真人校准",
     "en": "Three strength tiers: the LLM agent was checked over only 40 hands per tier, with an error of about ±15 percentage points; how many years of play each tier equals has to wait for calibration with people"
   },
-  "530ec84e19f9": {
-    "zh": "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
-    "en": "AI seats in a room (D-40): the room owner adds Ebony or our agent on the web page, and the agent moves its tier by itself between two hands. Checked on this machine only with free players; never played with the real model in this feature, no person has tried it; online it waits for a teammate to deploy it and put an API key on the server"
+  "ccc357f591f0": {
+    "zh": "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。调档的规则在 2026-12-03 改成看真人最近 10 局的平均名次，到 3.0 弱一档，到 2.0 强一档（D-45）；新规则只用机器人数据模拟过。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
+    "en": "AI seats in a room (D-40): the owner of a room adds Ebony or our agent on the web page, and the agent changes its tier by itself between two hands. On 2026-12-03 the rule changed: it looks at the people's mean place over their last 10 hands, one tier weaker at 3.0 and one tier stronger at 2.0 (D-45); the new rule was only simulated with bot data. Checked on this machine with free players only; not played with the real model in this feature, not tried by people; the online version waits for a teammate to deploy it and put an API key on the server"
+  },
+  "28bcb80f994d": {
+    "zh": "自适应评测（D-45）已经写好：一个替身每 50 局换一档，看三个 agent 跟不跟，只用机器人，不花钱。正式的一轮还没有跑，交给队友（命令见交接的第 4 项）。模拟的预计：99% 到 100% 的换档在 50 局内跟上，中位 7 到 10 局；这是模拟，不是结果",
+    "en": "The adaptation evaluation (D-45) is written: one stand-in changes its tier every 50 hands, and it checks whether three agents follow. Bots only, so it costs nothing. The official run has not been made; a teammate will make it (the commands are in run 4 of the handoff). What the simulation expects: 99% to 100% of the changes are followed within 50 hands, with a median of 7 to 10 hands; this is a simulation, not a result"
   },
   "9bc28142ca5e": {
     "zh": "最强档对三个 L1 仍是每局 −0.80 ± 0.61；重放里没有哪一类决定明显突出，清缺先打哪张已经排除（D-39：改了，量出来没有差别），下一步要找的地方还没有确定",
