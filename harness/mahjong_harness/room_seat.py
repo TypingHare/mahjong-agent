@@ -5,12 +5,13 @@ starts one process for that seat (`tools/room_agent.py`) and gives it a session
 of its own. This module holds what such a seat needs on top of `ArenaClient`:
 
 - `RoomSeat`: plays until the server stops the process, moves the strength
-  tier between hands (decision D-40), and knows which other seats are AI
+  tier between hands (decisions D-40 and D-45), and knows which other seats are AI
   players, so that the agents do not keep each other talking.
 - `DailyBudget`: one money limit for all room agents on this machine. The
   budgets in `.env` are counted for each process, and every seat is a process
   of its own, so those alone would not limit a public server.
-- `people_scores`: the scores of the seats that are not AI players.
+- `people_ranks`: the places, in one hand, of the seats that are not AI
+  players.
 
 Which seats are AI players comes from the room's `ai` field (a name for each
 AI player). The names are used here only to tell seats apart. They never reach
@@ -27,7 +28,7 @@ from typing import Any
 
 from mahjong_harness.arena import ArenaClient
 from mahjong_harness.run_control import RunControl
-from mahjong_harness.strength import AdaptiveStrength, StrengthDecider
+from mahjong_harness.strength import AdaptiveStrength, StrengthDecider, hand_ranks
 
 # Why the LLM is off when the day's money is spent. `RunControl.stopped` holds
 # this text, and the seat turns the LLM on again only if it reads the same.
@@ -36,20 +37,27 @@ DAILY_BUDGET_REASON = "the daily budget of the room agents is used up"
 NO_LIMIT = 10**9
 
 
-def people_scores(last: dict[str, Any] | None, ai_names: set[str]) -> list[float]:
-    """Return the scores of one finished hand for the seats that are people.
+def people_ranks(last: dict[str, Any] | None, ai_names: set[str]) -> list[float]:
+    """Return the places in one finished hand of the seats that are people.
 
     `last` is the hand's record from the server: `players` holds the names in
-    seat order and `scores` the score of each for this hand.
+    seat order and `scores` the score of each for this hand. A place is 1 for
+    the most points and 4 for the fewest, among all four seats; seats with the
+    same score share the mean of their places. A record that is not complete
+    gives an empty list.
     """
     if not last:
         return []
+    players, scores = last.get("players", []), last.get("scores", [])
+    if len(players) != len(scores) or not all(
+        isinstance(score, (int, float)) for score in scores
+    ):
+        return []
+    places = hand_ranks([float(score) for score in scores])
     return [
-        float(score)
-        for name, score in zip(
-            last.get("players", []), last.get("scores", []), strict=False
-        )
-        if name not in ai_names and isinstance(score, (int, float))
+        place
+        for name, place in zip(players, places, strict=True)
+        if name not in ai_names
     ]
 
 
@@ -145,8 +153,8 @@ class RoomSeat(ArenaClient):
     def after_hand(self, room: dict[str, Any] | None) -> None:
         if self.adaptive and self.switch:
             before = self.switch.tier
-            scores = people_scores((room or {}).get("last"), self.ai_names)
-            tier = self.adaptive.after_hand(scores)
+            ranks = people_ranks((room or {}).get("last"), self.ai_names)
+            tier = self.adaptive.after_hand(ranks)
             if tier != before:
                 self.switch.set_tier(tier)
                 self.report(f"{self.name}: strength {before} -> {tier}")

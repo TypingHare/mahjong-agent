@@ -3,6 +3,7 @@
     uv run python tools/evaluate.py match --configs C,L1 --opponent L1 --groups 500
     uv run python tools/evaluate.py match --configs A,B,D,C --groups 25 --budget 5
     uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 1
+    uv run python tools/evaluate.py adapt --runs 30 --parallel 6
 
 `match`: each configuration plays the same walls against three copies of the
 opponent bot, from all four seats (one group = one wall, four games). The
@@ -11,6 +12,10 @@ table shows the tested player's average nominal points for one game, with a
 
 `pass3`: 100 test decisions, each answered three times (H-AC18), and the time
 of the answers (H-AC19).
+
+`adapt`: does the adaptive strength follow a player whose skill changes
+(decision D-45)? One stand-in changes its tier every 50 hands; three agents
+adapt. Bots only, so it costs nothing. See `mahjong_harness/adaptation.py`.
 
 Configurations: L0, L1, L2 and C (the same as L2) need no LLM and cost
 nothing. A, B, D and the A-... variants call the LLM with the settings in
@@ -26,6 +31,7 @@ team repository's `game/` folder.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import dataclasses
 import json
 import math
@@ -37,6 +43,19 @@ from typing import Any
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
 
+from mahjong_harness.adaptation import (  # noqa: E402
+    DEFAULT_PHASE_HANDS,
+    DEFAULT_PHASES,
+    EVEN_PLACE_HIGH,
+    EVEN_PLACE_LOW,
+    FOLLOW_MEDIAN_LIMIT,
+    FOLLOWED_TARGET,
+    SETTLE_HANDS,
+    compare_places,
+    play_runs,
+    schedule,
+    summarize,
+)
 from mahjong_harness.config import STRENGTH_TIERS as TIERS  # noqa: E402
 from mahjong_harness.config import ConfigError, load_config  # noqa: E402
 from mahjong_harness.evaluation import (  # noqa: E402
@@ -322,6 +341,138 @@ def pass3(args: argparse.Namespace) -> int:
     return 0
 
 
+def _adapt_hands(args: argparse.Namespace, phases: list[str], adaptive: bool) -> list:
+    """Play all runs of one side (adaptive, or the control) and return the hands.
+
+    The runs are split over `--parallel` processes. Every run depends only on
+    the seed and its own number, so the split does not change the result.
+    """
+    workers = max(1, min(args.parallel, args.runs))
+    chunks = [list(range(args.runs))[worker::workers] for worker in range(workers)]
+    options = (phases, args.phase_hands, args.seed, adaptive, args.start)
+    if workers == 1:
+        return play_runs(chunks[0], *options)
+    hands: list = []
+    with concurrent.futures.ProcessPoolExecutor(workers) as pool:
+        for part in pool.map(
+            play_runs, chunks, *([option] * workers for option in options)
+        ):
+            hands += part
+    return hands
+
+
+def _place(mean: float, interval: float) -> str:
+    """Return a mean place as "2.48 ± 0.10"."""
+    if math.isinf(interval):
+        return f"{mean:.2f} ± n/a "
+    return f"{mean:.2f} ± {interval:<4.2f}"
+
+
+def adapt(args: argparse.Namespace) -> int:
+    phases = [name.strip() for name in args.phases.split(",") if name.strip()]
+    try:
+        schedule(phases, args.phase_hands)
+    except ValueError as error:
+        sys.exit(str(error))
+    if args.phase_hands <= SETTLE_HANDS:
+        sys.exit(f"--phase-hands must be above {SETTLE_HANDS}")
+    total = args.runs * len(phases) * args.phase_hands
+    sides = 1 if args.no_control else 2
+    print(
+        f"{args.runs} runs of {len(phases)} x {args.phase_hands} hands "
+        f"({' > '.join(phases)}), seed {args.seed}: {total * sides} hands of bots, "
+        "no cost."
+    )
+    started = time.time()
+    hands = _adapt_hands(args, phases, adaptive=True)
+    report = summarize(hands)
+    control_hands = [] if args.no_control else _adapt_hands(args, phases, False)
+    control = summarize(control_hands) if control_hands else None
+    print(f"played in {time.time() - started:.0f} s\n")
+
+    verdicts = report["verdicts"]
+    print("Did the agents follow the stand-in? (the stand-in changed its tier)")
+    print("change            changes  followed  median hands  slowest tenth")
+    for name, kind in report["follow_kinds"].items():
+        delays = kind["delays"]
+        slow = delays[int(len(delays) * 0.9)] if delays else None
+        print(
+            f"{name:<17} {kind['changes']:>7}  {_percent(kind['followed'])}   "
+            f"{'n/a' if kind['median'] is None else f'{kind["median"]:g}':>11}  "
+            f"{'n/a' if slow is None else slow:>13}"
+        )
+    print(
+        f"all changes: {_percent(report['followed'])} followed within the phase "
+        f"(line: at least {FOLLOWED_TARGET:.0%}): {_verdict(verdicts['followed'])}"
+    )
+    print(
+        f"from the start ({args.start}): median hands to reach the stand-in's "
+        f"tier: {report['first_follow_median']}"
+    )
+    print(
+        f"median hands to follow: {report['follow_median']} "
+        f"(line: at most {FOLLOW_MEDIAN_LIMIT}): {_verdict(verdicts['follow_median'])}"
+    )
+
+    print(
+        f"\nThe stand-in's mean place after the first {SETTLE_HANDS} hands of a "
+        "phase (1 best, 4 worst, 2.5 even)"
+    )
+    rows = compare_places(report, control) if control else None
+    print(
+        "phase  stand-in  adaptive (95%)   same tier"
+        + ("   fixed (95%)" if control else "")
+    )
+    for index, phase in enumerate(report["phases"]):
+        line = (
+            f"{phase['phase']:>5}  {phase['person_tier']:<8}  "
+            f"{_place(phase['place'], phase['interval'])}   "
+            f"{_percent(phase['matched'])}"
+        )
+        if control:
+            fixed = control["phases"][index]
+            line += f"       {_place(fixed['place'], fixed['interval'])}"
+        print(line)
+    print(
+        f"every phase between {EVEN_PLACE_LOW} and {EVEN_PLACE_HIGH}: "
+        f"{_verdict(verdicts['even_place'])}"
+    )
+    if rows:
+        print(
+            f"\nDistance from an even table, adaptive minus fixed at {args.start} "
+            "(below 0: adaptive is more even)"
+        )
+        for row in rows:
+            print(
+                f"phase {row['phase']} ({row['person_tier']}): "
+                f"{_points(row['closer'], row['interval'])}"
+            )
+    print(
+        f"\nTier changes of the agents: {report['moves_per_100']:.1f} for 100 hands; "
+        f"{report['left_per_100']:.1f} of them left the stand-in's tier "
+        "(counted, no line)."
+    )
+    _save(
+        args.save,
+        "adapt",
+        {
+            "kind": "adapt",
+            "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "seed": args.seed,
+            "runs": args.runs,
+            "phases": phases,
+            "phase_hands": args.phase_hands,
+            "start": args.start,
+            "report": report,
+            "control": control,
+            "comparison": rows,
+            "hands": hands,
+            "control_hands": control_hands,
+        },
+    )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -344,12 +495,28 @@ def main() -> int:
     two.add_argument("--limit-seconds", type=float, default=15.0)
     two.set_defaults(run=pass3)
 
-    for command in (one, two):
+    three = commands.add_parser("adapt", help="does the adaptive strength follow")
+    three.add_argument(
+        "--phases",
+        default=",".join(DEFAULT_PHASES),
+        help="the stand-in's tier in each phase: top, senior or novice",
+    )
+    three.add_argument("--phase-hands", type=int, default=DEFAULT_PHASE_HANDS)
+    three.add_argument("--runs", type=int, default=30, help="tables; sets of walls")
+    three.add_argument("--start", default="senior", help="the agents' first tier")
+    three.add_argument("--parallel", type=int, default=1, help="processes")
+    three.add_argument(
+        "--no-control", action="store_true", help="skip the runs with a fixed tier"
+    )
+    three.set_defaults(run=adapt)
+
+    for command in (one, two, three):
         command.add_argument("--seed", type=int, default=1)
+        command.add_argument("--save", type=Path, help="result file (JSON)")
+    for command in (one, two):
         command.add_argument(
             "--budget", type=float, help="most to spend, in US dollars"
         )
-        command.add_argument("--save", type=Path, help="result file (JSON)")
 
     args = parser.parse_args()
     reason = missing_requirement()

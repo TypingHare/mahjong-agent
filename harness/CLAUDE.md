@@ -111,9 +111,9 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
    decided on three tiers on 2026-11-30 (D-35 to D-37,
    `mahjong_harness/strength.py`): a tier is set before a hand and never changes
    during it, and the switch never changes a possible win. An agent that the
-   owner of a room added moves one tier between two hands (decision D-40,
-   2026-12-02). Nothing else changes the tier, and an evaluation uses fixed
-   tiers only.
+   owner of a room added moves one tier between two hands (decisions D-40 and
+   D-45): it looks at the people's mean place over their last 10 hands. Nothing
+   else changes the tier, and an evaluation uses fixed tiers only.
 10. Every rules or tool change adds or updates a test from
     `docs/agent-tools.zh.md` §8.
 11. Wins and losses in prompts, memory, and evaluation use nominal points: the
@@ -192,6 +192,10 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
 - reliability pass^3 and decision time (H-AC18, H-AC19); an LLM configuration
   needs `--budget` here too:
   `uv run python tools/evaluate.py pass3 --config C --cases 100`
+- does the adaptive strength follow a player whose skill changes (decision
+  D-45)? One stand-in changes its tier every 50 hands, three agents adapt, and a
+  control keeps one tier. Bots only, so it costs nothing:
+  `uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026`
 
 - play one account on the real game server (the password comes from
   `MAHJONG_AGENT_PASSWORD` or a hidden prompt; never put it on the command line
