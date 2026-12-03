@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import {
   mkdtempSync,
   mkdirSync,
-  symlinkSync,
+  copyFileSync,
   rmSync,
   readFileSync,
   readdirSync,
@@ -10,10 +10,13 @@ import {
 import { resolve } from "node:path";
 import { once } from "node:events";
 import { WebSocket } from "ws";
+import { simpleMove } from "../../eval/benchmark-seat.mjs";
 // Use an isolated working directory so testing never changes real accounts.
 test("real clients complete a recorded round and reconnect with private hands", async () => {
   const cwd = mkdtempSync(resolve(".network-test-"));
-  symlinkSync(resolve("out"), cwd + "/out");
+  mkdirSync(cwd + "/out/tiles", { recursive: true });
+  copyFileSync(resolve("out/index.html"), cwd + "/out/index.html");
+  copyFileSync(resolve("out/tiles/1.svg"), cwd + "/out/tiles/1.svg");
   const port = 20000 + Math.floor(Math.random() * 30000),
     url = "http://127.0.0.1:" + port + (process.env.BASE_PATH ?? ""),
     origin = "https://mahjong.example.test";
@@ -76,6 +79,7 @@ test("real clients complete a recorded round and reconnect with private hands", 
       const c = {
         ws,
         state: null,
+        receipts: [],
         send(m) {
           ws.send(
             JSON.stringify({
@@ -88,6 +92,7 @@ test("real clients complete a recorded round and reconnect with private hands", 
       ws.on("message", (data) => {
         const m = JSON.parse(data);
         if (m.type === "state") c.state = m;
+        if (m.type === "receipt") c.receipts.push(m);
       });
       return c;
     }
@@ -125,6 +130,25 @@ test("real clients complete a recorded round and reconnect with private hands", 
       "West",
     ]);
     expect(b.state.room.game.players[0].hand).toBeUndefined();
+    const before = a.state.room.game;
+    const move = simpleMove(before, 0);
+    const firstMessage = {
+      ...move,
+      key: before.key,
+      actionId: "network-test-1",
+    };
+    a.send(firstMessage);
+    await until(() => a.receipts.length === 1);
+    a.send(firstMessage);
+    await until(() => a.receipts.length === 2);
+    expect(a.receipts[1]).toEqual(a.receipts[0]);
+    const endpoint = url + "/auth/action-receipt/network-test-1";
+    expect((await fetch(endpoint)).status).toBe(401);
+    const checkReceipt = async (cookie) =>
+      (await (await fetch(endpoint, { headers: { Cookie: cookie } })).json())
+        .receipt;
+    expect(await checkReceipt(cb)).toBeNull();
+    expect((await checkReceipt(ca)).key).toBe(before.key);
     b.ws.close();
     await until(() => a.state.room.members.some((m) => !m.online));
     await until(() => a.state.room.game.phase === "discard");

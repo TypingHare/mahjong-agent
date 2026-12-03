@@ -1,0 +1,396 @@
+{
+  "model": "gpt-5.4-nano-2026-03-17",
+  "mode": "fixed",
+  "baseline": "Simple",
+  "expectedPlayers": 2,
+  "dealCount": 25,
+  "roundsPerPlayer": 100,
+  "players": [
+    {
+      "label": "Full harness · nano",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 205,
+      "pigRounds": 0,
+      "fallbacks": 0,
+      "timeouts": 0
+    },
+    {
+      "label": "Rules only · nano",
+      "verified": 22,
+      "scheduled": 100,
+      "totalScore": null,
+      "pigRounds": 2,
+      "fallbacks": 5,
+      "timeouts": 0
+    }
+  ],
+  "fullMinusBaseline": null,
+  "paired": {
+    "referenceId": "rules-only-gpt-5-4-nano-45s",
+    "deals": [
+      {
+        "dealIndex": 0,
+        "rotations": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "candidateMean": 1.5,
+        "referenceMean": 3,
+        "difference": -1.5
+      },
+      {
+        "dealIndex": 1,
+        "rotations": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "candidateMean": 13.25,
+        "referenceMean": 2.75,
+        "difference": 10.5
+      },
+      {
+        "dealIndex": 2,
+        "rotations": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "candidateMean": 1.75,
+        "referenceMean": -12,
+        "difference": 13.75
+      },
+      {
+        "dealIndex": 3,
+        "rotations": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "candidateMean": -0.25,
+        "referenceMean": 2,
+        "difference": -2.25
+      },
+      {
+        "dealIndex": 4,
+        "rotations": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "candidateMean": -1,
+        "referenceMean": -1,
+        "difference": 0
+      }
+    ],
+    "pairedRounds": 20,
+    "meanDifference": 4.1,
+    "confidence95": [
+      -1.5,
+      10.05
+    ]
+  },
+  "differences": [
+    {
+      "matchIndex": 0,
+      "roundIndex": 0,
+      "seat": 0,
+      "dealer": 0,
+      "fullGame": "49ce15d8-8683-4faa-b971-557c823d25b8",
+      "baselineGame": "5c23c08c-6c55-4b01-b757-1e9ff50ba426",
+      "fullScore": 3,
+      "baselineScore": -4,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 7
+    },
+    {
+      "matchIndex": 0,
+      "roundIndex": 1,
+      "seat": 1,
+      "dealer": 0,
+      "fullGame": "4ded4dbe-b348-447f-82ce-822a17f0e385",
+      "baselineGame": "503bb1b6-983b-40f1-bb0b-20262c421b5e",
+      "fullScore": 2,
+      "baselineScore": 3,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": -1
+    },
+    {
+      "matchIndex": 0,
+      "roundIndex": 2,
+      "seat": 2,
+      "dealer": 0,
+      "fullGame": "3ecef8f2-8a6e-4793-9975-7b6ab0c2b208",
+      "baselineGame": "04f71f99-55a0-4a61-abc6-75fc5209377e",
+      "fullScore": -2,
+      "baselineScore": 10,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": -12
+    },
+    {
+      "matchIndex": 0,
+      "roundIndex": 3,
+      "seat": 3,
+      "dealer": 0,
+      "fullGame": "e53254c9-fd28-451f-8862-727402662794",
+      "baselineGame": "afdb69ee-842e-4f09-a7dd-be3b1c776901",
+      "fullScore": 3,
+      "baselineScore": 3,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 0
+    },
+    {
+      "matchIndex": 1,
+      "roundIndex": 1,
+      "seat": 2,
+      "dealer": 1,
+      "fullGame": "ead51547-24a3-4fad-87d1-a97030d90e64",
+      "baselineGame": "7ac30217-9138-49b5-910d-d441c9ed05d3",
+      "fullScore": -4,
+      "baselineScore": -4,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 0
+    },
+    {
+      "matchIndex": 1,
+      "roundIndex": 2,
+      "seat": 3,
+      "dealer": 1,
+      "fullGame": "0e2e2e5f-6609-4bba-ad27-24caf39d8bf1",
+      "baselineGame": "37166d80-20bd-44b7-adee-9c0f43e8b572",
+      "fullScore": 12,
+      "baselineScore": -1,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 13
+    },
+    {
+      "matchIndex": 2,
+      "roundIndex": 0,
+      "seat": 2,
+      "dealer": 2,
+      "fullGame": "7ff51b79-e497-490b-8d33-0e6b686b920d",
+      "baselineGame": "7c5145a4-ad1a-47d0-b1cf-820b823fba73",
+      "fullScore": 2,
+      "baselineScore": -1,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 3
+    },
+    {
+      "matchIndex": 2,
+      "roundIndex": 1,
+      "seat": 3,
+      "dealer": 2,
+      "fullGame": "1def8cc1-08c1-432a-a813-cc2dc712d86a",
+      "baselineGame": "6df10081-7014-4aa0-9f76-276a35da56ad",
+      "fullScore": 1,
+      "baselineScore": 1,
+      "baselineCallTimeoutMs": 14000,
+      "baselineRevision": "9ecf33fceeed47828062c071f2e47f48ef4276786206da1e3af9772d2983ab09",
+      "difference": 0
+    },
+    {
+      "matchIndex": 1,
+      "roundIndex": 0,
+      "seat": 1,
+      "dealer": 1,
+      "fullGame": "fb00e7c9-cfd3-47b4-b998-a93be9ab9569",
+      "baselineGame": "cbec85cd-4d04-4319-9607-418215bda353",
+      "fullScore": -3,
+      "baselineScore": 4,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -7
+    },
+    {
+      "matchIndex": 1,
+      "roundIndex": 3,
+      "seat": 0,
+      "dealer": 1,
+      "fullGame": "4a28e737-95ec-40bf-b01d-1bee272dd4ac",
+      "baselineGame": "8c9a359b-c3bc-4dae-b58f-8f1ed4e33c85",
+      "fullScore": 48,
+      "baselineScore": 12,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 36
+    },
+    {
+      "matchIndex": 2,
+      "roundIndex": 2,
+      "seat": 0,
+      "dealer": 2,
+      "fullGame": "8796dfc8-4fa5-4e84-be50-813c111791e2",
+      "baselineGame": "31905193-d27f-4926-8d77-0da13643d504",
+      "fullScore": 3,
+      "baselineScore": -48,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 51
+    },
+    {
+      "matchIndex": 2,
+      "roundIndex": 3,
+      "seat": 1,
+      "dealer": 2,
+      "fullGame": "0161ba5a-1145-44ee-87a4-ce3ca2c956a8",
+      "baselineGame": "033ca430-126f-4d0e-8e2a-5e784de717d5",
+      "fullScore": 1,
+      "baselineScore": 0,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 1
+    },
+    {
+      "matchIndex": 3,
+      "roundIndex": 0,
+      "seat": 3,
+      "dealer": 3,
+      "fullGame": "c65d8f56-798a-4695-a377-a6c751a24a91",
+      "baselineGame": "210b150d-1e5f-41bf-9e3d-cc89a8affb55",
+      "fullScore": -1,
+      "baselineScore": -48,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 47
+    },
+    {
+      "matchIndex": 3,
+      "roundIndex": 1,
+      "seat": 0,
+      "dealer": 3,
+      "fullGame": "28994748-1508-420c-9882-60a6b110815b",
+      "baselineGame": "ece51120-b81f-4597-ae80-9d028ab2fea2",
+      "fullScore": 1,
+      "baselineScore": 50,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -49
+    },
+    {
+      "matchIndex": 3,
+      "roundIndex": 2,
+      "seat": 1,
+      "dealer": 3,
+      "fullGame": "a82311d2-cbb9-4349-9592-b2d8d4b88933",
+      "baselineGame": "7791890b-4452-4d48-944e-e4b58e9ff7a2",
+      "fullScore": -2,
+      "baselineScore": 6,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -8
+    },
+    {
+      "matchIndex": 3,
+      "roundIndex": 3,
+      "seat": 2,
+      "dealer": 3,
+      "fullGame": "2ce82170-fb13-4027-a571-7da7570c1842",
+      "baselineGame": "678d6cab-53a2-42c1-ad37-abfe71daa5ba",
+      "fullScore": 1,
+      "baselineScore": 0,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 1
+    },
+    {
+      "matchIndex": 4,
+      "roundIndex": 0,
+      "seat": 0,
+      "dealer": 0,
+      "fullGame": "92a8793f-95f6-4745-b32c-41f39bc4da2a",
+      "baselineGame": "69db5462-870e-4712-bfd3-7dc41dd5b2d9",
+      "fullScore": 1,
+      "baselineScore": 1,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 0
+    },
+    {
+      "matchIndex": 4,
+      "roundIndex": 1,
+      "seat": 1,
+      "dealer": 0,
+      "fullGame": "596adde9-eab4-4566-9aea-4fdaeedf2677",
+      "baselineGame": "fd3e81b5-3a5b-42f9-988c-bef571f5f611",
+      "fullScore": -4,
+      "baselineScore": -8,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 4
+    },
+    {
+      "matchIndex": 4,
+      "roundIndex": 2,
+      "seat": 2,
+      "dealer": 0,
+      "fullGame": "5fd86327-b748-44a1-80d5-ce6e3783f3b6",
+      "baselineGame": "b907ea21-a4fd-4c03-99c1-136bfccb93b3",
+      "fullScore": 0,
+      "baselineScore": 1,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -1
+    },
+    {
+      "matchIndex": 4,
+      "roundIndex": 3,
+      "seat": 3,
+      "dealer": 0,
+      "fullGame": "51b495c0-4d40-4f22-b679-9b0248954127",
+      "baselineGame": "b96da1ce-0105-4b43-8c77-73ab1ff8c3e6",
+      "fullScore": -1,
+      "baselineScore": 2,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -3
+    },
+    {
+      "matchIndex": 5,
+      "roundIndex": 0,
+      "seat": 1,
+      "dealer": 1,
+      "fullGame": "e353cc10-defe-46d4-a6b3-62a8acd95eb2",
+      "baselineGame": "568d5c8d-b303-44f1-9498-ce1496e22e8f",
+      "fullScore": 3,
+      "baselineScore": 4,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": -1
+    },
+    {
+      "matchIndex": 5,
+      "roundIndex": 2,
+      "seat": 3,
+      "dealer": 1,
+      "fullGame": "c308a9ff-3a95-4e8a-ab52-de5ba6813fed",
+      "baselineGame": "8302c6f0-f331-4e1c-9591-6b5f957884ac",
+      "fullScore": 0,
+      "baselineScore": 0,
+      "baselineCallTimeoutMs": 45000,
+      "baselineRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53",
+      "difference": 0
+    }
+  ],
+  "failures": [
+    {
+      "id": "rules-only-gpt-5-4-nano-45s",
+      "matchIndex": 5,
+      "roundIndex": 1,
+      "error": "Candidate seat 2: Seat process closed (1)"
+    }
+  ]
+}

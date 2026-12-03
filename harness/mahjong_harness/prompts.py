@@ -33,6 +33,9 @@ from mahjong_harness.tools import (
     draws_left,
     exchange_options,
     flow_facts,
+    hand_outlook,
+    kong_outlook,
+    kong_payment,
     kong_shanten,
     missing_options,
     my_player,
@@ -41,7 +44,7 @@ from mahjong_harness.tools import (
     waits,
 )
 
-PROMPT_VERSION = "h3.8"
+PROMPT_VERSION = "h3.9"
 
 SUIT_WORDS = ("万子", "条子", "筒子")
 PATTERN_NAMES = {
@@ -617,7 +620,7 @@ def _attack_lines(state: SeatState, legal: LegalActions) -> dict[str, str]:
             lines[action.id] = f"弃{name}：{facts}"
         elif action.kind == "kong.concealed":
             after = _steps(kong_shanten(state, action.tile, "concealed"))
-            total = 2 * opponents
+            total = kong_payment("concealed", opponents)
             lines[action.id] = (
                 f"暗杠{name}：马上向每个没胡的玩家收 2 分，共 {total} 分。"
                 f"从牌墙末尾补一张牌，然后再弃一张。杠后{after}。"
@@ -625,8 +628,9 @@ def _attack_lines(state: SeatState, legal: LegalActions) -> dict[str, str]:
             )
         elif action.kind == "kong.added":
             after = _steps(kong_shanten(state, action.tile, "added"))
+            total = kong_payment("added", opponents)
             lines[action.id] = (
-                f"补杠{name}：每个没胡的玩家付我 1 分，共 {opponents} 分，但可能被抢杠胡。"
+                f"补杠{name}：每个没胡的玩家付我 1 分，共 {total} 分，但可能被抢杠胡。"
                 f"补一张牌后再弃一张。杠后{after}。流局时如果我没听牌，杠分要退回。"
             )
         elif action.kind == "win":
@@ -813,10 +817,11 @@ def _claim_lines(state: SeatState, legal: LegalActions) -> dict[str, str]:
                 "碰了以后不能再做七对。" + _plan_fact(state, plan_report, "pung", "碰")
             )
         elif action.kind == "kong.exposed":
+            credit = kong_payment("exposed", len(active_opponents(state)))
             lines[action.id] = (
-                f"杠{name}：亮出四张{name}。{seat} 号座位马上付我 2 分。"
+                f"杠{name}：亮出四张{name}。杠成后 {seat} 号座位付我 {credit} 分。"
                 f"从牌墙末尾补一张牌，然后弃一张。杠后{_steps(report['kong'])}。"
-                f"四张{name}算一根，胡牌时分数乘 2。流局时如果我没听牌，这 2 分要退回。"
+                f"四张{name}算一根。流局时如果我没听牌，这 {credit} 分要退回。"
                 + _plan_fact(state, plan_report, "kong", "杠")
             )
         elif action.kind == "win":
@@ -1038,6 +1043,93 @@ def win_or_wait_section(state: SeatState) -> str:
     return "【胡还是等】\n" + "\n".join(lines)
 
 
+def _kong_comparison(state: SeatState, actions: list[Action]) -> str:
+    """Show comparable pre-draw shapes and conditional payments for this seat."""
+    player = my_player(state)
+    hand, melds = player["hand"], player["melds"]
+    opponents = len(active_opponents(state))
+    previous = flow_facts(state)["kong_income"]
+    rows = [
+        "【杠与不杠】比较整局净分。杠按成功后、补摸前算；不杠按下次摸牌前算。"
+        f"有效张数是 {sum(state.unseen)} 张未见牌中能改善或胡牌的张数，可能在对手手里。"
+        "向听数相同时才直接比较有效张数。"
+        "杠成马上补摸；过或弃牌须等下次进张。下列弃牌例按向听数、有效张数选取，并列出最近的七对路线。"
+    ]
+
+    def describe(label, shape, credit):
+        pairs = shape["pairs"]
+        route = "七对路线已关闭"
+        if pairs is not None:
+            pattern = "龙七对（保留手中四张）" if shape["dragon"] else "七对"
+            route = pattern + _steps(pairs)
+            if shape["dragon"]:
+                route += "，做成龙七对基础 16 分"
+        wait = (
+            f"，查大叫最高每家 {shape['best_wait']} 分" if shape["shanten"] == 0 else ""
+        )
+        rows.append(
+            f"  {label}：{_steps(shape['shanten'])}，有效 {shape['useful']} 张{wait}；"
+            f"{route}；本步杠收入 {credit}，若流局未听共退 {previous + credit} 分。"
+        )
+
+    def discard_shapes(tiles, concealed, declared):
+        options = []
+        for tile in sorted(set(tiles)):
+            rest = list(concealed)
+            rest.remove(tile)
+            options.append((tile, hand_outlook(state, rest, declared)))
+        return options
+
+    def efficiency(option):
+        s = option[1]
+        return s["shanten"], -s["useful"], -s["best_wait"]
+
+    discards = {a.tile: a for a in actions if a.kind == "discard"}
+    if discards:
+        shapes = discard_shapes(discards, hand, melds)
+        fast = min(shapes, key=efficiency)
+        alternatives = [fast]
+        pairs = [o for o in shapes if o[1]["pairs"] is not None]
+        if pairs:
+            keep = min(
+                pairs, key=lambda o: (o[1]["pairs"], not o[1]["dragon"], efficiency(o))
+            )
+            if keep != fast:
+                alternatives.append(keep)
+        for _, shape in alternatives:
+            labels = [
+                f"{discards[t].id} 打{tile_name(t)}" for t, s in shapes if s == shape
+            ]
+            describe(" / ".join(labels), shape, 0)
+
+    for a in actions:
+        label = f"{a.id} {a.label}"
+        if a.kind.startswith("kong."):
+            kind = a.kind.split(".")[1]
+            describe(
+                label, kong_outlook(state, a.tile, kind), kong_payment(kind, opponents)
+            )
+        elif a.kind == "pass":
+            describe(label, hand_outlook(state, hand, melds), 0)
+        elif a.kind == "pung":
+            rest = list(hand)
+            rest.remove(a.tile)
+            rest.remove(a.tile)
+            legal = [t for t in rest if suit(t) == player["missing"]] or rest
+            tile, shape = min(
+                discard_shapes(legal, rest, [*melds, {"tile": a.tile, "size": 3}]),
+                key=efficiency,
+            )
+            describe(f"{label}后打{tile_name(tile)}", shape, 0)
+        elif a.kind == "win":
+            win = current_win(state)
+            if win:
+                rows.append(
+                    f"  {label}：立即收 {win['income']} 分，已收杠分 {previous} 分保留。"
+                )
+    return "\n".join(rows)
+
+
 def build_agent_prompt(
     state: SeatState,
     legal: LegalActions,
@@ -1172,6 +1264,10 @@ def build_agent_prompt(
                 "\n".join(_attack_notes(state)),
                 tail,
             ]
+    if role in ("attack", "claim", "win") and any(
+        a.kind.startswith("kong.") for a in shown
+    ):
+        body.insert(-1, _kong_comparison(state, shown))
     return Prompt(
         role=role,
         system=agent_system_prompt(role, me),

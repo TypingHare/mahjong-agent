@@ -76,7 +76,12 @@ export async function evaluateTrial({
   for (const decision of decisions) {
     const attempts = byKey.get(decision.key) ?? [];
     byKey.delete(decision.key);
-    const diagnostic = diagnose(decision, attempts, manifest.settings?.workers);
+    const diagnostic = diagnose(
+      decision,
+      attempts,
+      manifest.settings?.workers,
+      manifest.settings?.clearMissingSuitFirst,
+    );
     Object.assign(decision, diagnostic);
     const row = { ...decision, phase: decision.situation.view.phase };
     row.review = null;

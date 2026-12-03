@@ -1,5 +1,7 @@
 # Mahjong benchmark and archive evaluator
 
+For the runnable L4 project, start with the [fleet demo and submission handoff](FLEET-HANDOFF.md).
+
 The [Friday demo](demo/README.md) includes the offline dashboard and the results
 of 400 fixed-opponent rounds. It compares Ebony, Joaquin and both To-G policies
 against three Simple bots. The [runbook](FRIDAY.md) explains how to reproduce
@@ -239,6 +241,6 @@ justifications should refer only to the position and visible events. Missing
 worker replies may be represented by a null move or omitted from the workers
 array.
 
-The controlled one-worker and two-worker studies in `DESIGN.md` require the
-playing harness to expose a repeatable trial configuration. The four-Ebony
-baseline exercises the scorer and supplies no measurement of that comparison.
+The [fleet experiments](FLEET-EXPERIMENTS.md) run the matched one-worker,
+two-worker and production-harness trials and pass³ reliability checks in
+`DESIGN.md`. The four-Ebony baseline exercises the scorer.

@@ -22,7 +22,7 @@ def attack_prompt(game):
 
 
 def test_the_prompt_version_changed_with_the_wording():
-    assert PROMPT_VERSION == "h3.8"
+    assert PROMPT_VERSION == "h3.9"
 
 
 def test_a_candidate_names_the_useful_tiles_and_never_says_needed():

@@ -106,6 +106,60 @@ def kong_shanten(state: SeatState, tile: int, kind: str) -> int:
     return distance(counts, melds, player["missing"]) - 1
 
 
+def kong_payment(kind: str, opponents: int) -> int:
+    """Gross credit for a completed kong, before a possible wall refund."""
+    return {"exposed": 2, "concealed": 2 * opponents, "added": opponents}[kind]
+
+
+def hand_outlook(state: SeatState, hand: list[int], melds: list[dict]) -> dict:
+    """Measure a pre-draw shape using only copies visible from this seat."""
+    missing = my_player(state)["missing"]
+    counts = count_tiles(hand)
+    sets = len(melds)
+
+    def measure(c):
+        return distance(c, sets, missing)
+
+    steps = measure(counts) - 1
+    seven = pairs_distance(counts, sets, missing)
+    best_wait = useful = 0
+    if steps == 0:
+        player = {"missing": missing, "melds": melds}
+        for tile in range(TILE_KINDS):
+            win = evaluate(player, [*hand, tile])
+            if win:
+                # Wall settlement counts even a wait with no unseen copies.
+                best_wait = max(best_wait, win["amount"])
+                useful += state.unseen[tile]
+    else:
+        useful = sum(
+            t["unseen"] for t in _needed(counts, measure, state.unseen, missing)
+        )
+    return {
+        "shanten": steps,
+        "useful": useful,
+        "best_wait": best_wait,
+        "pairs": None if seven is None else seven - 1,
+        "dragon": seven is not None
+        and any(n == 4 and suit(tile) != missing for tile, n in enumerate(counts)),
+    }
+
+
+def kong_outlook(state: SeatState, tile: int, kind: str) -> dict:
+    """Project the successful declaration, leaving the replacement draw unknown."""
+    player = my_player(state)
+    hand = list(player["hand"])
+    melds = [dict(m) for m in player["melds"]]
+    if kind == "added":
+        hand.remove(tile)
+        next(m for m in melds if m["tile"] == tile and m["size"] == 3)["size"] = 4
+    else:
+        for _ in range({"concealed": 4, "exposed": 3}[kind]):
+            hand.remove(tile)
+        melds.append({"size": 4, "tile": tile})
+    return hand_outlook(state, hand, melds)
+
+
 def win_event(state: SeatState) -> tuple[str, bool]:
     """Return the win event that applies if I win now, and whether it is certain.
 

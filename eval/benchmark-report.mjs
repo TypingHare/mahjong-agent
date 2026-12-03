@@ -160,7 +160,7 @@ function summarize(entry, matchCount, roundsPerMatch) {
 }
 
 /** Use every designated seat of a completed deal, including a human's single seat. */
-function compare(candidate, reference, suiteId) {
+export function compare(candidate, reference, suiteId) {
   const deals = [];
   const completed = (rounds) =>
     new Map(rounds.map((r) => [r.matchIndex + "/" + r.roundIndex, r]));

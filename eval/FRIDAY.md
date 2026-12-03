@@ -66,7 +66,33 @@ is already registered in that output directory, use `resume` in place of `run`.
 In the mixed example, the local L2 policy plays with three rule-based bots on a
 single deal. The specified roster order gives every player one turn as dealer.
 
-## Run the official team LLM games
+## Score the two-worker team against the four controls
+
+The seven-entrant chart compares four rule bots with GPT-5.4 nano, GPT-5.4 mini
+and GPT-6.1 Terra. Each harness uses two workers and clears its missing suit
+first. For nano, ten games come from
+`eval/runs/pilot-team-two-simple-clear-first/` and the other 90 from
+`eval/runs/team-two-simple-clear-first-100/`. Each directory stores the games
+under `rounds/deal-NN-rotation-R/`. In the released JSON, `matchIndex: 0`
+selects `deal-01`, and `roundIndex: 0` selects `rotation-0`. The charts and
+score table can be rebuilt from saved games without making model requests.
+The mini report in `team-two-simple-clear-first-mini-100` identifies the
+three pilot and extension archive directories. Terra uses the candidate
+directory in `team-two-gpt-6.1-terra-100`.
+
+```sh
+node eval/model-agreement.mjs
+node eval/fixed-leaderboard.mjs --publish
+```
+
+The first command gives Ebony the pre-action seat observations from all 300
+harness games and compares exact moves. It exports overall, LLM-only, fixed-rule
+and phase-specific agreement. The second reconciles the 700 scores, joins
+the comparisons by game ID and archive digest, and publishes both figures
+and the standalone dashboard under `eval/demo/`. The four-control reports
+and 412-round replay ZIP are also available.
+
+## Run the original team-LLM adapter across all three experiments
 
 Copy `harness/.env.example` to `harness/.env` on the machine that will run the
 games. Set the model, input and output prices, and provider credentials. Set
@@ -77,12 +103,12 @@ credentials out of version control.
 node eval/friday-demo.mjs paid
 ```
 
-The launcher checks the configuration locally, plays the team's 100
-fixed-opponent rounds, replays those games against Ebony, then runs the 100
-mixed-table rounds. Both tournaments and all retries share a **$20 cap**. A
-lower configured budget takes precedence. A local SQLite ledger reserves funds
-before each request and settles the charge from reported usage. A failed request
-with unknown cost retains its reservation.
+This separate launcher checks the configuration locally, plays the `team-llm`
+adapter's 100 fixed-opponent rounds, replays those games against Ebony, then
+runs the 100 mixed-table rounds. Both tournaments and all retries share a **$20
+cap**. A lower configured budget takes precedence. A local SQLite ledger
+reserves funds before each request and settles the charge from reported usage. A
+failed request with unknown cost retains its reservation.
 
 The run stops if credentials fail or the available budget runs out. The cost of
 200 rounds depends on the model and its token use. Keep

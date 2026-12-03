@@ -1,5 +1,7 @@
 # Sichuan Mahjong · Blood Battle
 
+To play with the fleet, follow the [human-and-agent table instructions](../eval/FLEET-HANDOFF.md).
+
 From this directory, install Bun and a current Node.js release (Node runs the
 Next.js production compiler). Run `bun install`, copy `.env.example` to `.env`,
 and set a random JWT secret of at least 32 characters. Run `bun run build` and

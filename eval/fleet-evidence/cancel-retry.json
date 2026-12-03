@@ -1,0 +1,153 @@
+{
+  "scenario": "Offline regression test with a real delayed child process, simulated operator actions, and a fixture receipt.",
+  "test": "test_cancel_reaps_process_and_retry_uses_fresh_worker",
+  "record": {
+    "id": "27524c1024e14f80abe1ff07908c2799",
+    "scope": "2dc3b26dccee46fc1b8a9eda565f96b4d85cc4576893d3a8d8c40e49a1c6b53c",
+    "seat": 0,
+    "hand": "fixture",
+    "step": 10,
+    "state": "accepted",
+    "owner": null,
+    "expires": 1796189197046,
+    "result": {
+      "actionId": "27524c1024e14f80abe1ff07908c2799",
+      "controller": {
+        "evidence": [],
+        "justification": "Sum of verified rankings; team heuristic resolves ties",
+        "move": {
+          "action": "discard",
+          "tile": 15
+        },
+        "source": "fleet"
+      },
+      "fallback": false,
+      "move": {
+        "action": "discard",
+        "tile": 15
+      },
+      "usage": {
+        "costUsd": 0,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "workers": [
+        {
+          "attemptId": "a9250dea2e4c4e538c92818ffc9ab3a9",
+          "evidence": [],
+          "id": "a9250dea2e4c4e538c92818ffc9ab3a9",
+          "justification": "Team hand-efficiency and public danger ranking.",
+          "kind": "local",
+          "move": {
+            "action": "discard",
+            "tile": 15
+          },
+          "ranking": [
+            {
+              "action": "discard",
+              "tile": 15
+            },
+            {
+              "action": "discard",
+              "tile": 0
+            },
+            {
+              "action": "discard",
+              "tile": 8
+            },
+            {
+              "action": "discard",
+              "tile": 3
+            },
+            {
+              "action": "discard",
+              "tile": 5
+            },
+            {
+              "action": "discard",
+              "tile": 10
+            },
+            {
+              "action": "discard",
+              "tile": 13
+            },
+            {
+              "action": "discard",
+              "tile": 1
+            },
+            {
+              "action": "discard",
+              "tile": 4
+            },
+            {
+              "action": "discard",
+              "tile": 7
+            },
+            {
+              "action": "discard",
+              "tile": 12
+            },
+            {
+              "action": "discard",
+              "tile": 2
+            },
+            {
+              "action": "discard",
+              "tile": 6
+            },
+            {
+              "action": "discard",
+              "tile": 11
+            }
+          ],
+          "respondedAt": 1796189192094,
+          "status": "valid",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0
+          }
+        }
+      ]
+    },
+    "receipt": {
+      "actionId": "27524c1024e14f80abe1ff07908c2799",
+      "gameId": "fixture",
+      "key": "fixture/10",
+      "seat": 0,
+      "status": "accepted"
+    },
+    "attempts": [
+      {
+        "id": "bc1e6df30add43f8a4bddebd8e504348",
+        "worker": "local",
+        "status": "cancelled",
+        "pid": 62284,
+        "started": 1796189190913,
+        "finished": 1796189191797,
+        "reservedMicros": 0,
+        "actualMicros": 0
+      },
+      {
+        "id": "a9250dea2e4c4e538c92818ffc9ab3a9",
+        "worker": "local",
+        "status": "valid",
+        "pid": 25208,
+        "started": 1796189191815,
+        "finished": 1796189192094,
+        "reservedMicros": 0,
+        "actualMicros": 0
+      }
+    ],
+    "operatorActions": [
+      {
+        "action": "cancel",
+        "at": 1796189190935
+      },
+      {
+        "action": "retry",
+        "at": 1796189191804
+      }
+    ]
+  }
+}

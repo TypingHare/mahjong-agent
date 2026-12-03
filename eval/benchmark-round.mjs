@@ -140,6 +140,19 @@ export async function takeTurn({
     if (legalProposal(move, view, actor)) {
       act(game, actor, { ...moveOf(move, view.phase), key: token });
       game.decisions.at(-1).attemptId = attemptId;
+      if (typeof reply.actionId === "string" && reply.actionId.length) {
+        const receipt = {
+          actionId: reply.actionId,
+          gameId: game.id,
+          seat: actor,
+          key: token,
+          status: "accepted",
+        };
+        game.decisions.at(-1).actionId = reply.actionId;
+        attempt.actionId = reply.actionId;
+        attempt.receipt = receipt;
+        await requestUntil(client, { receipt }, Date.now() + observerMs);
+      }
       if (isCandidate) trace.push({ ...attempt, status: "accepted" });
       return;
     }

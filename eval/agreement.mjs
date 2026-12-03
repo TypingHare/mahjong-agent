@@ -67,15 +67,22 @@ export async function compareRound({
             decision,
             attempts.get(decision.key) ?? [],
             manifest.settings?.workers,
+            manifest.settings?.clearMissingSuitFirst,
           )
         : null;
       const accepted = provenance?.attempts.find(
         (a) => a.attemptId === provenance.acceptedAttemptId,
       );
       const reportedSource = accepted?.controller?.source ?? accepted?.source;
-      const source = ["gate", "llm", "bot", "backup", "fallback"].includes(
-        reportedSource,
-      )
+      const source = [
+        "gate",
+        "llm",
+        "bot",
+        "backup",
+        "fallback",
+        "fleet",
+        "fixed",
+      ].includes(reportedSource)
         ? reportedSource
         : "unspecified";
       let origin = provenance?.origin;

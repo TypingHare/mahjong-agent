@@ -23,6 +23,7 @@ import { playRound } from "./benchmark-round.mjs";
 import { evaluateTrial, saveReports } from "./evaluate.mjs";
 import { buildStandings, saveStandings } from "./benchmark-report.mjs";
 import { writeAtomic } from "./reviewer.mjs";
+import { versionsForReport } from "./replay-versions.mjs";
 
 const json = (v) => JSON.stringify(v, null, 2) + "\n";
 const readJSON = async (file) =>
@@ -138,7 +139,8 @@ async function openSuite(out, mode, values) {
       await writeAtomic(file, json(suite));
     }
     validateSuite(suite);
-    for (const [key, version] of Object.entries(versions))
+    const required = versionsForReport(versions, suite, mode === "report");
+    for (const [key, version] of Object.entries(required))
       assert.equal(
         suite[key],
         version,

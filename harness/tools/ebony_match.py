@@ -1,10 +1,14 @@
 """Play our agent against the teammate's three Ebony rule-based bots.
 
     uv run python tools/ebony_match.py --decider L1 --hands 10
+    uv run python tools/ebony_match.py --decider L1 --hands 2 --verify
+    uv run python tools/ebony_match.py --decider local-two --hands 1 --verify
     uv run python tools/ebony_match.py --decider LLM --hands 10 --logs .data/decisions
     uv run python tools/ebony_match.py --decider L1@senior --hands 100
 
-A `LLM` decider spends API money. The other deciders (L0, L1, L2) are free.
+`LLM`, `team-one`, `team-two` and `claude` use paid providers.
+`local-one` and `local-two` exercise the fleet with credential-free policies.
+The baseline deciders L0, L1 and L2 are also free.
 A decider may name a strength tier: `L1@senior` and `L1@novice` are the
 benchmark bots of the tiers, `LLM@novice` is the agent at the novice tier
 (`mahjong_harness/strength.py`).
@@ -15,8 +19,8 @@ What the script does:
    temporary folder. Nothing here touches the online server.
 2. Signs our agent in, lets it create a room and take seat 0.
 3. Starts the teammate's launcher (`bot/play.py` in the team repository), which
-   seats three Ebony bots in the other seats. The launcher plays one hand and
-   exits, so the script starts it again for every hand.
+   seats three Ebony bots in the other seats. They stay in the room until
+   the requested number of hands is complete, then exit.
 4. After the last hand, reads the server's own archive and prints each
    player's score, wins and the tiles they paid for.
 
@@ -77,16 +81,27 @@ LOGIN_REQUESTS_PER_MINUTE = 30
 
 
 def start_bots(
-    bot_dir: Path, base: str, room: int, passwords: list[str], signup: bool, log: Any
+    bot_dir: Path,
+    base: str,
+    room: int,
+    passwords: list[str],
+    signup: bool,
+    rounds: int,
+    log: Any,
 ):
-    """Start the teammate's launcher: three Ebony bots for one hand in `room`.
+    """Start the teammate's launcher for the remaining hands in this room.
 
     Everything the launcher and the bots print goes to the open file `log`.
     """
     env = dict(os.environ)
-    env.pop("OPENAI_API_KEY", None)  # the bots have no business with the key
-    # Lets `dump_bots` ask a bot process where it is (see there).
-    env["PYTHONFAULTHANDLER"] = "1"
+    for key in (
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "MAHJONG_HARNESS_ENV",
+        "MAHJONG_AGENT_PASSWORD",
+    ):
+        env.pop(key, None)  # the opponents need only their own room accounts
     for position, password in enumerate(passwords, 1):
         env[f"MAHJONG_BOT_PASSWORD_{position}"] = password
     return subprocess.Popen(
@@ -97,6 +112,8 @@ def start_bots(
             str(room),
             "--url",
             base,
+            "--rounds",
+            str(rounds),
             "--names",
             *BOT_NAMES,
             *(["--signup"] if signup else []),
@@ -105,43 +122,28 @@ def start_bots(
         env=env,
         stdout=log,
         stderr=subprocess.STDOUT,
+        start_new_session=os.name != "nt",
     )
 
 
-def dump_bots(launcher: subprocess.Popen, log: Any) -> None:
-    """Write to `log` what every bot process is doing, and stop the bots.
-
-    For a hand that no longer moves. Lists the bot processes with their
-    processor use, then sends each one SIGABRT: with PYTHONFAULTHANDLER set,
-    Python prints the line every thread is at before it dies.
-    """
-    found = subprocess.run(  # noqa: S603 - fixed command
-        ["pgrep", "-P", str(launcher.pid)], capture_output=True, text=True, check=False
-    )
-    children = [int(pid) for pid in found.stdout.split()]
-    log.write(f"--- stalled; bot processes: {children}\n")
-    if children:
-        listing = subprocess.run(  # noqa: S603 - fixed command
-            [
-                "ps",
-                "-o",
-                "pid,%cpu,etime,state,command",
-                "-p",
-                ",".join(map(str, children)),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
+def stop_bots(launcher: subprocess.Popen) -> None:
+    """Stop this match's launcher and its seat processes after an interrupted run."""
+    if launcher.poll() is not None:
+        return
+    if os.name == "nt":
+        # Terminating only the parent on Windows leaves the seats connected.
+        result = subprocess.run(
+            ["taskkill", "/PID", str(launcher.pid), "/T", "/F"], capture_output=True
         )
-        log.write(listing.stdout)
-    log.flush()
-    for pid in children:
+        if result.returncode and launcher.poll() is None:
+            raise MatchStopped("Could not stop the Ebony launcher and its seats")
+    else:
+        # start_new_session gives this launch its own process group.
         try:
-            os.kill(pid, signal.SIGABRT)
+            os.killpg(launcher.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-    time.sleep(1)
-    launcher.terminate()
+    launcher.wait(timeout=10)
 
 
 class MatchStopped(RuntimeError):
@@ -164,6 +166,13 @@ async def play(
     them for the report when the match is stopped half-way.
     """
     setup: LLMSetup | None = None
+    fleet_mode = decider_kind in {
+        "team-one",
+        "team-two",
+        "claude",
+        "local-one",
+        "local-two",
+    }
     kind, tier = split_tier(decider_kind)
     if tier not in TIERS:
         raise RuntimeError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
@@ -173,19 +182,27 @@ async def play(
         named = tier if "@" in decider_kind else None
         decider: Any = setup.make_decider(strength=named)
         control = setup.control
-    elif slow_seconds:
+    elif not fleet_mode and slow_seconds:
         # A free stand-in for an LLM seat: an L1 bot that takes as long.
         decider, control = SlowDecider(slow_seconds, random.Random()), None
-    else:
+    elif not fleet_mode:
         rng = random.Random()
         decider = with_strength(BotDecider(make_bot(kind), rng), tier, rng)
         control = None
-    name = f"agent_{decider_kind.lower().replace('@', '_')}"
+    name = "agent_" + decider_kind.lower().replace("@", "_").replace("-", "_")
     # Random passwords for throwaway accounts on this machine only.
     cookie = authenticate(base, name, secrets.token_urlsafe(16), signup=True)
     passwords = [secrets.token_urlsafe(16) for _ in BOT_NAMES]
+    if fleet_mode:
+        from mahjong_harness.fleet_arena import LiveFleetSeat
+
+        harness = LiveFleetSeat.from_env(decider_kind, base, name, cookie)
+    else:
+        harness = Harness(
+            decider, log=DecisionLog(logs) if logs else None, control=control
+        )
     client = ArenaClient(
-        Harness(decider, log=DecisionLog(logs) if logs else None, control=control),
+        harness,
         name,
         seat=0,
         create=True,
@@ -205,10 +222,7 @@ async def play(
     logins: list[float] = []
     # When the last hand ended, and how many had ended by then.
     progress = (time.monotonic(), 0)
-    # The launcher leaves after every hand. Our client starts the next hand as
-    # soon as four seats are taken, and the seats stay taken, so the new bot
-    # processes join a hand that has just begun. The server waits a full turn
-    # limit for their first answer, which is far longer than they need.
+    # A restarted launcher only owes the hands that have not yet settled.
     with bot_log.open("a", encoding="utf-8") as log:
         try:
             while not run.done():
@@ -227,35 +241,65 @@ async def play(
                 )
                 log.flush()
                 bots = start_bots(
-                    bot_dir, base, client.room_id, passwords, not launches, log
+                    bot_dir,
+                    base,
+                    client.room_id,
+                    passwords,
+                    not launches,
+                    hands - len(client.results),
+                    log,
                 )
                 launches += 1
-                while bots.poll() is None and not run.done():
-                    await asyncio.sleep(0.2)
-                    if len(client.results) != progress[1]:
-                        progress = (time.monotonic(), len(client.results))
-                    if time.monotonic() - progress[0] > STALL_SECONDS:
-                        dump_bots(bots, log)
-                        raise MatchStopped(
-                            f"hand {progress[1] + 1} has not ended after "
-                            f"{STALL_SECONDS} s; see {bot_log}"
-                        )
-                if bots.poll() is None:
-                    bots.terminate()
-                code = bots.wait()
+                try:
+                    while bots.poll() is None and not run.done():
+                        await asyncio.sleep(0.2)
+                        if len(client.results) != progress[1]:
+                            progress = (time.monotonic(), len(client.results))
+                        if time.monotonic() - progress[0] > STALL_SECONDS:
+                            raise MatchStopped(
+                                f"hand {progress[1] + 1} has not ended after "
+                                f"{STALL_SECONDS} s; see {bot_log}"
+                            )
+                    if run.done():
+                        run.result()
+                    # Give all three seats time to receive the last settlement,
+                    # close their sockets and let the launcher join its children.
+                    code = await asyncio.to_thread(bots.wait, 10)
+                except subprocess.TimeoutExpired as error:
+                    raise MatchStopped(
+                        "Ebony seats did not exit after settlement"
+                    ) from error
+                finally:
+                    stop_bots(bots)
                 log.write(f"--- launcher left with code {code}\n")
                 log.flush()
-                if code not in (0, -15) and not run.done():
+                if code and run.done():
+                    raise MatchStopped(
+                        f"Ebony launcher exited with code {code}; see {bot_log}"
+                    )
+                if code:
                     quick_failures += time.monotonic() - started < 5
                     if quick_failures > LAUNCH_TRIES:
                         raise MatchStopped(
                             f"the bot launcher keeps failing; see {bot_log}"
                         )
                     await asyncio.sleep(1)
+                else:
+                    # All bot seats finished their quota. Our copy of the last
+                    # settlement may still be queued on the WebSocket.
+                    try:
+                        await asyncio.wait_for(asyncio.shield(run), 10)
+                    except TimeoutError as error:
+                        raise MatchStopped(
+                            "Our seat missed the final settlement"
+                        ) from error
             await run
         finally:
             if not run.done():
                 run.cancel()
+                await asyncio.gather(run, return_exceptions=True)
+            if fleet_mode:
+                await harness.close()
 
 
 def read_archive(folder: Path) -> list[dict[str, Any]]:
@@ -312,7 +356,13 @@ def summarize(saved: list[dict[str, Any]], agent: str) -> list[str]:
     return lines
 
 
-def report(folder: Path, state: dict[str, Any], bot_log: Path, save: Path | None):
+def report(
+    folder: Path,
+    state: dict[str, Any],
+    bot_log: Path,
+    log_start: int,
+    save: Path | None,
+) -> int:
     """Print the result of the hands that were finished, and keep the archive."""
     client: ArenaClient | None = state.get("client")
     saved = read_archive(folder)
@@ -326,7 +376,12 @@ def report(folder: Path, state: dict[str, Any], bot_log: Path, save: Path | None
             print(line)
     if client:
         print(f"\nour decisions by source: {dict(client.harness.counts)}")
-    text = bot_log.read_text(encoding="utf-8") if bot_log.exists() else ""
+    text = ""
+    if bot_log.exists():
+        # The log is append-only and may already contain older matches.
+        with bot_log.open("rb") as source:
+            source.seek(log_start)
+            text = source.read().decode("utf-8", errors="replace")
     lines = text.splitlines()
     fallbacks = sum("strategy fallback" in line for line in lines)
     refused = sum("server rejected" in line for line in lines)
@@ -344,14 +399,75 @@ def report(folder: Path, state: dict[str, Any], bot_log: Path, save: Path | None
         for path in (folder / ".data" / "games").glob("*.json"):
             shutil.copy(path, save / path.name)
         print(f"archive copied to {save}")
+    return fallbacks + refused + crashes
+
+
+def verify_match(
+    folder: Path, client: ArenaClient, hands: int, bot_errors: int
+) -> None:
+    """Check the live clients, then independently replay and reconcile every archive."""
+    archives = sorted((folder / ".data" / "games").glob("*.json"))
+    if len(archives) != hands or len(client.results) != hands:
+        raise MatchStopped(
+            f"Expected {hands} completed hands on both server and harness"
+        )
+    counts = client.harness.counts
+    if bot_errors or any(counts[key] for key in ("backup", "rejected", "server")):
+        raise MatchStopped("Fallback, timeout, refused move, or crash in live match")
+    evaluator = Path(__file__).resolve().parents[2] / "eval" / "evaluate.mjs"
+    team_actions = 0
+    for index, archive in enumerate(archives):
+        saved = json.loads(archive.read_text(encoding="utf-8"))
+        if saved["record"]["players"] != [client.name, *BOT_NAMES]:
+            raise MatchStopped("Unexpected seat assignments in the archive")
+        decisions = saved["game"]["decisions"]
+        if any(d.get("origin") == "timeout" for d in decisions):
+            raise MatchStopped(f"Server supplied a timeout move in {archive.name}")
+        team_actions += sum(d["seat"] == 0 for d in decisions)
+        destination = folder / "verification" / str(index)
+        completed = subprocess.run(
+            [
+                "node",
+                str(evaluator),
+                "--archive",
+                str(archive),
+                "--out",
+                str(destination),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if completed.returncode:
+            raise MatchStopped(
+                f"Archive evaluation failed for {archive.name}: {completed.stderr}"
+            )
+        result = json.loads((destination / "report.json").read_text(encoding="utf-8"))
+        if not result["replay"]["verified"] or not result["ledgerVerified"]:
+            raise MatchStopped(f"Archive replay or ledger failed for {archive.name}")
+    if team_actions != client.sent - counts["resent"]:
+        raise MatchStopped(
+            "The accepted seat-0 decisions differ from the harness send count"
+        )
+    print(
+        f"Verified {len(archives)} live archives: "
+        "seats, accepted actions, replay and settlement"
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--decider", default="L1", help="LLM, L0, L1 or L2; with a tier: L1@senior"
+        "--decider",
+        default="L1",
+        help="LLM, L0/L1/L2, team-one/team-two, claude or local-one/local-two",
     )
     parser.add_argument("--hands", type=int, default=1)
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="require clean gameplay and replay every archived hand with Node.js",
+    )
     parser.add_argument("--logs", type=Path, help="folder for our decision logs")
     parser.add_argument("--save", type=Path, help="folder for a copy of the archive")
     parser.add_argument(
@@ -369,6 +485,10 @@ def main() -> int:
     parser.add_argument("--turn-seconds", type=int, default=60)
     parser.add_argument("--claim-seconds", type=int, default=20)
     args = parser.parse_args()
+    if args.hands < 1:
+        parser.error("--hands must be at least 1")
+    if args.verify and shutil.which("node") is None:
+        parser.error("--verify requires Node.js for the archive evaluator")
 
     game = find_game_dir()
     bot_dir = game.parent / "bot" if game else None
@@ -376,6 +496,7 @@ def main() -> int:
         print("Cannot find bot/play.py in the team repository.", file=sys.stderr)
         return 1
     args.bot_log.parent.mkdir(parents=True, exist_ok=True)
+    log_start = args.bot_log.stat().st_size if args.bot_log.exists() else 0
 
     port = free_port()
     base = f"http://127.0.0.1:{port}"
@@ -411,17 +532,25 @@ def main() -> int:
             # Report what was played even when the match stopped half-way: the
             # hands cost money, and the temporary folder is about to vanish.
             print(f"ran for {time.monotonic() - started:.0f} s")
-            report(folder, state, args.bot_log, args.save)
-            rooms = folder / ".data" / "rooms.json"
-            if code and args.save and rooms.exists():
-                # The unfinished hand, with every hidden tile: to replay the
-                # position that stopped the bots.
-                shutil.copy(rooms, args.save / "unfinished-rooms.json")
-            server.terminate()
             try:
-                server.wait(10)
-            except subprocess.TimeoutExpired:
-                server.kill()
+                bot_errors = report(folder, state, args.bot_log, log_start, args.save)
+                if args.verify and not code and "client" in state:
+                    verify_match(folder, state["client"], args.hands, bot_errors)
+                rooms = folder / ".data" / "rooms.json"
+                if code and args.save and rooms.exists():
+                    # The unfinished hand, with every hidden tile: to replay the
+                    # position that stopped the bots.
+                    shutil.copy(rooms, args.save / "unfinished-rooms.json")
+            except (MatchStopped, subprocess.TimeoutExpired) as error:
+                print(f"Verification failed: {error}", file=sys.stderr)
+                code = 1
+            finally:
+                server.terminate()
+                try:
+                    server.wait(10)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait()
         return code
 
 

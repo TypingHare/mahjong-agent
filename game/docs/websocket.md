@@ -129,3 +129,17 @@ copies of each face.
 The current version is `sichuan-blood-battle-3`. The live integration test
 demonstrates a complete exchange of frames including reconnecting and reading a
 completed record.
+
+## Fleet action receipts
+
+A gameplay move can include an optional `actionId` of 1–128 ASCII letters,
+digits, periods, underscores, colons, or hyphens. The authenticated sender
+gets `{"type":"receipt","actionId":"...","gameId":"...","key":"...","seat":0,"status":"accepted"}`
+after persistence. Resending the same ID and move returns its original receipt.
+Reusing the ID with a different key or move fails. Other accounts cannot look
+up this receipt. Ordinary game clients may omit the field.
+
+After a disconnect, authenticated `GET /auth/action-receipt/<actionId>`
+(under the configured base path) returns `{"receipt":{...}}` for a completed
+action or `{"receipt":null}` for an unknown ID. Retry the saved move only when
+the ID is unknown and the current snapshot still offers that decision.

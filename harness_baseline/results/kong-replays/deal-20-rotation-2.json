@@ -1,0 +1,149 @@
+{
+  "cell": "deal-20-rotation-2",
+  "seat": 1,
+  "step": 4,
+  "key": "168c2397-485b-4d7d-8c85-aa79276e688d/4",
+  "model": "gpt-5.4-nano-2026-03-17",
+  "promptVersion": "h3.9",
+  "comparison": "【杠与不杠】比较整局净分。杠按成功后、补摸前算；不杠按下次摸牌前算。有效张数是 92 张未见牌中能改善或胡牌的张数，可能在对手手里。向听数相同时才直接比较有效张数。杠成马上补摸；过或弃牌须等下次进张。下列弃牌例按向听数、有效张数选取，并列出最近的七对路线。\n  a5 打六筒：还差 1 步听牌，有效 23 张；龙七对（保留手中四张）还差 3 步听牌，做成龙七对基础 16 分；本步杠收入 0，若流局未听共退 0 分。\n  a4 打九条：还差 1 步听牌，有效 21 张；龙七对（保留手中四张）还差 2 步听牌，做成龙七对基础 16 分；本步杠收入 0，若流局未听共退 0 分。\n  a8 暗杠 三条：还差 1 步听牌，有效 18 张；七对路线已关闭；本步杠收入 6，若流局未听共退 6 分。",
+  "original": {
+    "action": "discard",
+    "tile": 11
+  },
+  "replayed": {
+    "actionId": "51e2ef8c16c54045966d29f6152d7d4c",
+    "move": {
+      "action": "discard",
+      "tile": 11
+    },
+    "workers": [
+      {
+        "id": "609e3297073e471e9205fa46578623e7",
+        "kind": "team",
+        "attemptId": "609e3297073e471e9205fa46578623e7",
+        "move": {
+          "action": "discard",
+          "tile": 11
+        },
+        "ranking": [
+          {
+            "action": "discard",
+            "tile": 11
+          },
+          {
+            "action": "discard",
+            "tile": 23
+          },
+          {
+            "action": "discard",
+            "tile": 17
+          },
+          {
+            "action": "kong",
+            "tile": 11
+          },
+          {
+            "action": "discard",
+            "tile": 13
+          },
+          {
+            "action": "discard",
+            "tile": 15
+          },
+          {
+            "action": "discard",
+            "tile": 10
+          },
+          {
+            "action": "discard",
+            "tile": 25
+          },
+          {
+            "action": "discard",
+            "tile": 24
+          }
+        ],
+        "evidence": [],
+        "justification": "a1 听牌进度同且三条在手4张，放炮概率低；a5/ a4有效",
+        "usage": {
+          "inputTokens": 2237,
+          "outputTokens": 933,
+          "costUsd": 0.00161365
+        },
+        "status": "valid",
+        "respondedAt": 1796327277131
+      },
+      {
+        "id": "74f3748eda2e484681ed20ceaecab952",
+        "kind": "team",
+        "attemptId": "74f3748eda2e484681ed20ceaecab952",
+        "move": {
+          "action": "discard",
+          "tile": 11
+        },
+        "ranking": [
+          {
+            "action": "discard",
+            "tile": 11
+          },
+          {
+            "action": "discard",
+            "tile": 13
+          },
+          {
+            "action": "discard",
+            "tile": 15
+          },
+          {
+            "action": "kong",
+            "tile": 11
+          },
+          {
+            "action": "discard",
+            "tile": 23
+          },
+          {
+            "action": "discard",
+            "tile": 17
+          },
+          {
+            "action": "discard",
+            "tile": 10
+          },
+          {
+            "action": "discard",
+            "tile": 25
+          },
+          {
+            "action": "discard",
+            "tile": 24
+          }
+        ],
+        "evidence": [],
+        "justification": "a1听牌近且可胡牌多；a2次之；a3较稳但胡得慢",
+        "usage": {
+          "inputTokens": 2237,
+          "outputTokens": 754,
+          "costUsd": 0.0013899
+        },
+        "status": "valid",
+        "respondedAt": 1796327275942
+      }
+    ],
+    "fallback": false,
+    "usage": {
+      "inputTokens": 4474,
+      "outputTokens": 1687,
+      "costUsd": 0.00300355
+    },
+    "controller": {
+      "source": "fleet",
+      "move": {
+        "action": "discard",
+        "tile": 11
+      },
+      "evidence": [],
+      "justification": "Sum of verified rankings; team heuristic resolves ties"
+    }
+  }
+}

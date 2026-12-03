@@ -20,7 +20,7 @@ from mahjong_harness.variants import (
     build_full_prompt,
 )
 from tests.test_agents import FORBIDDEN, answer, candidate_ids, role_script, threat_turn
-from tests.test_state_actions import READY, make_game, state_for
+from tests.test_state_actions import READY, make_game, my_turn, state_for
 
 
 def decide(decider: LLMDecider, state):
@@ -33,6 +33,24 @@ def pung_offer():
     claim["options"] = ["pung", "pass"]
     claim["players"][0]["hand"] = READY[:11] + [13, 13]
     return state_for(claim)
+
+
+def test_full_prompt_compares_concealed_kong_with_preserving_dragon_pairs():
+    # Four 8 circles and three other pairs. Keep the fourth tile concealed
+    # to count it as two pairs, or declare it for six points.
+    hand = [1, 6, 7, 7, 8, 18, 18, 19, 24, 24, 25, 25, 25, 25]
+    game = my_turn(hand, ["discard", "kong"], drawn=25)
+    game["players"][0]["missing"] = 1
+    state = state_for(game)
+    legal = legal_actions(state)
+    prompt = build_full_prompt(state, legal)
+    section = prompt.user.split("【杠与不杠】")[1].split("\n\n")[0]
+    assert "龙七对（保留手中四张）还差 1 步听牌" in section
+    assert "暗杠 八筒：还差 2 步听牌" in section
+    assert "本步杠收入 6，若流局未听共退 6 分" in section
+    assert candidate_ids(prompt.user) == prompt.ids
+    assert state.game["players"][0]["hand"] == hand
+    assert not state.game["players"][0]["melds"]
 
 
 def test_the_full_agent_sees_what_both_advisors_see():

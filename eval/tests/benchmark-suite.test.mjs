@@ -24,11 +24,12 @@ import {
 } from "../benchmark-suite.mjs";
 import { playRound } from "../benchmark-round.mjs";
 import { saveReports } from "../evaluate.mjs";
+import { fleetRunnerDigest, versionsForReport } from "../replay-versions.mjs";
 
 const run = promisify(execFile);
 const cli = fileURLToPath(new URL("../benchmark.mjs", import.meta.url));
 
-test("LF and CRLF checkouts both reproduce the published versions; source edits change only the affected component", async (t) => {
+test("LF and CRLF checkouts identify the same fleet runner and published engine; edits change only the affected component", async (t) => {
   const checkout = await mkdtemp(join(tmpdir(), "mahjong-fingerprints-"));
   t.after(() => rm(checkout, { recursive: true, force: true }));
   const source = new URL("../../", import.meta.url);
@@ -52,10 +53,20 @@ test("LF and CRLF checkouts both reproduce the published versions; source edits 
     opponentVersion:
       "ebony72-sha256-0b26320ef4a7d735cd5a6321b15f2f439449e092607221617e5fcf3ea9fd07be",
     engine: "ec3834962becdfb8a036f2c7f2b6bafd742c4945cc9d5eae8d7d729a747fb65a",
-    runner: "a64e1a91e117dfc9d40daa0cb285fbacc7c9a79d04926b2bc9e22469360eb4c1",
+    runner: fleetRunnerDigest,
     rulesVersion: "sichuan-blood-battle-3",
   };
   const root = pathToFileURL(checkout + sep);
+  const old = {
+    ...expected,
+    runner: "a64e1a91e117dfc9d40daa0cb285fbacc7c9a79d04926b2bc9e22469360eb4c1",
+  };
+  assert.deepEqual(versionsForReport(expected, old, true), old);
+  assert.deepEqual(versionsForReport(expected, old, false), expected);
+  assert.equal(
+    versionsForReport({ ...expected, runner: "unverified" }, old, true).runner,
+    "unverified",
+  );
   for (const lineEnding of ["\n", "\r\n"]) {
     for (const path of paths) {
       const text = await readFile(new URL(path, source), "utf8");

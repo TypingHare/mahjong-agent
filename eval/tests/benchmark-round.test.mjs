@@ -76,6 +76,45 @@ test("a missing reply yields the same legal timeout move on the same opening", a
   assert.deepEqual(moves[0], moves[1]);
 });
 
+test("both worker proposals join to a single independently accepted move and its receipt", async () => {
+  const game = opening(),
+    trace = [],
+    receipts = [];
+  await takeTurn({
+    game,
+    actor: 0,
+    candidateSeat: 0,
+    candidate,
+    decisionMs: 1000,
+    trace,
+    client: {
+      request(r) {
+        if (r.receipt) {
+          assert.equal(game.decisions.length, 1);
+          receipts.push(r.receipt);
+          return {};
+        }
+        const move = simpleMove(r.view, r.seat);
+        return {
+          move,
+          actionId: "fleet-1",
+          workers: [
+            { id: "w1", move },
+            { id: "w2", move },
+          ],
+          controller: { source: "fleet" },
+          usage: { costUsd: 0.001 },
+        };
+      },
+    },
+  });
+  assert.equal(trace.length, 1);
+  assert.equal(trace[0].workers.length, 2);
+  assert.equal(trace[0].usage.costUsd, 0.001);
+  assert.deepEqual(receipts, [trace[0].receipt]);
+  assert.equal(game.decisions[0].actionId, receipts[0].actionId);
+});
+
 test("command candidate protocol distinguishes process exit and timeout, and discards stale replies", async () => {
   const script =
     "require('node:readline').createInterface({input:process.stdin}).on('line',line=>{ const r=JSON.parse(line); if(r.crash) process.exit(3); if(r.stall) return; console.log(JSON.stringify({value:r.value})); });";

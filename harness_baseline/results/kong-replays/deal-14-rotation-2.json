@@ -1,0 +1,149 @@
+{
+  "cell": "deal-14-rotation-2",
+  "seat": 3,
+  "step": 27,
+  "key": "9cd8e14a-cca1-4f4d-bb93-6551271dc57c/27",
+  "model": "gpt-5.4-nano-2026-03-17",
+  "promptVersion": "h3.9",
+  "comparison": "【杠与不杠】比较整局净分。杠按成功后、补摸前算；不杠按下次摸牌前算。有效张数是 76 张未见牌中能改善或胡牌的张数，可能在对手手里。向听数相同时才直接比较有效张数。杠成马上补摸；过或弃牌须等下次进张。下列弃牌例按向听数、有效张数选取，并列出最近的七对路线。\n  a1 打七万 / a5 打二筒：还差 1 步听牌，有效 8 张；龙七对（保留手中四张）还差 1 步听牌，做成龙七对基础 16 分；本步杠收入 0，若流局未听共退 0 分。\n  a8 暗杠 八筒：还差 2 步听牌，有效 35 张；七对路线已关闭；本步杠收入 6，若流局未听共退 6 分。",
+  "original": {
+    "action": "discard",
+    "tile": 8
+  },
+  "replayed": {
+    "actionId": "57dca8a278224d1abd9144d8468a204d",
+    "move": {
+      "action": "discard",
+      "tile": 1
+    },
+    "workers": [
+      {
+        "id": "0e67a60a17f8453ab353c06b49dd744c",
+        "kind": "team",
+        "attemptId": "0e67a60a17f8453ab353c06b49dd744c",
+        "move": {
+          "action": "discard",
+          "tile": 1
+        },
+        "ranking": [
+          {
+            "action": "discard",
+            "tile": 1
+          },
+          {
+            "action": "discard",
+            "tile": 8
+          },
+          {
+            "action": "discard",
+            "tile": 6
+          },
+          {
+            "action": "discard",
+            "tile": 19
+          },
+          {
+            "action": "discard",
+            "tile": 24
+          },
+          {
+            "action": "discard",
+            "tile": 7
+          },
+          {
+            "action": "discard",
+            "tile": 18
+          },
+          {
+            "action": "discard",
+            "tile": 25
+          },
+          {
+            "action": "kong",
+            "tile": 25
+          }
+        ],
+        "evidence": [],
+        "justification": "优先1步听牌且放炮风险最低：a0，其次a3，再考虑a1的一步",
+        "usage": {
+          "inputTokens": 2133,
+          "outputTokens": 376,
+          "costUsd": 0.0008966
+        },
+        "status": "valid",
+        "respondedAt": 1796327563208
+      },
+      {
+        "id": "0fabc510cf57440db38e4c37928041bc",
+        "kind": "team",
+        "attemptId": "0fabc510cf57440db38e4c37928041bc",
+        "move": {
+          "action": "discard",
+          "tile": 1
+        },
+        "ranking": [
+          {
+            "action": "discard",
+            "tile": 1
+          },
+          {
+            "action": "discard",
+            "tile": 8
+          },
+          {
+            "action": "discard",
+            "tile": 6
+          },
+          {
+            "action": "discard",
+            "tile": 19
+          },
+          {
+            "action": "discard",
+            "tile": 24
+          },
+          {
+            "action": "discard",
+            "tile": 7
+          },
+          {
+            "action": "discard",
+            "tile": 18
+          },
+          {
+            "action": "discard",
+            "tile": 25
+          },
+          {
+            "action": "kong",
+            "tile": 25
+          }
+        ],
+        "evidence": [],
+        "justification": "优先一步听牌且放炮少；二万/九万最稳，七万次稳但牌更好。",
+        "usage": {
+          "inputTokens": 2133,
+          "outputTokens": 348,
+          "costUsd": 0.0008616
+        },
+        "status": "valid",
+        "respondedAt": 1796327564743
+      }
+    ],
+    "fallback": false,
+    "usage": {
+      "inputTokens": 4266,
+      "outputTokens": 724,
+      "costUsd": 0.0017582000000000001
+    },
+    "controller": {
+      "source": "fleet",
+      "move": {
+        "action": "discard",
+        "tile": 1
+      },
+      "evidence": [],
+      "justification": "Sum of verified rankings; team heuristic resolves ties"
+    }
+  }
+}
