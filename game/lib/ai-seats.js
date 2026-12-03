@@ -12,13 +12,39 @@
 // A kind is offered only when its command is set in `.env`. The command is
 // split at spaces and run without a shell, from the game's directory.
 //
-// An AI player has no account and no password. Its name contains a hyphen,
-// which an account name cannot, so the two never collide. The server gives
+// An AI player has no account and no password. Its name contains a hyphen
+// or Chinese characters, which an account name cannot, so the two never
+// collide. The server gives
 // the process a session token in its environment, and `version(name)` lets
 // the server check that token later.
 
 /** The kinds of AI player, with the first part of their names. */
 export const AI_KINDS = { ebony: "Ebony", agent: "Agent" };
+
+/**
+ * Names for our agent: nicknames as people in Sichuan use them. Each new
+ * agent gets one at random that no other AI seat on the server has. An
+ * account name has only Latin letters, digits and "_", so none of these can
+ * collide with one.
+ */
+export const AGENT_NAMES = [
+  "张孃孃",
+  "李幺妹",
+  "刘老汉",
+  "陈二娃",
+  "赵幺爸",
+  "周老表",
+  "杨三哥",
+  "黄大姐",
+  "吴老幺",
+  "何幺舅",
+  "罗二嫂",
+  "唐眼镜",
+  "邓师傅",
+  "蒲大爷",
+  "冉幺姑",
+  "谭耙耳朵",
+];
 
 /** After this long a process that stopped by itself is started again. */
 const RESTART_MS = 3000;
@@ -56,6 +82,7 @@ export function people(room) {
  * - `spawn(command, args, options)`: `spawn` of `node:child_process`; tests
  *   pass a stand-in.
  * - `restartMs`: tests shorten the pause before a restart.
+ * - `random`: picks the nickname of a new agent; tests pass a fixed one.
  */
 export function createAISeats({
   commands,
@@ -64,12 +91,21 @@ export function createAISeats({
   token,
   spawn,
   restartMs = RESTART_MS,
+  random = Math.random,
 }) {
   // name -> { kind, room, seat, version, child, restarts }
   const seats = new Map();
 
-  /** The first free name of a kind, such as "Ebony-1". */
+  /**
+   * A free name for a new seat. Our agent gets a nickname at random; when all
+   * of them are taken, and for the other kinds, it is the first free numbered
+   * name, such as "Ebony-1".
+   */
   function freeName(kind) {
+    if (kind === "agent") {
+      const free = AGENT_NAMES.filter((name) => !seats.has(name));
+      if (free.length) return free[Math.floor(random() * free.length)];
+    }
     for (let number = 1; ; number++) {
       const name = `${AI_KINDS[kind]}-${number}`;
       if (!seats.has(name)) return name;

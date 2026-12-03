@@ -175,7 +175,7 @@ export default function Page() {
       {label}
     </button>
   );
-  function tile(t, i, { onClick, active, drawn, match, offered } = {}) {
+  function tile(t, i, { onClick, active, drawn, match, offered, dead } = {}) {
     const label = drawn
       ? tr("Just drawn", "刚摸到") + " · " + tileName(t)
       : match
@@ -194,6 +194,7 @@ export default function Page() {
           drawn && "drawn-tile",
           match && "tile-match",
           offered && "tile-offered",
+          dead && "tile-dead",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -511,6 +512,12 @@ export default function Page() {
                         tile(face, i, {
                           active: !frozen && chosen.includes(i),
                           drawn: !frozen && i === drawnIndex,
+                          // A tile of the suit the viewer gave up is shown
+                          // darker: it has to go and cannot be part of a win.
+                          dead:
+                            shown.players[shownIndex]?.missing != null &&
+                            Math.floor(face / 9) ===
+                              shown.players[shownIndex].missing,
                           onClick:
                             !frozen &&
                             me !== -1 &&

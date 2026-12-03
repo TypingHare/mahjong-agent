@@ -83,8 +83,9 @@ copies of each face.
 - `aiKinds` lists the kinds of AI player the owner of a room may add (`"ebony"`,
   `"agent"`); it is empty when the server has none set up. `room.ai` maps the
   name of each AI player in the room to its kind. An AI player is a member like
-  any other and plays through this same protocol. Its name contains a hyphen,
-  which an account name cannot.
+  any other and plays through this same protocol. Its name contains a hyphen or
+  Chinese characters (our agent gets a nickname such as `张孃孃`), which an
+  account name cannot.
 - When available, `room.sound` contains a round ID and the 24 most recent public
   action cues. Each cue has an increasing `sequence` within the round and a
   `kind` of `draw`, `discard`, `pung`, `kong`, or `win`. Cues contain no tile

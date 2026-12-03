@@ -1351,9 +1351,18 @@ input[type="range"] {
    where the table switches to its tall layout for phones. */
 .table-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(9rem, 20vw, 15rem);
+  /* The first column is as wide as the table itself (the same limits as
+     `.table-scene`), and the pair is centred. So the chat sits next to the
+     table at a fixed distance, also when the window is wider than the table. */
+  grid-template-columns:
+    minmax(0, min(62rem, max(22rem, (100vh - 9.5rem) / 0.75)))
+    clamp(9rem, 20vw, 15rem);
+  grid-template-columns:
+    minmax(0, min(62rem, max(22rem, (100svh - 9.5rem) / 0.75)))
+    clamp(9rem, 20vw, 15rem);
+  justify-content: center;
   align-items: start;
-  gap: 0.9rem;
+  gap: 1.3rem;
 }
 .chat-panel {
   position: relative;
@@ -2224,6 +2233,10 @@ input[type="range"] {
 .table-hand.rack > .tile:hover:enabled {
   background: #fff;
   transform: translateY(-6%);
+}
+/* A tile of the viewer's missing suit: darker, so it is seen at a glance. */
+.table-hand.rack > .tile.tile-dead {
+  filter: brightness(0.6) saturate(0.75);
 }
 .game-board .tile.drawn-tile {
   border: max(1px, 0.28cqw) dashed var(--drawn);

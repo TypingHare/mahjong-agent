@@ -3,7 +3,12 @@ import { mkdtempSync, symlinkSync, rmSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { EventEmitter } from "node:events";
 import { WebSocket } from "ws";
-import { createAISeats, people, readAICommands } from "../lib/ai-seats.js";
+import {
+  AGENT_NAMES,
+  createAISeats,
+  people,
+  readAICommands,
+} from "../lib/ai-seats.js";
 
 /** A stand-in for `spawn`: remembers what was started and never runs it. */
 function fakeSpawn() {
@@ -57,14 +62,16 @@ test("AI seats are added, named, limited, restarted and removed", async () => {
     token: async (name, version) => `token-${name}-${version}`,
     spawn,
     restartMs: 1,
+    // Always the first free nickname, so the test knows the name.
+    random: () => 0,
   });
   expect(seats.kinds).toEqual(["ebony", "agent"]);
   const room = emptyRoom();
   const first = seats.add(room, 2, "ebony");
   const second = seats.add(room, 1, "agent");
-  expect([first, second]).toEqual(["Ebony-1", "Agent-1"]);
-  expect(room.seats).toEqual(["amy", "Agent-1", "Ebony-1", null]);
-  expect(room.ai).toEqual({ "Ebony-1": "ebony", "Agent-1": "agent" });
+  expect([first, second]).toEqual(["Ebony-1", AGENT_NAMES[0]]);
+  expect(room.seats).toEqual(["amy", AGENT_NAMES[0], "Ebony-1", null]);
+  expect(room.ai).toEqual({ "Ebony-1": "ebony", [AGENT_NAMES[0]]: "agent" });
   expect(people(room)).toEqual(["amy"]);
   expect(seats.hasRoom()).toBe(false);
   await settle();
@@ -92,9 +99,9 @@ test("AI seats are added, named, limited, restarted and removed", async () => {
 
   // A removed seat leaves the room, its process is stopped and stays stopped.
   seats.remove(room, "Ebony-1");
-  expect(room.seats).toEqual(["amy", "Agent-1", null, null]);
-  expect(room.members).toEqual(["amy", "Agent-1"]);
-  expect(room.ai).toEqual({ "Agent-1": "agent" });
+  expect(room.seats).toEqual(["amy", AGENT_NAMES[0], null, null]);
+  expect(room.members).toEqual(["amy", AGENT_NAMES[0]]);
+  expect(room.ai).toEqual({ [AGENT_NAMES[0]]: "agent" });
   expect(seats.version("Ebony-1")).toBeUndefined();
   started[2].child.emit("exit", 0);
   await Bun.sleep(20);
@@ -103,7 +110,7 @@ test("AI seats are added, named, limited, restarted and removed", async () => {
   // The freed name is used again.
   expect(seats.add(room, 3, "ebony")).toBe("Ebony-1");
   seats.stopAll();
-  expect(seats.version("Agent-1")).toBeUndefined();
+  expect(seats.version(AGENT_NAMES[0])).toBeUndefined();
 });
 
 test("a saved room gets its AI players back, unless the kind was switched off", async () => {
