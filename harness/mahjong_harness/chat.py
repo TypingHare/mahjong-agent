@@ -30,6 +30,12 @@ it does not depend on the model behaving well:
    messages. It has no reference to the decision harness, and nothing it
    reads or writes goes into a decision prompt.
 
+A person may talk for a whole hand and is answered every time. Only a person
+who pesters (very many lines in a short time, or the same line again and
+again) is told so once, told once more that the agent is getting angry, and
+then ignored until they slow down (decision D-44, `_pestered`). Code decides
+this from the times and texts of the lines; the model is not asked.
+
 Money: every hand has its own limit (`HAND_BUDGET_USD`). When it is used up,
 or the model fails, the agent says fixed sentences, which cost nothing.
 """
@@ -83,6 +89,21 @@ REPLY_DELAY_S = (0.6, 1.5)
 # Replies that may wait at one time. A player who floods the table gets
 # answers only to this many lines; the rest are skipped.
 REPLY_BACKLOG = 4
+# Pestering (decision D-44). A person may talk for a whole hand and gets an
+# answer every time. Only a person who talks very often, or says the same
+# thing again and again, annoys the agent: it says so once, says once more
+# that it is getting angry, and then ignores that person until they slow down.
+# This many lines of one person within `PESTER_WINDOW_S` seconds annoy the
+# agent, and `ANGRY_LINES` make it angry.
+PESTER_WINDOW_S = 20.0
+PESTER_LINES = 5
+ANGRY_LINES = 8
+# The same line this often within `REPEAT_WINDOW_S` seconds does the same.
+REPEAT_WINDOW_S = 60.0
+PESTER_REPEATS = 3
+ANGRY_REPEATS = 5
+# Lines of one person the agent remembers for this count (time and text only).
+PESTER_MEMORY = 40
 # On its own turn the agent says something about its hand with this chance,
 # at most `MUSE_CAP` times in one hand. So there is no fixed rhythm.
 MUSE_CHANCE = 0.15
@@ -123,6 +144,17 @@ CANNED: dict[str, list[str]] = {
         "莫跟我整这些花活，打牌打牌。",
         "你说啥子？我只听得懂麻将。",
         "少来这套，该你出牌了。",
+    ],
+    "pestered_warn": [
+        "你话有点密哦，让我打会儿牌。",
+        "莫催莫催，一句一句来嘛。",
+        "歇口气嘛，我耳朵都起茧了。",
+        "别烦我哈，我在算牌。",
+    ],
+    "pestered_angry": [
+        "再闹我真的要生气了哈。",
+        "再烦我，我就不理你了。",
+        "你再念，我就装听不到了。",
     ],
     "mood_bad": ["这手牌，烂得我想哭。", "啥子烂牌哦，没法打。", "今天手气背得很。"],
     "mood_fair": ["牌嘛，将就打。", "不好不坏，慢慢来。"],
@@ -526,6 +558,10 @@ class ChatAgent(TableTalk):
         self._hand_start_spent = 0.0
         self._calls_running = 0
         self._replies_waiting = 0
+        # For each person: when they spoke lately and what (see `_pestered`),
+        # and how annoyed the agent was at their last line (0, 1 or 2).
+        self._heard: dict[str | None, deque[tuple[float, str]]] = {}
+        self._annoyed: dict[str | None, int] = {}
         self._muses = 0
         self._muse_key: str | None = None
         # True once this seat has remarked on a slow turn in this hand.
@@ -555,16 +591,25 @@ class ChatAgent(TableTalk):
 
         says, hit = self._read_talk(room)
         for sender, text, sequence in says:
+            # Every line is counted, also one that another seat answers, so
+            # that all AI seats at the table judge the person the same way.
+            annoyed = self._pestered(sender, text)
             mine = self._is_mine(game, sender, text, sequence)
             if mine is None:
                 # Another AI seat answers this one.
                 self.stats["left"] += 1
                 continue
-            if self._replies_waiting >= REPLY_BACKLOG:
+            if annoyed == "ignore":
+                self.stats["ignored"] += 1
+                continue
+            # A line that says "stop pestering me" is fixed, so it does not
+            # wait behind the answers the model is still writing.
+            if annoyed is None and self._replies_waiting >= REPLY_BACKLOG:
                 self.stats["skipped"] += 1
                 continue
             self._replies_waiting += 1
-            out.append((0.0, self._reply_writer(game, sender, text, mine, facts)))
+            writer = self._reply_writer(game, sender, text, mine, facts, annoyed)
+            out.append((0.0, writer))
 
         situation, target = self._from_game(game)
         if situation == "slow" and not self._may_tease(game):
@@ -624,6 +669,42 @@ class ChatAgent(TableTalk):
             elif line.get("kind") == "say" and sender not in self.peers:
                 says.append((sender, str(line.get("text", "")), line["sequence"]))
         return says, hit
+
+    def _pestered(self, sender: str | None, text: str) -> str | None:
+        """Note one line of a person and say whether they are pestering.
+
+        Returns None for ordinary talk: the line gets its answer. Returns
+        "warn" for the line that makes the agent annoyed and "angry" for the
+        line that makes it angry: each gets one fixed sentence. Returns
+        "ignore" for further lines while the person keeps going. Once the
+        person slows down, their lines are answered again.
+
+        Only the times and the texts of a person's last lines are used, never
+        the hand, and no model is asked.
+        """
+        now = self.clock()
+        heard = self._heard.setdefault(sender, deque(maxlen=PESTER_MEMORY))
+        words = _squash(text)
+        heard.append((now, words))
+        recent = sum(1 for at, _ in heard if now - at <= PESTER_WINDOW_S)
+        same = sum(
+            1
+            for at, said in heard
+            if words and said == words and now - at <= REPEAT_WINDOW_S
+        )
+        if recent >= ANGRY_LINES or same >= ANGRY_REPEATS:
+            level = 2
+        elif recent >= PESTER_LINES or same >= PESTER_REPEATS:
+            level = 1
+        else:
+            level = 0
+        before = self._annoyed.get(sender, 0)
+        self._annoyed[sender] = level
+        if level == 0:
+            return None
+        if level > before:
+            return "warn" if level == 1 else "angry"
+        return "ignore"
 
     def _team(self, game: dict[str, Any] | None) -> list[str]:
         """Return the AI seats at the table, this one included, in a fixed order."""
@@ -721,15 +802,23 @@ class ChatAgent(TableTalk):
         text: str,
         to_me: bool,
         facts: str,
+        annoyed: str | None = None,
     ) -> Writer:
-        """Answer one line of a person. Knows nothing about the hand."""
+        """Answer one line of a person. Knows nothing about the hand.
+
+        `annoyed` is "warn" or "angry" when the person pesters (`_pestered`):
+        the answer is then a fixed sentence and the model is not asked.
+        """
         who = seat_label(game, self.name, sender)
         steps = steps_from(game, sender, self.name)
         seen = f"在他看来，你坐在他的{SEEN_FROM[steps]}。" if steps else ""
         verdict = classify(text)
         delay = 0.05 if self.eager else self.rng.uniform(*REPLY_DELAY_S)
         fixed = {"long": "too_long", "injected": "injected", "pried": "pried"}
-        if verdict in fixed:
+        if annoyed:
+            line = self.rng.choice(CANNED["pestered_" + annoyed])
+            prompt = None
+        elif verdict in fixed:
             line = self.rng.choice(CANNED[fixed[verdict]])
             prompt = None
         else:
@@ -741,7 +830,10 @@ class ChatAgent(TableTalk):
                 seen=seen,
                 text=quote(text),
             )
-        kind = "reply" if verdict == "ok" else "reply_" + verdict
+        if annoyed:
+            kind = "reply_pestered"
+        else:
+            kind = "reply" if verdict == "ok" else "reply_" + verdict
 
         async def write() -> dict[str, Any] | None:
             try:

@@ -613,6 +613,15 @@ def chat_section(env: dict[str, str]) -> str:
             "真人的每句话至少有一个回应",
         ],
         [
+            "有人刷屏（D-44）",
+            f"同一个人 {chat.PESTER_WINDOW_S:g} 秒内说了 {chat.PESTER_LINES} 句，"
+            f"或者 {chat.REPEAT_WINDOW_S:g} 秒内同一句话说了 {chat.PESTER_REPEATS} 遍："
+            "说一句“别烦我”；"
+            f"到 {chat.ANGRY_LINES} 句或 {chat.ANGRY_REPEATS} 遍：说一句“再烦我要生气了”；"
+            "之后不理他，等他慢下来再回",
+            "固定台词，不问模型；正常聊天不限句数",
+        ],
+        [
             "花费和时间",
             f"每局最多 {env.get('CHAT_HAND_BUDGET_USD') or chat.HAND_BUDGET_USD} 美元；"
             f"一次调用最多等 {chat.CHAT_TIMEOUT_S:g} 秒",

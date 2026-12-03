@@ -13,6 +13,8 @@ import pytest
 
 from mahjong_harness.arena import ArenaClient
 from mahjong_harness.chat import (
+    ANGRY_LINES,
+    ANGRY_REPEATS,
     ASKED_LENGTH,
     BLUFF_CHANCE,
     CANNED,
@@ -20,6 +22,10 @@ from mahjong_harness.chat import (
     LONG_LINE,
     MOOD_ACTS,
     MUSE_CAP,
+    PESTER_LINES,
+    PESTER_REPEATS,
+    PESTER_WINDOW_S,
+    REPEAT_WINDOW_S,
     REPLY_BACKLOG,
     SYSTEM_PROMPT,
     ChatAgent,
@@ -406,15 +412,140 @@ def test_other_agents_and_the_seat_itself_are_not_answered():
 
 
 def test_a_flood_of_lines_is_answered_only_up_to_a_limit():
-    chat, _, _ = agent()
-    talk = [says(index, f"第{index}句") for index in range(1, REPLY_BACKLOG + 4)]
+    chat, _, clock = agent()
+    # Two people talk at once, so that neither of them is pestering (D-44).
+    talk = [
+        says(index, f"第{index}句", "ann" if index % 2 else "bo")
+        for index in range(1, REPLY_BACKLOG + 4)
+    ]
 
     messages = speak(chat, snapshot(2, talk=talk))
 
     assert len(messages) == REPLY_BACKLOG
     assert chat.stats["skipped"] == 3
     # When those are said, new lines are answered again.
+    clock.now += PESTER_WINDOW_S + 1
     assert len(speak(chat, snapshot(3, talk=[*talk, says(99, "还在吗")]))) == 1
+
+
+# ---- a person who pesters the agent (D-44) ----------------------------------
+
+
+def pester(
+    chat: ChatAgent, clock: Clock, count: int, text: str | None = None, gap: float = 1.0
+) -> list[list[dict[str, Any]]]:
+    """Let "ann" say `count` lines, `gap` seconds apart. Return each answer."""
+    answers = []
+    start = chat._seen_talk or 0
+    for index in range(1, count + 1):
+        clock.now += gap
+        line = says(start + index, text or f"第{start + index}句")
+        answers.append(speak(chat, snapshot(start + index + 1, talk=[line])))
+    return answers
+
+
+def test_a_person_may_talk_for_a_whole_hand_and_is_answered_every_time():
+    chat, llm, clock = agent()
+
+    # 30 lines, one every 6 seconds: lively talk, but not pestering.
+    answers = pester(chat, clock, 30, gap=6.0)
+
+    assert all(len(messages) == 1 for messages in answers)
+    assert len(llm.calls) == 30
+    assert chat.stats["reply_pestered"] == 0
+
+
+def test_a_person_who_talks_too_often_is_told_once_then_once_more_then_ignored():
+    chat, llm, clock = agent()
+
+    answers = pester(chat, clock, ANGRY_LINES + 3)
+
+    texts = [messages[0]["text"] if messages else None for messages in answers]
+    # The first lines are ordinary talk and the model answers them.
+    assert texts[: PESTER_LINES - 1] == ["要得要得。"] * (PESTER_LINES - 1)
+    # Then one fixed sentence: stop pestering me.
+    assert texts[PESTER_LINES - 1] in CANNED["pestered_warn"]
+    assert texts[PESTER_LINES : ANGRY_LINES - 1] == [None] * (
+        ANGRY_LINES - PESTER_LINES - 1
+    )
+    # Then one more: I am getting angry. After that the person is ignored.
+    assert texts[ANGRY_LINES - 1] in CANNED["pestered_angry"]
+    assert texts[ANGRY_LINES:] == [None, None, None]
+    # The model was asked only for the ordinary lines.
+    assert len(llm.calls) == PESTER_LINES - 1
+    assert chat.stats["reply_pestered"] == 2
+    assert chat.stats["ignored"] == ANGRY_LINES + 3 - PESTER_LINES - 1
+
+
+def test_a_person_who_slows_down_is_answered_again():
+    chat, llm, clock = agent()
+    pester(chat, clock, ANGRY_LINES)
+    calls = len(llm.calls)
+
+    clock.now += PESTER_WINDOW_S + 1
+    (messages,) = pester(chat, clock, 1)
+
+    assert [message["text"] for message in messages] == ["要得要得。"]
+    assert len(llm.calls) == calls + 1
+
+
+def test_the_same_line_again_and_again_is_pestering_even_when_it_is_slow():
+    chat, llm, clock = agent()
+
+    # One line every 8 seconds is not too often, but it is always the same.
+    answers = pester(chat, clock, ANGRY_REPEATS + 1, text="快点嘛", gap=8.0)
+
+    texts = [messages[0]["text"] if messages else None for messages in answers]
+    assert texts[PESTER_REPEATS - 1] in CANNED["pestered_warn"]
+    assert texts[ANGRY_REPEATS - 1] in CANNED["pestered_angry"]
+    assert texts[ANGRY_REPEATS] is None
+    assert len(llm.calls) == PESTER_REPEATS - 1
+    # The test is only about repeats: all its lines fall into one window.
+    assert REPEAT_WINDOW_S > 8.0 * ANGRY_REPEATS
+
+
+def test_one_person_who_pesters_does_not_silence_the_agent_for_the_others():
+    chat, llm, clock = agent()
+    pester(chat, clock, ANGRY_LINES)
+    calls = len(llm.calls)
+
+    line = says(chat._seen_talk + 1, "你们打得真快", "bo")
+    (message,) = speak(chat, snapshot(50, talk=[line]))
+
+    assert message["text"] == "要得要得。"
+    assert len(llm.calls) == calls + 1
+
+
+def test_the_agents_of_a_table_do_not_all_scold_the_same_person():
+    agents = table_of_agents()
+    scolded = 0
+    for sequence in range(1, ANGRY_LINES + 4):
+        for chat, _ in agents.values():
+            chat.clock.now += 1.0
+            talk = [says(sequence, f"对面的第{sequence}句", "me")]
+            for message in speak(chat, snapshot(sequence + 1, talk=talk)):
+                pestered = CANNED["pestered_warn"] + CANNED["pestered_angry"]
+                scolded += message["text"] in pestered
+    # "对面" is seat bo. It says each of the two sentences once; the two other
+    # seats counted the same lines and stay silent.
+    assert scolded == 2
+    assert agents["bo"][0].stats["reply_pestered"] == 2
+    assert agents["ann"][0].stats["reply_pestered"] == 0
+    assert agents["cy"][0].stats["reply_pestered"] == 0
+
+
+def test_a_sentence_about_pestering_does_not_wait_and_does_not_ask_the_model():
+    chat, llm, clock = agent()
+    # Six lines of one person arrive in one snapshot.
+    talk = [says(index, f"第{index}句") for index in range(1, PESTER_LINES + 2)]
+
+    messages = speak(chat, snapshot(2, talk=talk))
+
+    texts = [message["text"] for message in messages]
+    assert len(texts) == PESTER_LINES
+    assert sum(text in CANNED["pestered_warn"] for text in texts) == 1
+    assert len(llm.calls) == PESTER_LINES - 1
+    assert chat.stats["ignored"] == 1
 
 
 def test_the_agent_talks_about_its_hand_only_on_its_own_turn_and_not_always():
@@ -529,6 +660,8 @@ def test_a_line_to_nobody_is_always_answered_and_the_agents_take_turns():
     for sequence in range(1, 61):
         answered = 0
         for name, (chat, _) in agents.items():
+            # A minute and more between two lines: this is not pestering.
+            chat.clock.now += REPEAT_WINDOW_S + 1
             talk = [says(sequence, "今天天气不错", "me")]
             messages = speak(chat, snapshot(sequence + 1, talk=talk))
             counts[name] += len(messages)
@@ -582,11 +715,13 @@ def test_the_limit_of_one_hand_stops_the_calls_and_a_new_hand_starts_again():
         spent[0] += 0.02
         return answer("要得。")
 
-    chat, llm, _ = agent(
+    chat, llm, clock = agent(
         script=script, hand_budget_usd=0.05, spent=lambda: spent[0], call_cost_usd=0.02
     )
+    # Four different lines: the same line four times would be pestering (D-44).
+    lines = ["打得好", "可以哦", "厉害了", "不错嘛"]
     replies = [
-        speak(chat, snapshot(step, talk=[says(step, "打得好")]))[0]["text"]
+        speak(chat, snapshot(step, talk=[says(step, lines[step - 2])]))[0]["text"]
         for step in range(2, 6)
     ]
 
@@ -596,7 +731,9 @@ def test_the_limit_of_one_hand_stops_the_calls_and_a_new_hand_starts_again():
     assert len(llm.calls) == 2
     assert chat.stats["fixed_budget"] == 2
 
-    chat.on_state(snapshot(1, round_id="r2", talk=[says(5, "打得好")]))
+    # The next hand starts a little later, so the person is not pestering.
+    clock.now += PESTER_WINDOW_S + 1
+    chat.on_state(snapshot(1, round_id="r2", talk=[says(5, "这把看我的")]))
     (message,) = speak(chat, snapshot(2, round_id="r2", talk=[says(6, "再来")]))
     assert message["text"] == "要得。"
 
