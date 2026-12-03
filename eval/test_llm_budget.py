@@ -1,6 +1,7 @@
 """Offline tests. Every provider response is local and every ledger is temporary."""
 
 import asyncio
+import hashlib
 import json
 import os
 import sqlite3
@@ -21,6 +22,43 @@ from mahjong_harness.llm import LLMError, OpenAIClient, Tool
 
 
 class TestBudget(unittest.TestCase):
+    def test_fixed_table_chat_preserves_the_pre_chat_decision_profile(self):
+        from dotenv import dotenv_values
+
+        values = {
+            **dotenv_values(HARNESS / ".env.example"),
+            "OPENAI_API_KEY": "sk-" + "a" * 40,
+            "MODEL": "gpt-5.4-nano",
+            "LEAD_MODEL": "gpt-5.4-mini",
+            "CHAT": "fixed",
+            "CHAT_HAND_BUDGET_USD": "0.05",
+        }
+        path = Path(self.tmp.name) / "worker.env"
+        path.touch()
+        with (
+            patch.dict(
+                os.environ, {"FLEET_MODEL_STUDY": "0", "MAHJONG_HARNESS_ENV": str(path)}
+            ),
+            patch("dotenv.dotenv_values", return_value=values),
+        ):
+            profile = budget.checked_config(HARNESS)[3]
+            legacy = {k: v for k, v in profile.items() if k != "fingerprint"}
+            legacy["settings"] = {
+                k: v
+                for k, v in profile["settings"].items()
+                if k not in {"chat", "chat_hand_budget_usd"}
+            }
+            encoded = json.dumps(legacy, sort_keys=True, separators=(",", ":")).encode()
+            self.assertEqual(
+                profile["fingerprint"], hashlib.sha256(encoded).hexdigest()
+            )
+            for setting, value in [("CHAT", "llm"), ("CHAT_HAND_BUDGET_USD", "0.10")]:
+                with patch.dict(values, {setting: value}):
+                    self.assertNotEqual(
+                        profile["fingerprint"],
+                        budget.checked_config(HARNESS)[3]["fingerprint"],
+                    )
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -28,11 +66,169 @@ class TestBudget(unittest.TestCase):
         self.rate = budget.checked_rate("gpt-5-mini", 0.25, 2)
         self.hold = self.rate.amount(self.rate.context, budget.OUTPUT_LIMIT)
 
-    def rows(self):
-        with closing(sqlite3.connect(self.path)) as conn:
+    def rows(self, path=None):
+        with closing(sqlite3.connect(path or self.path)) as conn:
             return conn.execute(
                 "SELECT endpoint, held, charged FROM requests ORDER BY id"
             ).fetchall()
+
+    def register_profile(self, fingerprint, model, cap):
+        # Only the launcher registers a model. The Python worker is a consumer.
+        with closing(sqlite3.connect(self.path)) as conn, conn:
+            conn.execute(
+                "CREATE TABLE model_study_profiles(fingerprint TEXT PRIMARY KEY, "
+                "model TEXT NOT NULL, cap INTEGER NOT NULL)"
+            )
+            conn.execute(
+                "INSERT INTO model_study_profiles VALUES (?,?,?)",
+                (fingerprint, model, cap),
+            )
+
+    def test_registered_fleet_models_share_original_holds_and_settlements(self):
+        cap = 3 * self.hold
+        original = budget.Ledger(self.path, cap, "original")
+        original_rate = budget.checked_rate("gpt-5.4-nano", 0.25, 2)
+        pending = original.reserve(original_rate, "responses")
+        paid = original.reserve(original_rate, "chat")
+        original.settle(paid, original_rate, 42, 7)
+        profile = {
+            "fingerprint": "additional",
+            "model": self.rate.model,
+            "budgetUsd": cap / budget.USD_UNIT,
+        }
+        self.register_profile("additional", self.rate.model, cap)
+        with (
+            patch.object(budget, "LEDGER", self.path),
+            patch.dict(
+                os.environ,
+                {"FLEET_TEAM_FINGERPRINT": "additional", "FLEET_MODEL_STUDY": "1"},
+            ),
+        ):
+
+            def reserve(i):
+                ledger = budget.friday_ledger(profile) if i % 2 else original
+                rate = self.rate if i % 2 else original_rate
+                try:
+                    return ledger.reserve(rate, "chat"), rate
+                except budget.BudgetError:
+                    return None
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                accepted = [r for r in pool.map(reserve, range(10)) if r is not None]
+            self.assertEqual(len(accepted), 1)
+            updated = budget.friday_ledger(profile)
+            with self.assertRaisesRegex(budget.BudgetError, "another request"):
+                updated.reserve(self.rate, "chat")
+            request_id, rate = accepted[0]
+            updated.settle(request_id, rate, 10, 2)
+            self.assertEqual(len(self.rows()), 3)
+            with original.transaction() as conn:
+                self.assertEqual(
+                    conn.execute("SELECT cap, fingerprint FROM policy").fetchall(),
+                    [(cap, "original")],
+                )
+                self.assertEqual(
+                    conn.execute(
+                        "SELECT charged FROM requests WHERE id=?", (pending,)
+                    ).fetchone(),
+                    (None,),
+                )
+            self.assertEqual(self.rows()[1][2], self.rate.amount(42, 7))
+            self.assertEqual(self.rows()[2][2], self.rate.amount(10, 2))
+        # Even a registry present in a private attempt journal cannot admit a
+        # second fingerprint through the ordinary single-profile constructor.
+        with self.assertRaisesRegex(budget.BudgetError, "different"):
+            budget.Ledger(self.path, cap, "additional")
+
+    def test_friday_worker_requires_preexisting_exact_registration(self):
+        cap = 20 * budget.USD_UNIT
+        profile = {
+            "fingerprint": "additional",
+            "model": self.rate.model,
+            "budgetUsd": 20,
+        }
+        with (
+            patch.object(budget, "LEDGER", self.path),
+            patch.dict(
+                os.environ,
+                {"FLEET_TEAM_FINGERPRINT": "additional", "FLEET_MODEL_STUDY": "1"},
+            ),
+        ):
+            with self.assertRaisesRegex(budget.BudgetError, "existing Friday budget"):
+                budget.friday_ledger(profile)
+            self.assertFalse(self.path.exists())
+            budget.Ledger(self.path, cap, "original")
+            with self.assertRaisesRegex(budget.BudgetError, "not registered"):
+                budget.friday_ledger(profile)
+            self.register_profile("additional", self.rate.model, cap)
+            with self.assertRaisesRegex(budget.BudgetError, "not registered"):
+                budget.friday_ledger({**profile, "model": "another-model"})
+            with self.assertRaisesRegex(budget.BudgetError, "cap"):
+                budget.friday_ledger({**profile, "budgetUsd": 19})
+            with patch.dict(os.environ, {"FLEET_TEAM_FINGERPRINT": "unexpected"}):
+                with self.assertRaisesRegex(budget.BudgetError, "fingerprint"):
+                    budget.friday_ledger(profile)
+                with self.assertRaisesRegex(budget.BudgetError, "not registered"):
+                    budget.friday_ledger({**profile, "fingerprint": "unexpected"})
+            with patch.dict(os.environ, {"FLEET_TEAM_FINGERPRINT": "original"}):
+                with self.assertRaisesRegex(budget.BudgetError, "not registered"):
+                    budget.friday_ledger({**profile, "fingerprint": "original"})
+            with closing(sqlite3.connect(self.path)) as conn, conn:
+                conn.execute("UPDATE model_study_profiles SET cap=?", (cap - 1,))
+            with self.assertRaisesRegex(budget.BudgetError, "not registered"):
+                budget.friday_ledger(profile)
+            self.assertFalse(self.rows())
+
+    def test_legacy_friday_worker_can_create_policy_but_never_admits_a_second_profile(
+        self,
+    ):
+        profile = {"fingerprint": "original", "model": self.rate.model, "budgetUsd": 20}
+        with (
+            patch.object(budget, "LEDGER", self.path),
+            patch.dict(
+                os.environ,
+                {"FLEET_TEAM_FINGERPRINT": "original", "FLEET_MODEL_STUDY": "0"},
+            ),
+        ):
+            budget.friday_ledger(profile)
+            self.register_profile("additional", self.rate.model, 20 * budget.USD_UNIT)
+            with self.assertRaisesRegex(budget.BudgetError, "different"):
+                budget.friday_ledger({**profile, "fingerprint": "additional"})
+            with patch.dict(
+                os.environ, {"FLEET_MODEL_STUDY": "1", "FLEET_SHARE_FRIDAY_BUDGET": "0"}
+            ):
+                with self.assertRaisesRegex(
+                    budget.BudgetError, "require the shared Friday budget"
+                ):
+                    budget.checked_config(self.path.parent)
+
+    def test_fleet_attempts_and_friday_share_cap_after_lost_reply(self):
+        # A Friday seat already dispatched one request whose cost is unknown.
+        budget.Ledger(self.path, 2 * self.hold, "same").reserve(self.rate, "responses")
+
+        def attempt(i):
+            shared = budget.Ledger(self.path, 2 * self.hold, "same")
+            local_file = self.path.with_name(f"attempt-{i}.sqlite")
+            local = budget.Ledger(local_file, self.hold, "same")
+            guard = budget.Guard(budget.SharedAttemptLedger(local, shared))
+            send = AsyncMock(side_effect=ConnectionError("lost reply"))
+            with self.assertRaises((ConnectionError, budget.BudgetError)):
+                asyncio.run(
+                    guard.request("chat", send, self.rate, model=self.rate.model)
+                )
+            with self.assertRaises(budget.BudgetError):
+                guard.check()
+            return send.await_count, self.rows(local_file)[0][2]
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            outcomes = list(pool.map(attempt, range(8)))
+        self.assertCountEqual(outcomes, [(1, None)] + [(0, 0)] * 7)
+        self.assertEqual(
+            self.rows(), [("responses", self.hold, None), ("chat", self.hold, None)]
+        )
+        reopened = budget.Ledger(self.path, 2 * self.hold, "same")
+        with self.assertRaisesRegex(budget.BudgetError, "another request"):
+            reopened.reserve(self.rate, "chat")
 
     def test_competing_connections_cannot_overreserve_and_crash_holds_survive(self):
         def attempt(_):
@@ -113,6 +309,54 @@ class TestBudget(unittest.TestCase):
         self.assertFalse(self.rows())
         with self.assertRaises(budget.BudgetError):
             guard.check()
+
+    def test_terra_worker_uses_scoped_profile_and_meters_actual_text_request(self):
+        from mahjong_harness.fleet_worker import preflight
+
+        env_file = Path(self.tmp.name) / "worker.env"
+        config = (HARNESS / ".env.example").read_text(encoding="utf-8-sig")
+        env_file.write_text(
+            config.replace("OPENAI_API_KEY=\n", "OPENAI_API_KEY=sk-" + "a" * 40 + "\n")
+        )
+        with patch.dict(
+            os.environ,
+            {
+                "MAHJONG_HARNESS_ENV": str(env_file),
+                "FLEET_SHARE_FRIDAY_BUDGET": "1",
+                "FLEET_MODEL_STUDY": budget.TERRA,
+                "FLEET_TEAM_FINGERPRINT": "",
+            },
+        ):
+            worker = preflight("team")
+            _, rate, lead, _ = budget.checked_config(HARNESS)
+        self.assertEqual((worker["model"], worker["leadModel"]), (budget.TERRA,) * 2)
+        self.assertEqual(rate, lead)
+        self.assertEqual(rate.amount(1000, 1000), 6_000_000)
+        guard = budget.Guard(budget.Ledger(self.path, 1_000_000_000, "terra"))
+        chat = AsyncMock(
+            return_value=Obj(
+                usage=Obj(prompt_tokens=123, completion_tokens=20),
+                choices=[Obj(message=Obj(content='{"choice":"a1"}'))],
+            )
+        )
+        sdk = Obj(
+            chat=Obj(completions=Obj(create=chat)), responses=Obj(create=AsyncMock())
+        )
+        client = OpenAIClient("", rate.model, "low", sdk=guard.sdk(sdk, rate))
+        asyncio.run(client.complete("system", "json", 1))
+        self.assertEqual(chat.call_args.kwargs["model"], budget.TERRA)
+        self.assertEqual(
+            chat.call_args.kwargs["extra_body"]["prompt_cache_options"],
+            {"mode": "explicit"},
+        )
+        self.assertEqual(self.rows()[0][2], rate.amount(123, 20))
+        self.assertLess(
+            self.rows()[0][1], rate.amount(rate.context, budget.OUTPUT_LIMIT)
+        )
+        with self.assertRaises(LLMError):
+            asyncio.run(client.complete("system", "牌" * rate.context, 1))
+        self.assertEqual(chat.await_count, 1)
+        self.assertEqual(len(self.rows()), 1)
 
     def test_cancellation_resolution_and_absent_usage_keep_entire_hold(self):
         ledger = budget.Ledger(self.path, 3 * self.hold, "same")

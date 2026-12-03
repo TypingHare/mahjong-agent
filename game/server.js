@@ -19,6 +19,7 @@ import * as battle from "./lib/engine.js";
 import { playerView } from "./lib/player-view.js";
 import { roundRecord } from "./lib/round-record.js";
 import { createAISeats, people, readAICommands } from "./lib/ai-seats.js";
+import { ActionReceipts, validActionId } from "./lib/action-receipts.js";
 
 function number(key, max) {
   const v = process.env[key];
@@ -64,9 +65,16 @@ function save(path, data) {
 const users = new Map(Object.entries(load(".data/users.json", {}))),
   rooms = load(".data/rooms.json", []),
   sockets = new Map();
+const receipts = new ActionReceipts();
 const records = readdirSync(".data/games")
   .filter((f) => f.endsWith(".json"))
-  .map((f) => load(".data/games/" + f).record);
+  .map((f) => {
+    const { game, record } = load(".data/games/" + f);
+    for (const d of game?.decisions ?? []) receipts.remember(game, d);
+    return record;
+  });
+for (const room of rooms)
+  for (const d of room.game?.decisions ?? []) receipts.remember(room.game, d);
 // Publish the account only after its new credentials have been saved.
 function saveUser(name, entry) {
   save(".data/users.json", { ...Object.fromEntries(users), [name]: entry });
@@ -170,6 +178,7 @@ function talk(r, n, line) {
 }
 function command(n, m) {
   const r = own(n);
+  let receiptGame, receiptDecision;
   switch (m.action) {
     case "say": {
       // One short line of visible characters. Control characters become
@@ -279,7 +288,15 @@ function command(n, m) {
       deadline(r);
       break;
     }
-    default:
+    default: {
+      if (m.actionId !== undefined) {
+        check(validActionId(m.actionId));
+        const confirmed = receipts.lookup(n, m.actionId, m);
+        if (confirmed) {
+          send(n, { type: "receipt", ...confirmed });
+          return;
+        }
+      }
       check(r?.game);
       advance(r, () => {
         battle.act(
@@ -289,6 +306,11 @@ function command(n, m) {
         );
         // An optional client correlation ID ties one accepted retry to the archive.
         const accepted = r.game.decisions.at(-1);
+        if (m.actionId !== undefined) {
+          accepted.actionId = m.actionId;
+          receiptGame = r.game;
+          receiptDecision = accepted;
+        }
         if (
           typeof m.attemptId === "string" &&
           m.attemptId.length <= 128 &&
@@ -296,8 +318,13 @@ function command(n, m) {
         )
           accepted.attemptId = m.attemptId;
       });
+    }
   }
   persist();
+  if (receiptDecision) {
+    const receipt = receipts.remember(receiptGame, receiptDecision);
+    send(n, { type: "receipt", ...receipt });
+  }
   broadcast();
 }
 function roundSound(game) {
@@ -444,6 +471,12 @@ const server = http.createServer(
     let admitted = false;
     try {
       const n = await identity(req);
+      if (path.startsWith("/auth/action-receipt/") && req.method === "GET") {
+        if (!n) return res.writeHead(401).end();
+        const id = path.slice("/auth/action-receipt/".length);
+        if (!validActionId(id)) return res.writeHead(400).end();
+        return res.end(JSON.stringify({ receipt: receipts.lookup(n, id) }));
+      }
       if (path === "/auth/me" && req.method === "GET")
         return res.end(JSON.stringify({ name: n || null }));
       check(

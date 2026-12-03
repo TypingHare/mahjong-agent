@@ -44,7 +44,10 @@ export function totalChart(result) {
     escapeXml(content) +
     "</text>";
   const title =
-    result.mode === "mixed" ? "Four-player table" : "Fixed-opponent benchmark";
+    result.title ??
+    (result.mode === "mixed"
+      ? "Four-player table"
+      : "Fixed-opponent benchmark");
   const matchup =
     result.mode === "mixed"
       ? "Four different policies share each table"

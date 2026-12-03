@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { optionalJSON } from "../benchmark.mjs";
 const require = createRequire(
   new URL("../../game/package.json", import.meta.url),
 );
@@ -16,13 +17,25 @@ const root = new URL("../runs/friday-demo/", import.meta.url);
 const dashboard = process.argv[2]
   ? pathToFileURL(resolve(process.argv[2]))
   : new URL("index.html", root);
-const fixed = JSON.parse(
-  await readFile(new URL("fixed/results.json", root), "utf8"),
+const assets = new URL(".", dashboard);
+const leaderboard = await optionalJSON(
+  fileURLToPath(new URL("fixed/leaderboard.json", assets)),
 );
-assert.equal(fixed.expectedPlayers, 5);
+const fixed =
+  leaderboard ??
+  JSON.parse(await readFile(new URL("fixed/results.json", assets), "utf8"));
+const comparisons = await optionalJSON(
+  fileURLToPath(new URL("agreement/models.json", assets)),
+);
+const modelIds = comparisons
+  ? ["team-two-gpt-5-4-mini", "team-two-gpt-6-1-terra"]
+  : [];
+assert.equal(fixed.expectedPlayers, 5 + modelIds.length);
 assert.deepEqual(fixed.players.map((p) => p.id).sort(), [
   "ebony",
   "joaquin",
+  ...(leaderboard ? ["team-two"] : []),
+  ...modelIds,
   "tog",
   "tog-clear-first",
 ]);
@@ -77,19 +90,52 @@ try {
     assert.equal(
       await page.locator("#fixed > small").textContent(),
       fixed.players.filter((p) => p.verified === 100).length +
-        "/5 players complete",
+        "/" +
+        fixed.expectedPlayers +
+        " players complete",
     );
-    assert.match(
-      await page.locator("#agreement").textContent(),
-      /0\/100 rounds verified.*Awaiting official team LLM/,
-    );
+    if (comparisons) {
+      assert.equal(
+        await page.locator("#agreement small").first().textContent(),
+        "300/300 rounds verified",
+      );
+      const rows = await page.locator("#agreement tbody tr").allTextContents();
+      assert.equal(rows.length, 3);
+      for (const m of comparisons.models) {
+        const cells = [
+          m.summary.all,
+          m.summary.bySource.fleet,
+          m.summary.bySource.fixed,
+        ];
+        assert.ok(
+          rows.includes(
+            m.label +
+              cells
+                .map(
+                  (c) =>
+                    c.percent.toFixed(1) +
+                    "% (" +
+                    c.matches +
+                    "/" +
+                    c.total +
+                    ")",
+                )
+                .join(""),
+          ),
+        );
+      }
+    } else
+      assert.match(
+        await page.locator("#agreement").textContent(),
+        /0\/100 rounds verified.*Awaiting (the )?official/,
+      );
     assert.match(await page.locator("#mixed small").textContent(), /0\/100/);
     const rows = await page
       .locator("#fixed table")
       .first()
       .locator("tbody tr")
       .allTextContents();
-    assert.equal(rows.length, 5);
+    assert.equal(rows.length, fixed.expectedPlayers);
     assert.ok(
       rows.some((s) =>
         s.includes("To-G · Normal100/100" + signed(variants[0].totalScore)),
@@ -102,7 +148,29 @@ try {
         ),
       ),
     );
-    assert.ok(rows.some((s) => s.includes("Team LLM harness0/100Pending")));
+    const paid = fixed.players.find((p) => p.id === "team-two");
+    assert.ok(
+      rows.includes(
+        paid
+          ? paid.label +
+              paid.verified +
+              "/100" +
+              (paid.totalScore === null ? "Pending" : signed(paid.totalScore))
+          : "Team LLM harness0/100Pending",
+      ),
+    );
+    if (leaderboard && !comparisons)
+      assert.ok(
+        await page
+          .locator("#fixed")
+          .textContent()
+          .then((s) =>
+            s.includes(
+              leaderboard.teamCoverage.continuation +
+                " additional verified rounds",
+            ),
+          ),
+      );
     assert.deepEqual(
       await page
         .locator(".tog-compare tbody tr")
@@ -174,9 +242,18 @@ try {
     const overlaps = (a, b) =>
       a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
     assert.ok(plot["Missing-suit penalty rounds"] && plot["Total net points"]);
-    for (const p of variants) {
+    for (const p of [
+      ...variants,
+      ...(paid?.totalScore != null ? [paid] : []),
+      ...fixed.players.filter((p) => modelIds.includes(p.id)),
+    ]) {
       const label = plot.nodes.find((n) => n.text === p.label);
-      const score = plot.nodes.find((n) => n.text === signed(p.totalScore));
+      const score = plot.nodes.find(
+        (n) =>
+          n.text === signed(p.totalScore) &&
+          label &&
+          Math.abs(n.y - label.y) < 10,
+      );
       assert.ok(label && score && Math.abs(label.y - score.y) < 10);
       const pigs = plot.nodes.find(
         (n) =>
@@ -203,16 +280,22 @@ try {
       assert.equal(new URL(page.url()).hash, "#" + id);
     }
     for (const [id, file, source] of [
-      ["fixed", "fixed-points.svg", "fixed/totals.svg"],
+      [
+        "fixed",
+        "fixed-points.svg",
+        leaderboard ? "fixed/leaderboard.svg" : "fixed/totals.svg",
+      ],
       [
         "agreement",
-        "qa-simple-eight-round-agreement.svg",
-        "qa/agreement/agreement.svg",
+        comparisons
+          ? "model-agreement.svg"
+          : "qa-simple-eight-round-agreement.svg",
+        comparisons ? "agreement/models.svg" : "qa/agreement/agreement.svg",
       ],
       ["mixed", "qa-l2-four-round-table.svg", "qa/mixed/totals.svg"],
     ]) {
       const section = page.locator("#" + id);
-      if (id !== "fixed") {
+      if (id === "mixed" || (id === "agreement" && !comparisons)) {
         const details = section.locator("details");
         assert.equal(await details.evaluate((el) => el.open), false);
         assert.match(
@@ -243,7 +326,7 @@ try {
       ]);
       assert.equal(download.suggestedFilename(), file);
       const svg = await readFile(await download.path());
-      assert.deepEqual(svg, await readFile(new URL(source, root)));
+      assert.deepEqual(svg, await readFile(new URL(source, assets)));
       assert.doesNotMatch(svg.toString("utf8"), /\p{Script=Han}/u);
     }
     assert.equal(

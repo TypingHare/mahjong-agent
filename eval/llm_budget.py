@@ -22,12 +22,16 @@ LEDGER = EVAL / "runs" / "friday-demo" / "paid-budget.sqlite"
 USD_UNIT = 1_000_000_000
 MAX_USD = 20
 OUTPUT_LIMIT = 2048
+TERRA = "gpt-6.1-terra"
+TERRA_INPUT_LIMIT = 65_536
 
-# Standard text pricing and context windows from the OpenAI model pages.
+# Standard text pricing and input limits from the OpenAI model pages.
 # https://developers.openai.com/api/docs/models/ (select the exact model).
-# Reserve a full context even for a tool follow-up referencing a prior response.
+# Reserve a full context for models with stateful tool follow-ups. The Terra
+# fleet sends fresh text-only prompts bounded locally before each request.
 # No provider-hosted tools are used. The arena's win_chance runs locally.
 MODELS = {
+    TERRA: (None, TERRA_INPUT_LIMIT, 1.00, 5.00),
     "gpt-5-mini": ("2025-08-07", 400_000, 0.25, 2.00),
     "gpt-5-nano": ("2025-08-07", 400_000, 0.05, 0.40),
     "gpt-5.4-mini": ("2026-03-17", 400_000, 0.75, 4.50),
@@ -58,7 +62,7 @@ class Rate:
 
 def checked_rate(model, input_price, output_price):
     for alias, (date, context, min_input, min_output) in MODELS.items():
-        snapshot = f"{alias}-{date}"
+        snapshot = f"{alias}-{date}" if date else alias
         if model in (alias, snapshot):
             if input_price < min_input or output_price < min_output:
                 raise BudgetError(
@@ -73,6 +77,8 @@ def checked_rate(model, input_price, output_price):
 
 
 def checked_config(harness_path):
+    if model_study_enabled() and os.environ.get("FLEET_SHARE_FRIDAY_BUDGET") != "1":
+        raise BudgetError("Model-study workers require the shared Friday budget")
     harness_path = Path(harness_path).resolve()
     env_path = Path(os.environ.get("MAHJONG_HARNESS_ENV") or harness_path / ".env")
     if not env_path.is_file() or env_path.name.endswith(".example"):
@@ -84,6 +90,14 @@ def checked_config(harness_path):
     from mahjong_harness.config import load_config
 
     env = dotenv_values(env_path, interpolate=False, encoding="utf-8-sig")
+    if os.environ.get("FLEET_MODEL_STUDY") == TERRA:
+        # Both model roles in both workers inherit the benchmark profile. Keep
+        # the private key, timeouts, reasoning effort and budget in the local file.
+        _, _, input_price, output_price = MODELS[TERRA]
+        for prefix in ("", "LEAD_"):
+            env[prefix + "MODEL"] = TERRA
+            env[prefix + "INPUT_PRICE_USD_PER_MTOK"] = str(input_price)
+            env[prefix + "OUTPUT_PRICE_USD_PER_MTOK"] = str(output_price)
     key = env.get("OPENAI_API_KEY") or ""
     if not re.fullmatch(r"sk-[A-Za-z0-9_-]{20,}", key) or re.search(
         r"placeholder|example|replace|changeme|not.?real|your.?key|dummy|xxxxx",
@@ -117,7 +131,20 @@ def checked_config(harness_path):
         "inputLimits": [cheap.context, lead.context],
         "serviceTier": "default",
     }
-    encoded = json.dumps(profile, sort_keys=True, separators=(",", ":")).encode()
+    identity = profile
+    # The original benchmark predates paid table chat. Fixed chat at its
+    # default limit is equivalent to that profile and sends no chat requests.
+    # All decision settings and any non-default chat profile stay fingerprinted.
+    if settings.get("chat") == "fixed" and settings.get("chat_hand_budget_usd") == 0.05:
+        identity = {
+            **profile,
+            "settings": {
+                k: v
+                for k, v in settings.items()
+                if k not in {"chat", "chat_hand_budget_usd"}
+            },
+        }
+    encoded = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
     profile["fingerprint"] = hashlib.sha256(encoded).hexdigest()
     return config, cheap, lead, profile
 
@@ -125,13 +152,38 @@ def checked_config(harness_path):
 class Ledger:
     """All processes reserve before contacting the provider; only confirmed usage releases funds."""
 
-    def __init__(self, path, cap, fingerprint):
+    def __init__(self, path, cap, fingerprint, *, registered_model=None):
         self.path = Path(path)
         self.cap = cap
         if not 0 < cap <= MAX_USD * USD_UNIT:
             raise BudgetError("Shared budget must be above zero and at most $20")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        # A registered fleet worker must open the existing Friday database. A
+        # typo, deletion or interrupted registration must never create a new cap.
+        self.existing_only = registered_model is not None
+        if not self.existing_only:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.transaction() as db:
+            if self.existing_only:
+                policy = db.execute(
+                    "SELECT cap, fingerprint FROM policy WHERE id=1"
+                ).fetchone()
+                if not policy or not policy[1] or policy[0] != cap:
+                    raise BudgetError(
+                        "Profile cap differs from the original Friday policy"
+                    )
+                registry = db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='model_study_profiles'"
+                ).fetchone()
+                if registry:
+                    registration = db.execute(
+                        "SELECT model, cap FROM model_study_profiles WHERE fingerprint=?",
+                        (fingerprint,),
+                    ).fetchone()
+                    if registration == (registered_model, cap):
+                        return
+                raise BudgetError(
+                    "Model profile is not registered for the Friday budget"
+                )
             db.execute(
                 "CREATE TABLE IF NOT EXISTS policy (id INTEGER PRIMARY KEY CHECK(id=1), cap INTEGER, fingerprint TEXT)"
             )
@@ -151,7 +203,15 @@ class Ledger:
 
     @contextmanager
     def transaction(self):
-        with closing(sqlite3.connect(self.path, timeout=30)) as db, db:
+        path = (
+            self.path.resolve().as_uri() + "?mode=rw"
+            if self.existing_only
+            else self.path
+        )
+        with (
+            closing(sqlite3.connect(path, timeout=30, uri=self.existing_only)) as db,
+            db,
+        ):
             db.execute("PRAGMA synchronous=FULL")
             db.execute("BEGIN IMMEDIATE")
             yield db
@@ -191,6 +251,64 @@ class Ledger:
             )
             if cursor.rowcount != 1:
                 raise BudgetError("Could not reconcile the paid request")
+
+    def cancel_unsent(self, request_id):
+        """Record zero usage when admission failed before the provider call."""
+        with self.transaction() as db:
+            cursor = db.execute(
+                """UPDATE requests SET charged=0, input_tokens=0, output_tokens=0
+                WHERE id=? AND charged IS NULL""",
+                (request_id,),
+            )
+            if cursor.rowcount != 1:
+                raise BudgetError("Could not cancel the unsent reservation")
+
+
+def model_study_enabled():
+    setting = os.environ.get("FLEET_MODEL_STUDY", "0")
+    if setting not in {"0", "1", TERRA}:
+        raise BudgetError("Unknown FLEET_MODEL_STUDY profile")
+    return setting != "0"
+
+
+def friday_ledger(profile):
+    cap = int(Decimal(str(profile["budgetUsd"])) * USD_UNIT)
+    if model_study_enabled():
+        expected = os.environ.get("FLEET_TEAM_FINGERPRINT")
+        if not expected or expected != profile["fingerprint"]:
+            raise BudgetError(
+                "Friday worker configuration differs from its expected fingerprint"
+            )
+        try:
+            return Ledger(LEDGER, cap, expected, registered_model=profile["model"])
+        except sqlite3.OperationalError as error:
+            raise BudgetError(
+                "Cannot verify the existing Friday budget and its model registry"
+            ) from error
+    return Ledger(LEDGER, cap, profile["fingerprint"])
+
+
+class SharedAttemptLedger:
+    """Apply the fleet's attempt limit and the Friday budget to one physical call."""
+
+    def __init__(self, attempt, shared):
+        self.attempt = attempt
+        self.shared = shared
+
+    def reserve(self, rate, endpoint):
+        local_id = self.attempt.reserve(rate, endpoint)
+        try:
+            shared_id = self.shared.reserve(rate, endpoint)
+        except Exception:
+            # Guard cannot dispatch until we return both reservations.
+            self.attempt.cancel_unsent(local_id)
+            raise
+        return local_id, shared_id
+
+    def settle(self, ids, rate, input_tokens, output_tokens):
+        local_id, shared_id = ids
+        self.attempt.settle(local_id, rate, input_tokens, output_tokens)
+        self.shared.settle(shared_id, rate, input_tokens, output_tokens)
 
 
 class Guard:
@@ -240,6 +358,33 @@ class Guard:
             cap_key = (
                 "max_completion_tokens" if endpoint == "chat" else "max_output_tokens"
             )
+            if rate.model == TERRA:
+                # Text tokens cannot outnumber UTF-8 bytes. Allow another 4096
+                # tokens for framing so every authorized request fits the short
+                # context price and the same per-worker reservation.
+                messages = options.get("messages", [])
+                if not (
+                    endpoint == "chat"
+                    and isinstance(messages, list)
+                    and len(messages) == 2
+                    and all(
+                        isinstance(m, dict)
+                        and m.keys() == {"role", "content"}
+                        and m["role"] == role
+                        and isinstance(m["content"], str)
+                        for m, role in zip(messages, ("system", "user"))
+                    )
+                    and options.get("response_format") == {"type": "json_object"}
+                ):
+                    raise BudgetError(
+                        "Terra requires a bounded, text-only fleet prompt"
+                    )
+                bound = len(json.dumps(messages, ensure_ascii=False).encode()) + 4096
+                if bound > rate.context:
+                    raise BudgetError("Terra prompt exceeds the benchmark input limit")
+                rate = replace(rate, context=bound)
+                # No cache breakpoints means all input uses standard text pricing.
+                options["extra_body"] = {"prompt_cache_options": {"mode": "explicit"}}
             request_id = self.ledger.reserve(rate, endpoint)
             response = await send(
                 **options, **{cap_key: OUTPUT_LIMIT}, service_tier="default"
@@ -291,8 +436,7 @@ def create_paid_setup(harness_path):
     from mahjong_harness.llm import OpenAIClient
     from openai import AsyncOpenAI, DefaultAsyncHttpxClient
 
-    cap = int(Decimal(str(profile["budgetUsd"])) * USD_UNIT)
-    guard = Guard(Ledger(LEDGER, cap, profile["fingerprint"]))
+    guard = Guard(friday_ledger(profile))
     # The factory consumes the inexpensive and lead roles in that order. Each
     # role may have a different conservative price even with the same model.
     rates = iter([cheap, lead])

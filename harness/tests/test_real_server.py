@@ -5,6 +5,7 @@ baseline bots through the real login and WebSocket. Skipped when Bun, the
 server code or its installed packages are missing.
 """
 
+import json
 import re
 import shutil
 import subprocess
@@ -14,6 +15,47 @@ import pytest
 
 from mahjong_harness.local_engine import find_game_dir
 from tests.support import WORKSPACE_ROOT
+
+
+def test_team_harness_and_three_ebony_seats_finish_and_replay_two_hands(tmp_path):
+    game = find_game_dir()
+    if shutil.which("bun") is None or shutil.which("node") is None:
+        pytest.skip("the live match needs Bun and Node.js")
+    if game is None or not (game / "node_modules").is_dir():
+        pytest.skip("the game server needs its installed packages")
+    log = tmp_path / "bots.log"
+    log.write_text("server rejected an older run's move\n", encoding="utf-8")
+    archive = tmp_path / "archive"
+    done = subprocess.run(
+        [
+            sys.executable,
+            "tools/ebony_match.py",
+            "--decider",
+            "L1",
+            "--hands",
+            "2",
+            "--verify",
+            "--save",
+            str(archive),
+            "--bot-log",
+            str(log),
+        ],
+        cwd=WORKSPACE_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "Verified 2 live archives" in done.stdout
+    output = log.read_text(encoding="utf-8")
+    assert output.count("--- launch ") == 1
+    assert output.count("--- launcher left with code 0") == 1
+    # All child processes finish their own settlement handling before cleanup.
+    for bot in ("Ebony1", "Ebony2", "Ebony3"):
+        assert output.count(f"{bot}: score=") == 2
+    saved = [json.loads(p.read_text(encoding="utf-8")) for p in archive.glob("*.json")]
+    assert len({hand["game"]["id"] for hand in saved}) == 2
+    assert len({hand["record"]["id"] for hand in saved}) == 1
 
 
 def test_bots_play_a_hand_on_the_real_server():

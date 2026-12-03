@@ -1,0 +1,7595 @@
+{
+  "trialId": "benchmark-afe835e5-cd9c-4443-ae9c-56c702e82478",
+  "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+  "baseline": false,
+  "manifest": {
+    "trialId": "benchmark-afe835e5-cd9c-4443-ae9c-56c702e82478",
+    "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+    "rulesVersion": "sichuan-blood-battle-3",
+    "suiteId": "a10d67519d57fe6f5c6dbce154e45eba0c7ffd352a0ac9c7ae9cf3ff55541f5a",
+    "matchIndex": 13,
+    "roundIndex": 2,
+    "configuration": "rules-only-nano-clear-first",
+    "candidateId": "rules-only-nano-clear-first",
+    "baseline": false,
+    "revision": "6c9ded4daaa03d3b5b0b3356e1fcfb35bb48c19dba2466540d970cb43228b38f",
+    "candidate": {
+      "seat": 3,
+      "account": "Seat3"
+    },
+    "opponents": [
+      {
+        "seat": 0,
+        "account": "Seat0",
+        "version": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      },
+      {
+        "seat": 1,
+        "account": "Seat1",
+        "version": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      },
+      {
+        "seat": 2,
+        "account": "Seat2",
+        "version": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      }
+    ],
+    "seed": "c2a4285343d286c9df553912acf280b5279c107899e896f6397eb5301105aa5f",
+    "dealer": 1,
+    "seatRotation": 3,
+    "model": "gpt-5.4-nano-2026-03-17",
+    "promptRevision": "rules-only-v1",
+    "settings": {
+      "modelCallsPerDecision": "0 if clearing, otherwise 1",
+      "reasoningEffort": "low",
+      "callTimeoutMs": 45000,
+      "gameCapUsd": 1,
+      "sharedFridayCapUsd": 20,
+      "maxOutputTokens": 2048,
+      "invalidOutput": "hash-of-visible-prompt",
+      "clearMissingSuitFirst": true,
+      "baseRevision": "224a8f43dc0eb4abdd234ad30b80bc4bcb9b63e30a8a69c11e57a945d410bb53"
+    },
+    "limits": {
+      "decisionMs": 60000,
+      "costUsd": null
+    },
+    "participants": [
+      {
+        "seat": 0,
+        "id": "simple",
+        "revision": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      },
+      {
+        "seat": 1,
+        "id": "simple",
+        "revision": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      },
+      {
+        "seat": 2,
+        "id": "simple",
+        "revision": "d7c40128139f8b5107e59f8c43aa6b36e3c63c62c2500421b30d195e54301599"
+      },
+      {
+        "seat": 3,
+        "id": "rules-only-nano-clear-first",
+        "revision": "6c9ded4daaa03d3b5b0b3356e1fcfb35bb48c19dba2466540d970cb43228b38f"
+      }
+    ]
+  },
+  "completed": true,
+  "endReason": "wall",
+  "seats": [
+    {
+      "seat": 0,
+      "account": "Seat0",
+      "candidate": false,
+      "score": 3,
+      "ledgerScore": 3,
+      "firstPlace": true,
+      "wins": 0,
+      "winType": null,
+      "pungs": 0,
+      "exposedKongs": 0,
+      "concealedKongs": 0,
+      "addedKongs": 0,
+      "dealIns": 0,
+      "dealInPayments": 0,
+      "robbedKongs": 0,
+      "robPayments": 0
+    },
+    {
+      "seat": 1,
+      "account": "Seat1",
+      "candidate": false,
+      "score": -1,
+      "ledgerScore": -1,
+      "firstPlace": false,
+      "wins": 0,
+      "winType": null,
+      "pungs": 0,
+      "exposedKongs": 0,
+      "concealedKongs": 0,
+      "addedKongs": 0,
+      "dealIns": 0,
+      "dealInPayments": 0,
+      "robbedKongs": 0,
+      "robPayments": 0
+    },
+    {
+      "seat": 2,
+      "account": "Seat2",
+      "candidate": false,
+      "score": -1,
+      "ledgerScore": -1,
+      "firstPlace": false,
+      "wins": 0,
+      "winType": null,
+      "pungs": 0,
+      "exposedKongs": 0,
+      "concealedKongs": 0,
+      "addedKongs": 0,
+      "dealIns": 0,
+      "dealInPayments": 0,
+      "robbedKongs": 0,
+      "robPayments": 0
+    },
+    {
+      "seat": 3,
+      "account": "Seat3",
+      "candidate": true,
+      "score": -1,
+      "ledgerScore": -1,
+      "firstPlace": false,
+      "wins": 0,
+      "winType": null,
+      "pungs": 1,
+      "exposedKongs": 0,
+      "concealedKongs": 1,
+      "addedKongs": 1,
+      "dealIns": 0,
+      "dealInPayments": 0,
+      "robbedKongs": 0,
+      "robPayments": 0
+    }
+  ],
+  "ledgerVerified": true,
+  "ledgerError": null,
+  "replay": {
+    "supported": true,
+    "verified": true,
+    "error": null
+  },
+  "decisions": [
+    {
+      "index": 4,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/0",
+      "move": {
+        "action": "exchange",
+        "tiles": [
+          1,
+          3,
+          4
+        ]
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "exchange",
+          "turn": 1,
+          "remaining": 55,
+          "drawn": null,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": null,
+          "legalDiscards": [],
+          "options": [
+            "exchange"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 14
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "hand": [
+                1,
+                3,
+                4,
+                6,
+                7,
+                7,
+                8,
+                14,
+                18,
+                18,
+                24,
+                25,
+                25
+              ],
+              "count": 13
+            }
+          ]
+        },
+        "events": []
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/0",
+          "attemptId": "1",
+          "startedAt": 1796324745523,
+          "deadlineAt": 1796324805523,
+          "submittedAt": 1796324753092,
+          "respondedAt": 1796324753092,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "exchange",
+              "tiles": [
+                1,
+                3,
+                4
+              ]
+            }
+          },
+          "usage": {
+            "inputTokens": 1259,
+            "outputTokens": 1061,
+            "costUsd": 0.00157805
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "15b701e2-79e8-4962-8052-5d2076924c7e",
+          "receipt": {
+            "actionId": "15b701e2-79e8-4962-8052-5d2076924c7e",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/0",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 7569,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "exchange",
+      "review": null
+    },
+    {
+      "index": 8,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/1",
+      "move": {
+        "action": "missing",
+        "missing": 1
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "missing",
+          "turn": 1,
+          "remaining": 55,
+          "drawn": null,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [],
+          "options": [
+            "missing"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 14
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": null,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                14,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25
+              ],
+              "count": 13
+            }
+          ]
+        },
+        "events": []
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/1",
+          "attemptId": "1",
+          "startedAt": 1796324753093,
+          "deadlineAt": 1796324813093,
+          "submittedAt": 1796324756408,
+          "respondedAt": 1796324756408,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 1,
+            "move": {
+              "action": "missing",
+              "missing": 1
+            }
+          },
+          "usage": {
+            "inputTokens": 906,
+            "outputTokens": 295,
+            "costUsd": 0.00054995
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "1ee8b676-8e3f-4fd2-ba04-ecaf7ffdde13",
+          "receipt": {
+            "actionId": "1ee8b676-8e3f-4fd2-ba04-ecaf7ffdde13",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/1",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 3315,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "missing",
+      "review": null
+    },
+    {
+      "index": 11,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/4",
+      "move": {
+        "action": "discard",
+        "tile": 14
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 53,
+          "drawn": 17,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            14,
+            17,
+            18,
+            18,
+            19,
+            24,
+            24,
+            25,
+            25,
+            25
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                6
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                19
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [],
+              "melds": [],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                14,
+                17,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25
+              ],
+              "count": 14
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/4",
+          "attemptId": "1",
+          "startedAt": 1796324756408,
+          "deadlineAt": 1796324816408,
+          "submittedAt": 1796324756413,
+          "respondedAt": 1796324756413,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 14
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "a2416e8e-7eb9-40ce-ae64-ac2bc0048633",
+          "receipt": {
+            "actionId": "a2416e8e-7eb9-40ce-ae64-ac2bc0048633",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/4",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 5,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 17,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/10",
+      "move": {
+        "action": "discard",
+        "tile": 9
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 49,
+          "drawn": 9,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            9,
+            17,
+            18,
+            18,
+            19,
+            24,
+            24,
+            25,
+            25,
+            25
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                16
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                6,
+                9
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                19,
+                0
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                14
+              ],
+              "melds": [],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                9,
+                17,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25
+              ],
+              "count": 14
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/10",
+          "attemptId": "1",
+          "startedAt": 1796324756414,
+          "deadlineAt": 1796324816414,
+          "submittedAt": 1796324756417,
+          "respondedAt": 1796324756417,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 9
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "ce7d782a-da0e-4a0c-b104-7e66cc12d8fd",
+          "receipt": {
+            "actionId": "ce7d782a-da0e-4a0c-b104-7e66cc12d8fd",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/10",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 3,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 22,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/15",
+      "move": {
+        "action": "discard",
+        "tile": 16
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 45,
+          "drawn": 16,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            16,
+            17,
+            18,
+            18,
+            19,
+            24,
+            24,
+            25,
+            25,
+            25
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                16,
+                9
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                14,
+                9
+              ],
+              "melds": [],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                16,
+                17,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25
+              ],
+              "count": 14
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/15",
+          "attemptId": "1",
+          "startedAt": 1796324756418,
+          "deadlineAt": 1796324816418,
+          "submittedAt": 1796324756421,
+          "respondedAt": 1796324756421,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 16
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "1e74139f-734e-4161-9ade-eb14354d9f74",
+          "receipt": {
+            "actionId": "1e74139f-734e-4161-9ade-eb14354d9f74",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/15",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 3,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 28,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/21",
+      "move": {
+        "action": "discard",
+        "tile": 17
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 41,
+          "drawn": 1,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            6,
+            7,
+            7,
+            8,
+            17,
+            18,
+            18,
+            19,
+            24,
+            24,
+            25,
+            25,
+            25
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16
+              ],
+              "melds": [],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                17,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25
+              ],
+              "count": 14
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/21",
+          "attemptId": "1",
+          "startedAt": 1796324756421,
+          "deadlineAt": 1796324816421,
+          "submittedAt": 1796324756425,
+          "respondedAt": 1796324756425,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 17
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "38418a5d-7ee8-46e3-9fa8-52fbdfc8c2bb",
+          "receipt": {
+            "actionId": "38418a5d-7ee8-46e3-9fa8-52fbdfc8c2bb",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/21",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 4,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 34,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/27",
+      "move": {
+        "action": "kong",
+        "tile": 25
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 37,
+          "drawn": 25,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            6,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19,
+            24,
+            24,
+            25,
+            25,
+            25,
+            25
+          ],
+          "options": [
+            "discard",
+            "kong"
+          ],
+          "players": [
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 0,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17
+              ],
+              "melds": [],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                24,
+                24,
+                25,
+                25,
+                25,
+                25
+              ],
+              "count": 14
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/27",
+          "attemptId": "1",
+          "startedAt": 1796324756426,
+          "deadlineAt": 1796324816426,
+          "submittedAt": 1796324762540,
+          "respondedAt": 1796324762540,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 8,
+            "move": {
+              "action": "kong",
+              "tile": 25
+            }
+          },
+          "usage": {
+            "inputTokens": 988,
+            "outputTokens": 953,
+            "costUsd": 0.00138885
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "65df2002-013e-43e5-bcbc-b736cbf38d99",
+          "receipt": {
+            "actionId": "65df2002-013e-43e5-bcbc-b736cbf38d99",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/27",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 6114,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 35,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/28",
+      "move": {
+        "action": "discard",
+        "tile": 13
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 36,
+          "drawn": 13,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            6,
+            7,
+            7,
+            8,
+            13,
+            18,
+            18,
+            19,
+            24,
+            24
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                13,
+                18,
+                18,
+                19,
+                24,
+                24
+              ],
+              "count": 11
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/28",
+          "attemptId": "1",
+          "startedAt": 1796324762540,
+          "deadlineAt": 1796324822540,
+          "submittedAt": 1796324762542,
+          "respondedAt": 1796324762542,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 13
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "c88bcede-f6ed-4a35-8020-276fad26d19a",
+          "receipt": {
+            "actionId": "c88bcede-f6ed-4a35-8020-276fad26d19a",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/28",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 2,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 39,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/32",
+      "move": {
+        "action": "pung"
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "claim",
+          "turn": 2,
+          "remaining": 33,
+          "drawn": null,
+          "claim": 24,
+          "claimKind": "discard",
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [],
+          "options": [
+            "pung",
+            "pass"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                24
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                24,
+                24
+              ],
+              "count": 10
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/32",
+          "attemptId": "1",
+          "startedAt": 1796324762543,
+          "deadlineAt": 1796324822543,
+          "submittedAt": 1796324768134,
+          "respondedAt": 1796324768134,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 1,
+            "move": {
+              "action": "pung"
+            }
+          },
+          "usage": {
+            "inputTokens": 1040,
+            "outputTokens": 597,
+            "costUsd": 0.00095425
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "86e27591-4a8d-4a8c-9dc7-3f43aeb30d7d",
+          "receipt": {
+            "actionId": "86e27591-4a8d-4a8c-9dc7-3f43aeb30d7d",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/32",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 5591,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "claim",
+      "review": null
+    },
+    {
+      "index": 40,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/33",
+      "move": {
+        "action": "discard",
+        "tile": 1
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 33,
+          "drawn": null,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            6,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/33",
+          "attemptId": "1",
+          "startedAt": 1796324768134,
+          "deadlineAt": 1796324828134,
+          "submittedAt": 1796324778229,
+          "respondedAt": 1796324778229,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "discard",
+              "tile": 1
+            }
+          },
+          "usage": {
+            "inputTokens": 1081,
+            "outputTokens": 1517,
+            "costUsd": 0.00211245
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "f30b03a7-e0b6-433f-acba-c3f3873c64a0",
+          "receipt": {
+            "actionId": "f30b03a7-e0b6-433f-acba-c3f3873c64a0",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/33",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 10095,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 44,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/37",
+      "move": {
+        "action": "discard",
+        "tile": 11
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 29,
+          "drawn": 11,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            11,
+            18,
+            18,
+            19
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                11,
+                18,
+                18,
+                19
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/37",
+          "attemptId": "1",
+          "startedAt": 1796324778229,
+          "deadlineAt": 1796324838229,
+          "submittedAt": 1796324778231,
+          "respondedAt": 1796324778231,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 11
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "dcbbeab0-08b1-48fc-9de2-34d80c74d385",
+          "receipt": {
+            "actionId": "dcbbeab0-08b1-48fc-9de2-34d80c74d385",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/37",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 2,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 48,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/41",
+      "move": {
+        "action": "discard",
+        "tile": 1
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 25,
+          "drawn": 1,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            6,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                1,
+                6,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/41",
+          "attemptId": "1",
+          "startedAt": 1796324778232,
+          "deadlineAt": 1796324838232,
+          "submittedAt": 1796324780052,
+          "respondedAt": 1796324780052,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "discard",
+              "tile": 1
+            }
+          },
+          "usage": {
+            "inputTokens": 1097,
+            "outputTokens": 211,
+            "costUsd": 0.00048315
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "bc90d3d8-fecb-47cc-b667-066339b25375",
+          "receipt": {
+            "actionId": "bc90d3d8-fecb-47cc-b667-066339b25375",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/41",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 1820,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 53,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/46",
+      "move": {
+        "action": "discard",
+        "tile": 13
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 21,
+          "drawn": 13,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            13,
+            18,
+            18,
+            19
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                13,
+                18,
+                18,
+                19
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/46",
+          "attemptId": "1",
+          "startedAt": 1796324780053,
+          "deadlineAt": 1796324840053,
+          "submittedAt": 1796324780054,
+          "respondedAt": 1796324780054,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 13
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "bd80ff56-d33a-4ce8-af67-03c9568894ba",
+          "receipt": {
+            "actionId": "bd80ff56-d33a-4ce8-af67-03c9568894ba",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/46",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 1,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 57,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/50",
+      "move": {
+        "action": "discard",
+        "tile": 6
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 17,
+          "drawn": 20,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            6,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19,
+            20
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                6,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                20
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/50",
+          "attemptId": "1",
+          "startedAt": 1796324780054,
+          "deadlineAt": 1796324840054,
+          "submittedAt": 1796324791023,
+          "respondedAt": 1796324791023,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "discard",
+              "tile": 6
+            }
+          },
+          "usage": {
+            "inputTokens": 1113,
+            "outputTokens": 1685,
+            "costUsd": 0.00232885
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "f282f45b-a159-4d93-93da-81f1f3d731a6",
+          "receipt": {
+            "actionId": "f282f45b-a159-4d93-93da-81f1f3d731a6",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/50",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 10969,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 62,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/55",
+      "move": {
+        "action": "discard",
+        "tile": 1
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 13,
+          "drawn": 1,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            1,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19,
+            20
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2,
+                3
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12,
+                12
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4,
+                19
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13,
+                6
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                1,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                20
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e45",
+            "type": "discard",
+            "seat": 3,
+            "tile": 6
+          },
+          {
+            "id": "e46",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e47",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e48",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/55",
+          "attemptId": "1",
+          "startedAt": 1796324791024,
+          "deadlineAt": 1796324851024,
+          "submittedAt": 1796324798310,
+          "respondedAt": 1796324798310,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "discard",
+              "tile": 1
+            }
+          },
+          "usage": {
+            "inputTokens": 1121,
+            "outputTokens": 1167,
+            "costUsd": 0.00168295
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "00d1069d-703e-4d0f-8d8b-c41ee1e0197d",
+          "receipt": {
+            "actionId": "00d1069d-703e-4d0f-8d8b-c41ee1e0197d",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/55",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 7286,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 66,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/59",
+      "move": {
+        "action": "discard",
+        "tile": 11
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 9,
+          "drawn": 11,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            7,
+            7,
+            8,
+            11,
+            18,
+            18,
+            19,
+            20
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2,
+                3,
+                14
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12,
+                12,
+                10
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4,
+                19,
+                20
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13,
+                6,
+                1
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                7,
+                7,
+                8,
+                11,
+                18,
+                18,
+                19,
+                20
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e45",
+            "type": "discard",
+            "seat": 3,
+            "tile": 6
+          },
+          {
+            "id": "e46",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e47",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e48",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e49",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e50",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e51",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e52",
+            "type": "discard",
+            "seat": 2,
+            "tile": 20
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/59",
+          "attemptId": "1",
+          "startedAt": 1796324798311,
+          "deadlineAt": 1796324858311,
+          "submittedAt": 1796324798312,
+          "respondedAt": 1796324798312,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 11
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "6d00c093-bc48-47df-a075-7bfe4169b7cb",
+          "receipt": {
+            "actionId": "6d00c093-bc48-47df-a075-7bfe4169b7cb",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/59",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 1,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 70,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/63",
+      "move": {
+        "action": "discard",
+        "tile": 15
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 5,
+          "drawn": 15,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            7,
+            7,
+            8,
+            15,
+            18,
+            18,
+            19,
+            20
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2,
+                3,
+                14,
+                3
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12,
+                12,
+                10,
+                13
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4,
+                19,
+                20,
+                2
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13,
+                6,
+                1,
+                11
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                7,
+                7,
+                8,
+                15,
+                18,
+                18,
+                19,
+                20
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e45",
+            "type": "discard",
+            "seat": 3,
+            "tile": 6
+          },
+          {
+            "id": "e46",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e47",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e48",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e49",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e50",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e51",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e52",
+            "type": "discard",
+            "seat": 2,
+            "tile": 20
+          },
+          {
+            "id": "e53",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e54",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e55",
+            "type": "discard",
+            "seat": 1,
+            "tile": 13
+          },
+          {
+            "id": "e56",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/63",
+          "attemptId": "1",
+          "startedAt": 1796324798313,
+          "deadlineAt": 1796324858313,
+          "submittedAt": 1796324798314,
+          "respondedAt": 1796324798314,
+          "workers": [],
+          "controller": {
+            "source": "fixed",
+            "justification": "rule: discard the missing suit first",
+            "move": {
+              "action": "discard",
+              "tile": 15
+            }
+          },
+          "usage": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "costUsd": 0
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "3e7649b9-78cc-4ea1-9421-9dba01f21bac",
+          "receipt": {
+            "actionId": "3e7649b9-78cc-4ea1-9421-9dba01f21bac",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/63",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": 0,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 1,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": "rule: discard the missing suit first",
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 75,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/68",
+      "move": {
+        "action": "kong",
+        "tile": 24
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 1,
+          "drawn": 24,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            7,
+            7,
+            8,
+            18,
+            18,
+            19,
+            20,
+            24
+          ],
+          "options": [
+            "discard",
+            "kong"
+          ],
+          "players": [
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2,
+                3,
+                14,
+                3,
+                14
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12,
+                12,
+                10,
+                13,
+                15
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -2,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4,
+                19,
+                20,
+                2,
+                5
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 6,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13,
+                6,
+                1,
+                11,
+                15
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 3,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                20,
+                24
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e45",
+            "type": "discard",
+            "seat": 3,
+            "tile": 6
+          },
+          {
+            "id": "e46",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e47",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e48",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e49",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e50",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e51",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e52",
+            "type": "discard",
+            "seat": 2,
+            "tile": 20
+          },
+          {
+            "id": "e53",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e54",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e55",
+            "type": "discard",
+            "seat": 1,
+            "tile": 13
+          },
+          {
+            "id": "e56",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e57",
+            "type": "discard",
+            "seat": 3,
+            "tile": 15
+          },
+          {
+            "id": "e58",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e59",
+            "type": "discard",
+            "seat": 1,
+            "tile": 15
+          },
+          {
+            "id": "e60",
+            "type": "discard",
+            "seat": 2,
+            "tile": 5
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/68",
+          "attemptId": "1",
+          "startedAt": 1796324798315,
+          "deadlineAt": 1796324858315,
+          "submittedAt": 1796324801314,
+          "respondedAt": 1796324801314,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 6,
+            "move": {
+              "action": "kong",
+              "tile": 24
+            }
+          },
+          "usage": {
+            "inputTokens": 1153,
+            "outputTokens": 384,
+            "costUsd": 0.0007106
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "228b08da-1a28-4bff-8573-472cc8f0e870",
+          "receipt": {
+            "actionId": "228b08da-1a28-4bff-8573-472cc8f0e870",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/68",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 2999,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    },
+    {
+      "index": 76,
+      "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/69",
+      "move": {
+        "action": "discard",
+        "tile": 4
+      },
+      "serverOrigin": null,
+      "serverAttemptId": "1",
+      "legal": true,
+      "forced": false,
+      "situation": {
+        "seat": 3,
+        "view": {
+          "phase": "discard",
+          "turn": 3,
+          "remaining": 0,
+          "drawn": 4,
+          "claimKind": null,
+          "version": "sichuan-blood-battle-3",
+          "dealer": 1,
+          "redeals": 0,
+          "ledger": [
+            {
+              "id": 1,
+              "event": 34,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 2,
+              "event": 34,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 3,
+              "event": 34,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 2,
+              "reason": "concealed"
+            },
+            {
+              "id": 4,
+              "event": 75,
+              "type": "kong",
+              "from": 0,
+              "to": 3,
+              "amount": 1,
+              "reason": "added"
+            },
+            {
+              "id": 5,
+              "event": 75,
+              "type": "kong",
+              "from": 1,
+              "to": 3,
+              "amount": 1,
+              "reason": "added"
+            },
+            {
+              "id": 6,
+              "event": 75,
+              "type": "kong",
+              "from": 2,
+              "to": 3,
+              "amount": 1,
+              "reason": "added"
+            }
+          ],
+          "sent": [
+            1,
+            3,
+            4
+          ],
+          "received": [
+            19,
+            24,
+            25
+          ],
+          "legalDiscards": [
+            4,
+            7,
+            7,
+            8,
+            18,
+            18,
+            19,
+            20
+          ],
+          "options": [
+            "discard"
+          ],
+          "players": [
+            {
+              "score": -3,
+              "wins": [],
+              "river": [
+                16,
+                9,
+                0,
+                10,
+                0,
+                0,
+                1,
+                2,
+                2,
+                3,
+                14,
+                3,
+                14
+              ],
+              "melds": [],
+              "missing": 1,
+              "count": 13
+            },
+            {
+              "score": -3,
+              "wins": [],
+              "river": [
+                6,
+                9,
+                10,
+                11,
+                3,
+                10,
+                11,
+                12,
+                12,
+                12,
+                12,
+                10,
+                13,
+                15
+              ],
+              "melds": [],
+              "missing": 0,
+              "count": 13
+            },
+            {
+              "score": -3,
+              "wins": [],
+              "river": [
+                19,
+                0,
+                2,
+                3,
+                22,
+                23,
+                4,
+                26,
+                4,
+                19,
+                20,
+                2,
+                5
+              ],
+              "melds": [],
+              "missing": 2,
+              "count": 13
+            },
+            {
+              "score": 9,
+              "wins": [],
+              "river": [
+                14,
+                9,
+                16,
+                17,
+                13,
+                1,
+                11,
+                1,
+                13,
+                6,
+                1,
+                11,
+                15
+              ],
+              "melds": [
+                {
+                  "tile": 25,
+                  "size": 4,
+                  "concealed": true
+                },
+                {
+                  "size": 4,
+                  "tile": 24,
+                  "from": 2
+                }
+              ],
+              "missing": 1,
+              "hand": [
+                4,
+                7,
+                7,
+                8,
+                18,
+                18,
+                19,
+                20
+              ],
+              "count": 8
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "type": "missing",
+            "seat": 0,
+            "suit": 1
+          },
+          {
+            "id": "e2",
+            "type": "missing",
+            "seat": 1,
+            "suit": 0
+          },
+          {
+            "id": "e3",
+            "type": "missing",
+            "seat": 2,
+            "suit": 2
+          },
+          {
+            "id": "e4",
+            "type": "missing",
+            "seat": 3,
+            "suit": 1
+          },
+          {
+            "id": "e5",
+            "type": "discard",
+            "seat": 1,
+            "tile": 6
+          },
+          {
+            "id": "e6",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e7",
+            "type": "discard",
+            "seat": 3,
+            "tile": 14
+          },
+          {
+            "id": "e8",
+            "type": "discard",
+            "seat": 0,
+            "tile": 16
+          },
+          {
+            "id": "e9",
+            "type": "discard",
+            "seat": 1,
+            "tile": 9
+          },
+          {
+            "id": "e10",
+            "type": "discard",
+            "seat": 2,
+            "tile": 0
+          },
+          {
+            "id": "e11",
+            "type": "discard",
+            "seat": 3,
+            "tile": 9
+          },
+          {
+            "id": "e12",
+            "type": "discard",
+            "seat": 0,
+            "tile": 9
+          },
+          {
+            "id": "e13",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e14",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e15",
+            "type": "discard",
+            "seat": 3,
+            "tile": 16
+          },
+          {
+            "id": "e16",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e17",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e18",
+            "type": "discard",
+            "seat": 2,
+            "tile": 3
+          },
+          {
+            "id": "e19",
+            "type": "discard",
+            "seat": 3,
+            "tile": 17
+          },
+          {
+            "id": "e20",
+            "type": "discard",
+            "seat": 0,
+            "tile": 10
+          },
+          {
+            "id": "e21",
+            "type": "discard",
+            "seat": 1,
+            "tile": 3
+          },
+          {
+            "id": "e22",
+            "type": "discard",
+            "seat": 2,
+            "tile": 22
+          },
+          {
+            "id": "e23",
+            "type": "kong",
+            "seat": 3,
+            "tile": 25,
+            "size": 4,
+            "concealed": true
+          },
+          {
+            "id": "e24",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e25",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e26",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e27",
+            "type": "discard",
+            "seat": 2,
+            "tile": 24
+          },
+          {
+            "id": "e28",
+            "type": "pung",
+            "seat": 3,
+            "size": 3,
+            "tile": 24,
+            "from": 2
+          },
+          {
+            "id": "e29",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e30",
+            "type": "discard",
+            "seat": 0,
+            "tile": 0
+          },
+          {
+            "id": "e31",
+            "type": "discard",
+            "seat": 1,
+            "tile": 11
+          },
+          {
+            "id": "e32",
+            "type": "discard",
+            "seat": 2,
+            "tile": 23
+          },
+          {
+            "id": "e33",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e34",
+            "type": "discard",
+            "seat": 0,
+            "tile": 1
+          },
+          {
+            "id": "e35",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e36",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e37",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e38",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e39",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e40",
+            "type": "discard",
+            "seat": 2,
+            "tile": 26
+          },
+          {
+            "id": "e41",
+            "type": "discard",
+            "seat": 3,
+            "tile": 13
+          },
+          {
+            "id": "e42",
+            "type": "discard",
+            "seat": 0,
+            "tile": 2
+          },
+          {
+            "id": "e43",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e44",
+            "type": "discard",
+            "seat": 2,
+            "tile": 4
+          },
+          {
+            "id": "e45",
+            "type": "discard",
+            "seat": 3,
+            "tile": 6
+          },
+          {
+            "id": "e46",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e47",
+            "type": "discard",
+            "seat": 1,
+            "tile": 12
+          },
+          {
+            "id": "e48",
+            "type": "discard",
+            "seat": 2,
+            "tile": 19
+          },
+          {
+            "id": "e49",
+            "type": "discard",
+            "seat": 3,
+            "tile": 1
+          },
+          {
+            "id": "e50",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e51",
+            "type": "discard",
+            "seat": 1,
+            "tile": 10
+          },
+          {
+            "id": "e52",
+            "type": "discard",
+            "seat": 2,
+            "tile": 20
+          },
+          {
+            "id": "e53",
+            "type": "discard",
+            "seat": 3,
+            "tile": 11
+          },
+          {
+            "id": "e54",
+            "type": "discard",
+            "seat": 0,
+            "tile": 3
+          },
+          {
+            "id": "e55",
+            "type": "discard",
+            "seat": 1,
+            "tile": 13
+          },
+          {
+            "id": "e56",
+            "type": "discard",
+            "seat": 2,
+            "tile": 2
+          },
+          {
+            "id": "e57",
+            "type": "discard",
+            "seat": 3,
+            "tile": 15
+          },
+          {
+            "id": "e58",
+            "type": "discard",
+            "seat": 0,
+            "tile": 14
+          },
+          {
+            "id": "e59",
+            "type": "discard",
+            "seat": 1,
+            "tile": 15
+          },
+          {
+            "id": "e60",
+            "type": "discard",
+            "seat": 2,
+            "tile": 5
+          },
+          {
+            "id": "e61",
+            "type": "kong",
+            "seat": 3,
+            "size": 4,
+            "tile": 24,
+            "from": 2
+          }
+        ]
+      },
+      "origin": "harness",
+      "acceptedAttemptId": "1",
+      "attempts": [
+        {
+          "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+          "seat": 3,
+          "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/69",
+          "attemptId": "1",
+          "startedAt": 1796324801315,
+          "deadlineAt": 1796324861315,
+          "submittedAt": 1796324809631,
+          "respondedAt": 1796324809631,
+          "workers": [],
+          "controller": {
+            "source": "rules-only",
+            "choice": 0,
+            "move": {
+              "action": "discard",
+              "tile": 4
+            }
+          },
+          "usage": {
+            "inputTokens": 1235,
+            "outputTokens": 1059,
+            "costUsd": 0.00157075
+          },
+          "fallback": false,
+          "human": false,
+          "simulatedInput": false,
+          "actionId": "444f4072-510f-4bdb-81eb-8f5b240e6a4b",
+          "receipt": {
+            "actionId": "444f4072-510f-4bdb-81eb-8f5b240e6a4b",
+            "gameId": "afe835e5-cd9c-4443-ae9c-56c702e82478",
+            "seat": 3,
+            "key": "afe835e5-cd9c-4443-ae9c-56c702e82478/69",
+            "status": "accepted"
+          },
+          "status": "accepted",
+          "controllerMoveLegal": true,
+          "missingWorkers": null,
+          "disagreement": null,
+          "submissionLate": false,
+          "latencyMs": 8316,
+          "invalidEvidence": null
+        }
+      ],
+      "justification": null,
+      "evidence": null,
+      "invalidEvidence": null,
+      "phase": "discard",
+      "review": null
+    }
+  ],
+  "harness": {
+    "traceAvailable": true,
+    "matchedDecisions": 19,
+    "attempts": 19,
+    "retries": 0,
+    "timeouts": 0,
+    "missedDeadlines": {
+      "count": 0,
+      "observed": 19
+    },
+    "fallbacks": {
+      "count": 0,
+      "observed": 19
+    },
+    "humanInterventions": {
+      "count": 0,
+      "observed": 19
+    },
+    "disagreements": {
+      "count": 0,
+      "observed": 0
+    },
+    "latencyMs": [
+      7569,
+      3315,
+      5,
+      3,
+      3,
+      4,
+      6114,
+      2,
+      5591,
+      10095,
+      2,
+      1820,
+      1,
+      10969,
+      7286,
+      1,
+      1,
+      2999,
+      8316
+    ],
+    "inputTokens": {
+      "total": 10993,
+      "observedAttempts": 19
+    },
+    "outputTokens": {
+      "total": 8929,
+      "observedAttempts": 19
+    },
+    "costUsd": {
+      "total": 0.01335985,
+      "observedAttempts": 19
+    }
+  },
+  "unmatchedAttempts": [],
+  "reviewer": {
+    "requested": false,
+    "eligible": 19,
+    "graded": 0,
+    "cached": 0,
+    "failed": 0,
+    "model": null,
+    "gradedByOrigin": {},
+    "failedResponseUsage": [],
+    "inputTokens": null,
+    "outputTokens": null,
+    "estimatedCostUsd": null,
+    "newEstimatedCostUsd": null
+  }
+}

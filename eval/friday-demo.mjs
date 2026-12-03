@@ -5,9 +5,10 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { writeAtomic } from "./reviewer.mjs";
 import { runTournament } from "./tournament.mjs";
+import { agreementCount } from "./model-agreement.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const defaultOut = join(root, "eval", "runs", "friday-demo");
@@ -22,7 +23,13 @@ const titles = {
   tog: "To-G · Normal",
   "tog-clear-first": "To-G · Clear First",
   "team-llm": "Team LLM harness",
+  "team-two": "Team LLM · Clear First",
 };
+const twoWorkerIds = [
+  "team-two",
+  "team-two-gpt-5-4-mini",
+  "team-two-gpt-6-1-terra",
+];
 const escape = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -91,7 +98,7 @@ function pointsTable(r, ids) {
       .map(
         (p) =>
           "<tr><td>" +
-          escape(titles[p.id]) +
+          escape((p.id === "team-two" ? p.label : titles[p.id]) ?? p.label) +
           "</td><td>" +
           p.verified +
           "/100</td><td>" +
@@ -148,9 +155,15 @@ function togComparison(fixed) {
     "</tbody></table><p><small>A missing-suit penalty round is one in which the wall runs out while the player still holds tiles of their declared missing suit and has yet to win. Points paid for this penalty are already included in net points.</small></p>"
   );
 }
-async function figure(file, title) {
-  const url =
-    "data:image/svg+xml;base64," + (await readFile(file)).toString("base64");
+async function figure(file, title, expectedSha256) {
+  const bytes = await readFile(file);
+  if (expectedSha256)
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      expectedSha256,
+      "Chart and report are from different runs",
+    );
+  const url = "data:image/svg+xml;base64," + bytes.toString("base64");
   const isFixed = title === "fixed-points";
   const descriptions = {
     "fixed-points":
@@ -158,6 +171,8 @@ async function figure(file, title) {
     "mixed-points":
       "Verified net points for the four players at the mixed table",
     "decision-agreement": "Team LLM and Ebony action agreement by phase",
+    "model-agreement":
+      "Exact agreement with Ebony across all harness decisions and LLM decisions only",
     "qa-simple-eight-round-agreement":
       "Simple and Ebony action agreement by phase over eight example rounds",
     "qa-l2-four-round-table":
@@ -248,7 +263,7 @@ async function example(out, mode) {
   );
 }
 /** Bundle only aggregate figures. A copy of index.html can be opened on its own. */
-async function publish(out) {
+export async function publishDashboard(out) {
   await mkdir(out, { recursive: true });
   const fixed = eligibleTournament(
     await load(join(out, "fixed", "results.json")),
@@ -259,6 +274,73 @@ async function publish(out) {
     "mixed",
   );
   const agreement = await load(join(out, "agreement", "agreement.json"));
+  const leaderboard = await load(join(out, "fixed", "leaderboard.json"));
+  const expanded = leaderboard?.players.some((p) => p.id === twoWorkerIds[1]);
+  const comparison = expanded
+    ? await load(join(out, "agreement", "models.json"))
+    : null;
+  const displayedIds = leaderboard
+    ? [
+        ...fixedIds.filter((id) => id !== "team-llm"),
+        ...(expanded ? twoWorkerIds : ["team-two"]),
+      ]
+    : fixedIds;
+  if (leaderboard) {
+    assert.equal(leaderboard.format, "friday-fixed-leaderboard-v1");
+    assert.equal(leaderboard.controlsSuiteId, fixed?.suiteId);
+    assert.equal(leaderboard.teamCoverage?.pilot, 10);
+    const n = leaderboard.teamCoverage.continuation;
+    assert.ok(Number.isInteger(n) && n >= 0 && n <= 90);
+    assert.deepEqual(
+      leaderboard.players.map((p) => p.id).sort(),
+      [...displayedIds].sort(),
+    );
+    const paid = leaderboard.players.find((p) => p.id === "team-two");
+    assert.equal(paid.verified, 10 + n);
+    assert.equal(paid.totalScore === null, paid.verified !== 100);
+    for (const control of fixed.players.filter((p) => p.id !== "team-llm")) {
+      const row = leaderboard.players.find((p) => p.id === control.id);
+      assert.deepEqual(
+        [row.verified, row.totalScore, row.pigRounds, row.pigPaid],
+        [
+          control.verified,
+          control.totalScore,
+          control.pigRounds,
+          control.pigPaid,
+        ],
+      );
+    }
+  }
+  if (expanded) {
+    assert.equal(comparison?.format, "model-ebony-agreement-v1");
+    assert.deepEqual(
+      comparison.models.map((m) => m.id),
+      twoWorkerIds,
+    );
+    assert.equal(comparison.seed, leaderboard.seed);
+    for (const model of comparison.models) {
+      const cells = new Map(
+        leaderboard.rounds.map((r) => [
+          r.matchIndex + "/" + r.roundIndex,
+          r.players[model.id],
+        ]),
+      );
+      assert.equal(model.rounds.length, 100);
+      for (const r of model.rounds) {
+        const key = r.matchIndex + "/" + r.roundIndex,
+          e = cells.get(key);
+        assert.ok(
+          e &&
+            e.gameId === r.gameId &&
+            e.archiveSha256 === r.archiveSha256 &&
+            e.netPoints === r.netPoints,
+        );
+        cells.delete(key);
+      }
+      assert.equal(cells.size, 0);
+    }
+  }
+  const displayedFixed = leaderboard ?? fixed;
   const recorded = new Set(
     (fixed?.rounds ?? [])
       .filter((r) => r.id === "team-llm")
@@ -280,9 +362,15 @@ async function publish(out) {
     r?.players.filter((p) => p.verified === 100).length ?? 0;
   const ratio = agreement?.summary.all;
   const [a, b, agreementExample, mixedExample] = await Promise.all([
-    totals("fixed", fixed),
+    leaderboard
+      ? figure(
+          join(out, "fixed", "leaderboard.svg"),
+          "fixed-points",
+          leaderboard.chartSha256,
+        )
+      : totals("fixed", fixed),
     mixed?.rounds.length ? totals("mixed", mixed) : "",
-    ratio?.total ? "" : example(out, "agreement"),
+    comparison || ratio?.total ? "" : example(out, "agreement"),
     mixed?.rounds.length ? "" : example(out, "mixed"),
   ]);
   const html =
@@ -291,30 +379,68 @@ async function publish(out) {
     "<style>.qa-example{margin:1.2em 0 .4em;border-left:3px solid #638778;background:#f3f6f3;padding:.65em .9em}.qa-example summary{cursor:pointer;color:#234b3b;font-weight:650}.qa-example[open] summary{margin-bottom:.6em}.qa-example figure{margin-bottom:0}.wide-plot{overflow-x:auto}.pan-hint{display:none}@media screen and (max-width:740px){.wide-plot img{min-width:860px}.pan-hint{display:block;float:left;color:#555e54}}</style>" +
     '<main><header><h1>Sichuan Blood Battle benchmarks</h1><p>Under the arena’s v3 rules, the four players’ net points add up to zero in every round.</p></header><nav><a href="#fixed">Fixed opponents</a><a href="#agreement">Action agreement</a><a href="#mixed">Mixed table</a></nav>' +
     '<section id="fixed"><small>' +
-    coverage(fixed) +
+    coverage(displayedFixed) +
     "/" +
-    fixedIds.length +
+    displayedIds.length +
     " players complete</small><h2>Who scores the most against three Simple bots?</h2><p>Each candidate plays the same 25 seeded deals from all four seats. We rank candidates by their total net points across the 100 rounds.</p>" +
     a +
-    pointsTable(fixed, fixedIds) +
-    togComparison(fixed) +
+    pointsTable(displayedFixed, displayedIds) +
+    (expanded
+      ? "<p><small>Each GPT harness used two workers and the same fixed rule for clearing its declared missing suit.</small></p>"
+      : leaderboard
+        ? "<p><small>The team entrant uses two LLM workers and a fixed discard rule for its declared missing suit. Its " +
+          leaderboard.teamCoverage.pilot +
+          " pilot rounds and " +
+          leaderboard.teamCoverage.continuation +
+          " additional verified rounds occupy distinct positions on this schedule.</small></p>"
+        : "") +
+    togComparison(displayedFixed) +
     "</section>" +
     '<section id="agreement"><small>' +
-    (agreement?.roundsVerified ?? 0) +
-    "/100 rounds verified</small><h2>How often does the team LLM agree with Ebony?</h2><p>For each team decision against the fixed opponents, the replay reconstructs the hand, discards, melds and legal actions visible from that seat. Ebony chooses independently. We compare its choice with the recorded action, then continue from the original game.</p>" +
-    (ratio?.total
-      ? '<p class="result">' +
-        ratio.matches +
-        " / " +
-        ratio.total +
-        " = " +
-        ratio.percent.toFixed(1) +
-        "%</p>" +
-        (await figure(
-          join(out, "agreement", "agreement.svg"),
-          "decision-agreement",
-        ))
-      : "<p>Awaiting official team LLM game records.</p>" + agreementExample) +
+    (comparison
+      ? "300/300 rounds verified"
+      : (agreement?.roundsVerified ?? 0) + "/100 rounds verified") +
+    "</small><h2>How often does each harness agree with Ebony?</h2><p>Ebony sees the hand, discards, melds and legal actions available to the seat before each decision. A match requires the same action and tiles. The replay follows the original moves, so each model encounters its own sequence of positions.</p>" +
+    (comparison
+      ? (await figure(
+          join(out, "agreement", "models.svg"),
+          "model-agreement",
+          comparison.chartSha256,
+        )) +
+        '<div style="overflow-x:auto"><table><thead><tr><th>Harness</th><th>All decisions</th><th>LLM decisions only</th><th>Fixed clear-first rule</th></tr></thead><tbody>' +
+        comparison.models
+          .map(
+            (m) =>
+              '<tr><th scope="row">' +
+              escape(m.label) +
+              "</th>" +
+              [
+                m.summary.all,
+                m.summary.bySource.fleet,
+                m.summary.bySource.fixed,
+              ]
+                .map((c) => "<td>" + agreementCount(c) + "</td>")
+                .join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div><p><small>Each fraction counts exact matches over eligible decisions. The overall rate includes the fixed clear-first rule.</small></p>"
+      : ratio?.total
+        ? '<p class="result">' +
+          ratio.matches +
+          " / " +
+          ratio.total +
+          " = " +
+          ratio.percent.toFixed(1) +
+          "%</p>" +
+          (await figure(
+            join(out, "agreement", "agreement.svg"),
+            "decision-agreement",
+          ))
+        : (leaderboard
+            ? "<p>Awaiting the official Ebony comparison for the team LLM.</p>"
+            : "<p>Awaiting official team LLM game records.</p>") +
+          agreementExample) +
     "</section>" +
     '<section id="mixed"><small>' +
     (mixed?.rounds.length ?? 0) +
@@ -449,13 +575,17 @@ async function main() {
         "Official mixed schedule incomplete",
       );
     } finally {
-      await publish(out);
+      await publishDashboard(out);
     }
     return;
   }
-  await publish(out);
+  await publishDashboard(out);
 }
-main().catch((e) => {
-  console.error(e.message);
-  process.exitCode = 1;
-});
+if (
+  process.argv[1] &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+)
+  main().catch((e) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  });

@@ -13,6 +13,7 @@ import {
   withLock,
 } from "./benchmark.mjs";
 import { evaluateTrial } from "./evaluate.mjs";
+import { versionsForReport } from "./replay-versions.mjs";
 import { playRound } from "./benchmark-round.mjs";
 import {
   installedVersions,
@@ -92,7 +93,7 @@ async function ensureSuite(dir, mode, v, players, versions) {
   const spec = {
     format: "mahjong-tournament-1",
     mode,
-    ...versions,
+    ...versionsForReport(versions, existing, v["report-only"]),
     decisionMs,
     expectedPlayers,
     matchCount,
@@ -421,7 +422,7 @@ function markdown(result) {
   return lines.join("\n") + "\n";
 }
 
-async function parallelMap(items, jobs, fn) {
+async function parallelMap(items, jobs, fn, logInspected = true) {
   const results = Array(items.length);
   let next = 0,
     finished = 0,
@@ -431,7 +432,7 @@ async function parallelMap(items, jobs, fn) {
       const i = next++;
       try {
         results[i] = await fn(items[i]);
-        if (++finished % 20 === 0)
+        if (++finished % 20 === 0 && logInspected)
           console.log(
             finished + "/" + items.length + " scheduled cells inspected",
           );
@@ -535,23 +536,23 @@ export async function runTournament(mode, v) {
       cells(suite, [...all.keys()]),
       jobs,
       async (cell) => {
-        const requestedCell = !cell.id || requestedIds.has(cell.id);
-        const outcome = await inspectCell(
-          dir,
-          suite,
-          all,
-          cell,
-          !halted && !v["report-only"] && requestedCell,
-          {
-            python: v.python ?? "python",
-            retryFailed: !!v["retry-failed"],
-          },
-        );
+        const requestedCell =
+          (!cell.id || requestedIds.has(cell.id)) &&
+          (!v.includeCell || v.includeCell(cell));
+        const play = !halted && !v["report-only"] && requestedCell;
+        const outcome = await inspectCell(dir, suite, all, cell, play, {
+          python: v.python ?? "python",
+          retryFailed: !!v["retry-failed"],
+        });
         // Preserve partial reports, but stop launching paid jobs after a failure.
-        if (requestedCell && outcome?.error && v["stop-on-failure"])
-          halted = true;
+        if (play && v.onCellResult) v.onCellResult(cell, outcome);
+        if (play && outcome?.error && v["stop-on-failure"]) {
+          const policy = v["stop-on-failure"];
+          if (typeof policy !== "function" || policy(outcome)) halted = true;
+        }
         return outcome;
       },
+      !v.onCellResult && !v.quiet,
     );
     const result = summarize(
       suite,

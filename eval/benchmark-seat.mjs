@@ -40,6 +40,11 @@ export function simpleMove(view, seat, takeWin = true) {
 /** One ordered response per request. A timed-out process is discarded so a late
  * reply can never be consumed for a newer decision. */
 function jsonProcess(command, envNames) {
+  const fleetSeat =
+    command.some((arg) => /(?:^|[\\/])team_seat\.py$/.test(arg)) &&
+    ["team-one", "team-two", "claude", "local-one", "local-two"].includes(
+      command.at(-1),
+    );
   const allowed = new Set([
     "PATH",
     "SYSTEMROOT",
@@ -105,8 +110,40 @@ function jsonProcess(command, envNames) {
       fail(new Error("Seat closed"));
       lines.close();
       worker.stdin.destroy();
-      if (worker.exitCode === null && worker.signalCode === null)
+      if (worker.exitCode !== null || worker.signalCode !== null || !worker.pid)
+        return;
+      if (!fleetSeat) {
         worker.kill("SIGKILL");
+      } else if (process.platform === "win32") {
+        // The Python seat can own independent workers and a provider CLI.
+        // Terminating the seat alone would leave those children billing.
+        const killer = spawn(
+          "taskkill",
+          ["/PID", String(worker.pid), "/T", "/F"],
+          {
+            stdio: "ignore",
+            windowsHide: true,
+          },
+        );
+        const fallback = () => {
+          if (worker.exitCode === null && worker.signalCode === null)
+            worker.kill("SIGKILL");
+        };
+        killer.on("error", fallback);
+        killer.on("exit", (code) => {
+          if (code) fallback();
+        });
+      } else {
+        // The fleet seat handles TERM by cancelling its current decision.
+        // The controller then reaps each worker's process group.
+        worker.kill("SIGTERM");
+        const timer = setTimeout(() => {
+          if (worker.exitCode === null && worker.signalCode === null)
+            worker.kill("SIGKILL");
+        }, 5000);
+        timer.unref();
+        worker.once("exit", () => clearTimeout(timer));
+      }
     },
   };
 }

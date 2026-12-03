@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import json
+import signal
 import random
 import sys
 from pathlib import Path
@@ -10,6 +11,45 @@ HARNESS = Path(__file__).resolve().parents[1] / "harness"
 sys.path.insert(0, str(HARNESS))
 from mahjong_harness.harness import BotDecider, Harness
 from mahjong_harness.bots import make_bot
+
+FLEET_MODES = ("team-one", "team-two", "claude", "local-one", "local-two")
+
+
+async def serve_fleet(mode):
+    """Preserve worker proposals and the controller's aggregate usage on the wire."""
+    from mahjong_harness.fleet import FleetController
+
+    fleet, hand = None, None
+    if sys.platform != "win32":
+        asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
+    try:
+        while line := await asyncio.to_thread(sys.stdin.readline):
+            req = json.loads(line)
+            reply = {}
+            incoming = (req["receipt"]["gameId"] if "receipt" in req
+                        else req["view"]["key"].rsplit("/", 1)[0])
+            if incoming != hand:
+                if fleet is not None:
+                    await fleet.close()
+                hand = incoming
+                fleet = FleetController.from_env(mode, namespace=f"benchmark-{mode}/{hand}")
+            if "receipt" in req:
+                receipt = req["receipt"]
+                fleet.confirm(receipt["actionId"], receipt)
+            elif req.get("error"):
+                raise RuntimeError("Benchmark rejected a fleet decision")
+            else:
+                seat, view = req["seat"], req["view"]
+                # Completed archives may reveal everyone's hand. Workers need
+                # only the in-play seat views, just as on the live socket.
+                if view["phase"] != "finished":
+                    await fleet.observe(seat, view)
+                    if req["choose"]:
+                        reply = await fleet.choose(seat, view, deadline_at=req.get("deadlineAt"))
+            print(json.dumps(reply, allow_nan=False), flush=True)
+    finally:
+        if fleet is not None:
+            await fleet.close()
 
 
 class Trace:
@@ -32,6 +72,8 @@ class Trace:
 
 
 async def serve(mode):
+    if mode in FLEET_MODES:
+        return await serve_fleet(mode)
     setup = None
     trace = Trace()
     if mode == "LLM":
@@ -93,5 +135,5 @@ async def serve(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["LLM", "L2"])
+    parser.add_argument("mode", choices=["LLM", "L2", *FLEET_MODES])
     asyncio.run(serve(parser.parse_args().mode))

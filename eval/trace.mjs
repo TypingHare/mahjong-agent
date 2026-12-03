@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { legalProposal, moveOf } from "./archive.mjs";
+import { isClearFirstAttempt } from "./fleet-rules.mjs";
 
 export function validateManifest(m, { game }) {
   if (!m) return;
@@ -105,7 +106,12 @@ function sameMove(a, b, phase) {
   }
 }
 
-export function diagnose(decision, attempts, expectedWorkers) {
+export function diagnose(
+  decision,
+  attempts,
+  expectedWorkers,
+  clearMissingSuitFirst = false,
+) {
   const { view, events } = decision.situation;
   const ids = new Set(events.map((e) => e.id));
   const checkRefs = (refs) =>
@@ -130,9 +136,13 @@ export function diagnose(decision, attempts, expectedWorkers) {
       controllerMoveLegal: t.controller?.move
         ? legalProposal(t.controller.move, view, decision.situation.seat)
         : null,
-      missingWorkers: Number.isInteger(expectedWorkers)
-        ? Math.max(0, expectedWorkers - proposals.length)
-        : null,
+      missingWorkers:
+        clearMissingSuitFirst &&
+        isClearFirstAttempt(view, decision.situation.seat, t)
+          ? 0
+          : Number.isInteger(expectedWorkers)
+            ? Math.max(0, expectedWorkers - proposals.length)
+            : null,
       disagreement:
         proposals.length < 2
           ? null

@@ -162,7 +162,7 @@ export function legalProposal(move, view, seat) {
   }
 }
 
-function forced(view, seat) {
+export function forced(view, seat) {
   if (view.options.length !== 1) return false;
   if (view.options[0] === "discard")
     return new Set(view.legalDiscards).size === 1;

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="702" viewBox="0 0 1140 702" role="img" aria-labelledby="title desc">
+<title id="title">Fixed-opponent benchmark · Total net points</title>
+<desc id="desc">Each candidate plays three copies of simple. Ebony: +447, 0 missing-suit penalty rounds; Joaquin · BaselineAI: +410, 0 missing-suit penalty rounds; GPT-6.1 Terra: +386, 0 missing-suit penalty rounds; To-G · Clear First: +354, 0 missing-suit penalty rounds; GPT-5.4 mini: +273, 0 missing-suit penalty rounds; GPT-5.4 nano: +205, 0 missing-suit penalty rounds; To-G · Normal: -423, 16 missing-suit penalty rounds</desc>
+<rect width="100%" height="100%" rx="16" fill="#f7f6f1"/>
+<g font-family="system-ui, sans-serif" fill="#162e38">
+<text x="38" y="50" font-size="32" font-weight="700">Fixed-opponent benchmark</text>
+<text x="39" y="82" font-size="20">Each candidate plays three copies of simple</text>
+<text x="40" y="112" font-size="16" fill="#425f69">25 deals × 4 seats · 100 rounds per entrant · 7 entrants</text>
+<text x="524.0310344827586" y="167" text-anchor="middle" font-size="15">0</text>
+<path d="M524.0310344827586 174V640" stroke="#516971" stroke-width="2"/>
+<text x="296" y="142" font-size="18" font-weight="600">Total net points</text>
+<text x="979" y="142" text-anchor="middle" font-size="18" font-weight="600">Missing-suit penalty rounds</text>
+<text x="900" y="167" text-anchor="middle" font-size="15">0</text>
+<text x="1058" y="167" text-anchor="middle" font-size="15">16</text>
+<text x="38" y="210" font-size="20" font-weight="600">Ebony</text>
+<text x="39" y="231" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="190" width="240.96896551724137" height="31" rx="3" fill="#126b68"/>
+<text x="772" y="213" text-anchor="start" font-size="20" font-weight="700">+447</text>
+<rect x="900" y="197" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="197" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="213" font-size="20" font-weight="700">0</text>
+<text x="38" y="276" font-size="20" font-weight="600">Joaquin · BaselineAI</text>
+<text x="39" y="297" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="256" width="221.0229885057471" height="31" rx="3" fill="#126b68"/>
+<text x="752.0540229885057" y="279" text-anchor="start" font-size="20" font-weight="700">+410</text>
+<rect x="900" y="263" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="263" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="279" font-size="20" font-weight="700">0</text>
+<text x="38" y="342" font-size="20" font-weight="600">GPT-6.1 Terra</text>
+<text x="39" y="363" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="322" width="208.08505747126435" height="31" rx="3" fill="#126b68"/>
+<text x="739.116091954023" y="345" text-anchor="start" font-size="20" font-weight="700">+386</text>
+<rect x="900" y="329" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="329" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="345" font-size="20" font-weight="700">0</text>
+<text x="38" y="408" font-size="20" font-weight="600">To-G · Clear First</text>
+<text x="39" y="429" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="388" width="190.83448275862077" height="31" rx="3" fill="#126b68"/>
+<text x="721.8655172413794" y="411" text-anchor="start" font-size="20" font-weight="700">+354</text>
+<rect x="900" y="395" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="395" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="411" font-size="20" font-weight="700">0</text>
+<text x="38" y="474" font-size="20" font-weight="600">GPT-5.4 mini</text>
+<text x="39" y="495" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="454" width="147.16896551724142" height="31" rx="3" fill="#126b68"/>
+<text x="678.2" y="477" text-anchor="start" font-size="20" font-weight="700">+273</text>
+<rect x="900" y="461" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="461" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="477" font-size="20" font-weight="700">0</text>
+<text x="38" y="540" font-size="20" font-weight="600">GPT-5.4 nano</text>
+<text x="39" y="561" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="524.0310344827586" y="520" width="110.5114942528736" height="31" rx="3" fill="#126b68"/>
+<text x="641.5425287356322" y="543" text-anchor="start" font-size="20" font-weight="700">+205</text>
+<rect x="900" y="527" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="527" width="0" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="543" font-size="20" font-weight="700">0</text>
+<text x="38" y="606" font-size="20" font-weight="600">To-G · Normal</text>
+<text x="39" y="627" font-size="14" fill="#49636a">100/100 verified</text>
+<rect x="296" y="586" width="228.03103448275863" height="31" rx="3" fill="#a34737"/>
+<text x="289" y="609" text-anchor="end" font-size="20" font-weight="700">-423</text>
+<rect x="900" y="593" width="158" height="17" rx="2" fill="#e8e5da"/>
+<rect x="900" y="593" width="158" height="17" rx="2" fill="#97662a"/>
+<text x="1068" y="609" font-size="20" font-weight="700">16</text>
+<text x="39" y="676" font-size="16" fill="#405d63">Total net points summed across verified rounds</text>
+</g></svg>

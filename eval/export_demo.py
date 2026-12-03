@@ -53,7 +53,7 @@ def evidence_files():
 
 
 PRESENTATION = (
-    "index.html", "fixed/results.md", "fixed/results.json", "fixed/totals.svg",
+    "fixed/results.md", "fixed/results.json", "fixed/totals.svg",
     "qa/agreement/agreement.md", "qa/agreement/agreement.svg",
     "qa/mixed/results.md", "qa/mixed/results.json", "qa/mixed/totals.svg",
 )
@@ -61,6 +61,11 @@ PRESENTATION = (
 
 def export():
     files = evidence_files()
+    # The five-entrant release owns its dashboard. Refreshing the free examples
+    # must preserve that page, including while the next local run is partial.
+    presentation = PRESENTATION
+    if not any((directory / "fixed" / "leaderboard.json").exists() for directory in (FRIDAY, DEST)):
+        presentation = ("index.html", *presentation)
     DEST.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=DEST) as tmp:
         pending = Path(tmp)
@@ -74,14 +79,14 @@ def export():
                 z.writestr(info, source.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         (pending / "evidence.sha256").write_bytes(f"{digest}  evidence.zip\n".encode("ascii"))
-        for name in PRESENTATION:
+        for name in presentation:
             target = pending / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((FRIDAY / name).read_bytes())
-        for name in (*PRESENTATION, "evidence.zip", "evidence.sha256"):
+        for name in (*presentation, "evidence.zip", "evidence.sha256"):
             (DEST / name).parent.mkdir(parents=True, exist_ok=True)
             (pending / name).replace(DEST / name)
-    print(f"Exported {len(files)} evidence files and {len(PRESENTATION)} presentation files to {DEST}")
+    print(f"Exported {len(files)} evidence files and {len(presentation)} presentation files to {DEST}")
 
 
 def check():

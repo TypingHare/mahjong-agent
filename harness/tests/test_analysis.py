@@ -20,6 +20,7 @@ from mahjong_harness.analysis import (
 )
 from mahjong_harness.bots import L0Bot, L1Bot, make_bot
 from mahjong_harness.state import OpponentNote, SeatState
+from mahjong_harness.tools import kong_payment
 from mahjong_harness.validator import (
     InvalidAnswer,
     parse_agent_answer,
@@ -101,6 +102,13 @@ def test_a_tile_that_was_passed_is_less_dangerous():
 
 
 # --- Internal ranking -------------------------------------------------------
+
+
+@pytest.mark.parametrize("opponents", [1, 2, 3])
+def test_kong_credit_by_type(opponents):
+    assert kong_payment("exposed", opponents) == 2
+    assert kong_payment("concealed", opponents) == 2 * opponents
+    assert kong_payment("added", opponents) == opponents
 
 
 def test_a_win_is_always_first():

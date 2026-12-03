@@ -100,7 +100,14 @@ def start_server(
         CLAIM_SECONDS=str(claim_seconds),
         DEBUG="0",
     )
-    env.pop("OPENAI_API_KEY", None)  # the server has no business with the key
+    for key in (
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "MAHJONG_HARNESS_ENV",
+        "MAHJONG_AGENT_PASSWORD",
+    ):
+        env.pop(key, None)  # the game server needs no agent credentials
     server = subprocess.Popen(
         [bun, str(game / "server.js")],
         cwd=folder,

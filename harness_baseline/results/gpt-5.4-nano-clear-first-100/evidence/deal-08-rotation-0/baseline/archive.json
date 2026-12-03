@@ -1,0 +1,1271 @@
+{
+  "record": {
+    "id": 0,
+    "version": "sichuan-blood-battle-3",
+    "endReason": "wall",
+    "ledger": [
+      {
+        "id": 1,
+        "event": 28,
+        "type": "kong",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 2,
+        "reason": "exposed"
+      },
+      {
+        "id": 2,
+        "event": 70,
+        "type": "kong",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 2,
+        "reason": "exposed"
+      },
+      {
+        "id": 3,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat0",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      },
+      {
+        "id": 4,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      },
+      {
+        "id": 5,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat2",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      }
+    ],
+    "openings": 1,
+    "results": [
+      {
+        "name": "Seat0",
+        "status": "unready",
+        "waits": [],
+        "hand": [
+          14,
+          16,
+          17,
+          18,
+          20,
+          20,
+          23,
+          23,
+          24,
+          24,
+          25,
+          26,
+          26
+        ],
+        "melds": []
+      },
+      {
+        "name": "Seat1",
+        "status": "unready",
+        "waits": [],
+        "hand": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          9,
+          11,
+          12,
+          12,
+          14,
+          17,
+          17,
+          17
+        ],
+        "melds": []
+      },
+      {
+        "name": "Seat2",
+        "status": "unready",
+        "waits": [],
+        "hand": [
+          16,
+          18,
+          18,
+          18,
+          19,
+          19,
+          19,
+          20,
+          22,
+          22,
+          23,
+          23,
+          25
+        ],
+        "melds": []
+      },
+      {
+        "name": "Seat3",
+        "status": "ready",
+        "waits": [
+          {
+            "tile": 5,
+            "pattern": "ordinary",
+            "base": 1,
+            "roots": 3,
+            "event": null,
+            "extra": 0,
+            "amount": 8
+          },
+          {
+            "tile": 8,
+            "pattern": "ordinary",
+            "base": 1,
+            "roots": 2,
+            "event": null,
+            "extra": 0,
+            "amount": 4
+          }
+        ],
+        "hand": [
+          2,
+          2,
+          6,
+          7
+        ],
+        "melds": [
+          {
+            "size": 4,
+            "tile": 0,
+            "from": 1
+          },
+          {
+            "size": 3,
+            "tile": 5,
+            "from": 1
+          },
+          {
+            "size": 4,
+            "tile": 21,
+            "from": 1
+          }
+        ]
+      }
+    ],
+    "start": 1796324394970,
+    "end": 1796324493399,
+    "players": [
+      "Seat0",
+      "Seat1",
+      "Seat2",
+      "Seat3"
+    ],
+    "winners": [
+      "Seat3"
+    ],
+    "scores": [
+      -8,
+      -12,
+      -8,
+      28
+    ]
+  },
+  "game": {
+    "version": "sichuan-blood-battle-3",
+    "id": "2e5bccd3-6f03-4687-abec-03a75434e15a",
+    "step": 74,
+    "dealer": 3,
+    "openings": [
+      {
+        "wall": [
+          26,
+          11,
+          5,
+          7,
+          20,
+          24,
+          23,
+          20,
+          26,
+          3,
+          8,
+          13,
+          4,
+          19,
+          9,
+          18,
+          11,
+          0,
+          9,
+          23,
+          12,
+          26,
+          12,
+          17,
+          14,
+          25,
+          18,
+          22,
+          13,
+          16,
+          22,
+          1,
+          13,
+          23,
+          2,
+          19,
+          0,
+          13,
+          6,
+          15,
+          10,
+          5,
+          2,
+          2,
+          21,
+          14,
+          0,
+          24,
+          5,
+          0,
+          22,
+          10,
+          21,
+          16,
+          4,
+          11,
+          16,
+          24,
+          24,
+          12,
+          7,
+          23,
+          3,
+          10,
+          9,
+          8,
+          8,
+          7,
+          5,
+          6,
+          22,
+          17,
+          1,
+          19,
+          15,
+          25,
+          17,
+          3,
+          20,
+          1,
+          7,
+          18,
+          15,
+          4,
+          17,
+          8,
+          6,
+          10,
+          19,
+          20,
+          2,
+          12,
+          25,
+          16,
+          14,
+          4,
+          6,
+          1,
+          21,
+          18,
+          26,
+          15,
+          11,
+          9,
+          3,
+          25,
+          14,
+          21
+        ],
+        "time": 1796324394970
+      }
+    ],
+    "ledger": [
+      {
+        "id": 1,
+        "event": 28,
+        "type": "kong",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 2,
+        "reason": "exposed"
+      },
+      {
+        "id": 2,
+        "event": 70,
+        "type": "kong",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 2,
+        "reason": "exposed"
+      },
+      {
+        "id": 3,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat0",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      },
+      {
+        "id": 4,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat1",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      },
+      {
+        "id": 5,
+        "event": 80,
+        "type": "ready",
+        "from": "Seat2",
+        "to": "Seat3",
+        "amount": 8,
+        "reason": "bestWait"
+      }
+    ],
+    "decisions": [
+      {
+        "seat": 0,
+        "action": "exchange",
+        "tiles": [
+          3,
+          4,
+          5
+        ],
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/0",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "exchange",
+        "tiles": [
+          18,
+          19,
+          23
+        ],
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/0",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "exchange",
+        "tiles": [
+          0,
+          1,
+          2
+        ],
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/0",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "exchange",
+        "tiles": [
+          10,
+          10,
+          14
+        ],
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/0",
+        "attemptId": "1",
+        "actionId": "a7c99c7d-49ea-462c-8603-1983381b7c21"
+      },
+      {
+        "seat": 0,
+        "action": "missing",
+        "missing": 0,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/1",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "missing",
+        "missing": 2,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/1",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "missing",
+        "missing": 0,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/1",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "missing",
+        "missing": 1,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/1",
+        "attemptId": "1",
+        "actionId": "7f89ef29-aa98-495e-9644-4e2bbb9a97d9"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 15,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/2",
+        "attemptId": "1",
+        "actionId": "4a0046ae-56bf-4f6d-8162-abf01912a80e"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 7,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/3",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 25,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/4",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 6,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/5",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 16,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/6",
+        "attemptId": "1",
+        "actionId": "9ea9beb1-ba34-45c9-a469-2269b5df7305"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 8,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/7",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 24,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/8",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/9",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 11,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/10",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 24,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/11",
+        "attemptId": "1",
+        "actionId": "21d2d9a6-596e-4b99-8b90-0f8e2232d282"
+      },
+      {
+        "seat": 0,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/12",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 10,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/13",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 26,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/14",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/15",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 10,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/16",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 9,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/17",
+        "attemptId": "1",
+        "actionId": "5f503694-2ad9-4e9b-9fca-08cdb7ab8c08"
+      },
+      {
+        "seat": 1,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/18",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 8,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/19",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 0,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/20",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "kong",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/21",
+        "attemptId": "1",
+        "actionId": "7c4fc71a-540e-4598-bd6d-07a756676227"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 22,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/22",
+        "attemptId": "1",
+        "actionId": "87d840c3-2263-4b01-8def-43a93a07026b"
+      },
+      {
+        "seat": 2,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/23",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 7,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/24",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 3,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/25",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 6,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/26",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 2,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/27",
+        "attemptId": "1",
+        "actionId": "9af3da22-b9f7-4342-be6f-054ba508ef12"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 10,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/28",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 1,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/29",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 12,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/30",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/31",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 15,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/32",
+        "attemptId": "1",
+        "actionId": "b624fa1c-f823-42b2-b55b-ff8bd5c448fd"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 11,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/33",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 3,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/34",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 3,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/35",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 1,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/36",
+        "attemptId": "1",
+        "actionId": "e44ff9f1-20b8-4f4c-a87d-d029ac4c8a1e"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 1,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/37",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 4,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/38",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 13,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/39",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 15,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/40",
+        "attemptId": "1",
+        "actionId": "6ad51089-2acd-40a2-95cd-08da7bd03541"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 4,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/41",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 4,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/42",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 8,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/43",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 20,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/44",
+        "attemptId": "1",
+        "actionId": "0e81ad79-588a-451f-b4b4-098a9c9b8391"
+      },
+      {
+        "seat": 0,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/45",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 10,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/46",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 19,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/47",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/48",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 13,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/49",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 22,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/50",
+        "attemptId": "1",
+        "actionId": "62bc2b24-6e17-4c8d-9440-893e9cdeab97"
+      },
+      {
+        "seat": 2,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/51",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 12,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/52",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/53",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 25,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/54",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 13,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/55",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 14,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/56",
+        "attemptId": "1",
+        "actionId": "e88c0654-802b-4d67-b24d-df15d909c380"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 4,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/57",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 5,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/58",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "pung",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/59",
+        "attemptId": "1",
+        "actionId": "7f365fda-8907-4535-89af-b3038f4d80dd"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 2,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/60",
+        "attemptId": "1",
+        "actionId": "cf8be9b5-c35a-42ad-b17d-beb41a84e3d8"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 1,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/61",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 21,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/62",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "kong",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/63",
+        "attemptId": "1",
+        "actionId": "5243592a-b36b-4239-92a3-964dea2663e6"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 14,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/64",
+        "attemptId": "1",
+        "actionId": "d41f5969-39bc-4446-8bd7-991cd76a43e9"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 13,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/65",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 26,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/66",
+        "attemptId": "1"
+      },
+      {
+        "seat": 0,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/67",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 15,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/68",
+        "attemptId": "1"
+      },
+      {
+        "seat": 3,
+        "action": "discard",
+        "tile": 11,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/69",
+        "attemptId": "1",
+        "actionId": "7fb32b4a-9c28-4eec-94f0-c4e606290c13"
+      },
+      {
+        "seat": 0,
+        "action": "discard",
+        "tile": 9,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/70",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "pass",
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/71",
+        "attemptId": "1"
+      },
+      {
+        "seat": 1,
+        "action": "discard",
+        "tile": 3,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/72",
+        "attemptId": "1"
+      },
+      {
+        "seat": 2,
+        "action": "discard",
+        "tile": 16,
+        "key": "2e5bccd3-6f03-4687-abec-03a75434e15a/73",
+        "attemptId": "1"
+      }
+    ],
+    "players": [
+      {
+        "name": "Seat0",
+        "hand": [
+          14,
+          16,
+          17,
+          18,
+          20,
+          20,
+          23,
+          23,
+          24,
+          24,
+          25,
+          26,
+          26
+        ],
+        "river": [
+          7,
+          8,
+          10,
+          8,
+          7,
+          10,
+          11,
+          1,
+          4,
+          10,
+          12,
+          4,
+          1,
+          13,
+          9
+        ],
+        "melds": [],
+        "wins": [],
+        "exchange": [
+          3,
+          4,
+          5
+        ],
+        "missing": 0,
+        "draws": 15,
+        "score": -8,
+        "received": [
+          10,
+          10,
+          14
+        ],
+        "waits": [],
+        "status": "unready"
+      },
+      {
+        "name": "Seat1",
+        "hand": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          9,
+          11,
+          12,
+          12,
+          14,
+          17,
+          17,
+          17
+        ],
+        "river": [
+          25,
+          24,
+          26,
+          3,
+          1,
+          3,
+          4,
+          4,
+          19,
+          25,
+          26,
+          3
+        ],
+        "melds": [],
+        "wins": [],
+        "exchange": [
+          18,
+          19,
+          23
+        ],
+        "missing": 2,
+        "draws": 15,
+        "score": -12,
+        "received": [
+          3,
+          4,
+          5
+        ],
+        "waits": [],
+        "status": "unready"
+      },
+      {
+        "name": "Seat2",
+        "hand": [
+          16,
+          18,
+          18,
+          18,
+          19,
+          19,
+          19,
+          20,
+          22,
+          22,
+          23,
+          23,
+          25
+        ],
+        "river": [
+          6,
+          11,
+          10,
+          6,
+          12,
+          3,
+          13,
+          8,
+          13,
+          13,
+          15,
+          16
+        ],
+        "melds": [],
+        "wins": [],
+        "exchange": [
+          0,
+          1,
+          2
+        ],
+        "missing": 0,
+        "draws": 12,
+        "score": -8,
+        "received": [
+          18,
+          19,
+          23
+        ],
+        "waits": [],
+        "status": "unready"
+      },
+      {
+        "name": "Seat3",
+        "hand": [
+          2,
+          2,
+          6,
+          7
+        ],
+        "river": [
+          15,
+          16,
+          24,
+          9,
+          22,
+          2,
+          15,
+          1,
+          15,
+          20,
+          22,
+          14,
+          2,
+          14,
+          11
+        ],
+        "melds": [
+          {
+            "size": 4,
+            "tile": 0,
+            "from": 1
+          },
+          {
+            "size": 3,
+            "tile": 5,
+            "from": 1
+          },
+          {
+            "size": 4,
+            "tile": 21,
+            "from": 1
+          }
+        ],
+        "wins": [],
+        "exchange": [
+          10,
+          10,
+          14
+        ],
+        "missing": 1,
+        "draws": 13,
+        "score": 28,
+        "received": [
+          0,
+          1,
+          2
+        ],
+        "waits": [
+          {
+            "tile": 5,
+            "pattern": "ordinary",
+            "base": 1,
+            "roots": 3,
+            "event": null,
+            "extra": 0,
+            "amount": 8
+          },
+          {
+            "tile": 8,
+            "pattern": "ordinary",
+            "base": 1,
+            "roots": 2,
+            "event": null,
+            "extra": 0,
+            "amount": 4
+          }
+        ],
+        "status": "ready"
+      }
+    ],
+    "drawn": null,
+    "interrupted": true,
+    "wall": [],
+    "phase": "finished",
+    "turn": 2,
+    "source": "draw",
+    "cues": [
+      {
+        "sequence": 92,
+        "kind": "discard"
+      },
+      {
+        "sequence": 93,
+        "kind": "pung"
+      },
+      {
+        "sequence": 94,
+        "kind": "discard"
+      },
+      {
+        "sequence": 95,
+        "kind": "draw"
+      },
+      {
+        "sequence": 96,
+        "kind": "discard"
+      },
+      {
+        "sequence": 97,
+        "kind": "draw"
+      },
+      {
+        "sequence": 98,
+        "kind": "discard"
+      },
+      {
+        "sequence": 99,
+        "kind": "kong"
+      },
+      {
+        "sequence": 100,
+        "kind": "draw"
+      },
+      {
+        "sequence": 101,
+        "kind": "discard"
+      },
+      {
+        "sequence": 102,
+        "kind": "draw"
+      },
+      {
+        "sequence": 103,
+        "kind": "discard"
+      },
+      {
+        "sequence": 104,
+        "kind": "draw"
+      },
+      {
+        "sequence": 105,
+        "kind": "discard"
+      },
+      {
+        "sequence": 106,
+        "kind": "draw"
+      },
+      {
+        "sequence": 107,
+        "kind": "discard"
+      },
+      {
+        "sequence": 108,
+        "kind": "draw"
+      },
+      {
+        "sequence": 109,
+        "kind": "discard"
+      },
+      {
+        "sequence": 110,
+        "kind": "draw"
+      },
+      {
+        "sequence": 111,
+        "kind": "discard"
+      },
+      {
+        "sequence": 112,
+        "kind": "draw"
+      },
+      {
+        "sequence": 113,
+        "kind": "discard"
+      },
+      {
+        "sequence": 114,
+        "kind": "draw"
+      },
+      {
+        "sequence": 115,
+        "kind": "discard"
+      }
+    ],
+    "claim": null,
+    "end": "wall"
+  }
+}
