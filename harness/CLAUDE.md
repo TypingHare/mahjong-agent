@@ -145,6 +145,12 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
   `docs/harness-overview.html` to the owner's artifact. After a real LLM run,
   update `docs/harness-status.json` first. The owner asked for this on
   2026-11-29, to see every decision in one place.
+- The same command writes the English page, `docs/harness-overview.en.html` (the
+  owner asked for it on 2026-12-03). Its text comes from
+  `docs/harness-overview.en.json`: one entry for each Chinese string. When the
+  command reports strings without English text, fill in their empty `en` values
+  and run it again, then publish the English page to its own artifact. A
+  checkout without `.env` passes `--env <path to a .env>`.
 
 ## Commands
 

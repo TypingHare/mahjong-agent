@@ -16,10 +16,22 @@ read from the code, so it cannot drift from what the harness really does:
 - the measured results and open problems, from `docs/harness-status.json`,
 - the diagnosis of the decision logs, from `docs/harness-diagnosis.json`,
   which is edited by hand after every real run.
+
+The command writes two pages: the Chinese page and its English translation,
+`docs/harness-overview.en.html`. The English text of every string is kept in
+`docs/harness-overview.en.json` (see `Translator`). A string that has no
+English text yet is shown in Chinese, and the command says how many there are.
+
+The settings are read from `.env` in this folder. To read them from another
+file, for example when this checkout has no `.env`:
+
+    uv run python tools/build_overview.py --env ../other/.env
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import html
 import json
 import re
@@ -35,24 +47,109 @@ from dotenv import dotenv_values  # noqa: E402
 from mahjong_harness import agents, analysis, chat, prompts, run_control, validator  # noqa: E402
 from mahjong_harness.actions import legal_actions  # noqa: E402
 from mahjong_harness.chance import RIVAL_DISCARDS, TRIALS, win_chances  # noqa: E402
-from mahjong_harness.state import OpponentNote, Plan  # noqa: E402
+from mahjong_harness.state import ACCEPTED_RULES_VERSIONS, OpponentNote, Plan  # noqa: E402
 from mahjong_harness.tools import plan_check  # noqa: E402
 from tests.test_state_actions import READY, make_game, my_turn, state_for  # noqa: E402
 
+try:  # The fleet came with pull request #12; an older checkout has none.
+    from mahjong_harness import fleet  # noqa: E402
+except ImportError:
+    fleet = None
+
 OUTPUT = _ROOT / "docs" / "harness-overview.html"
+OUTPUT_EN = _ROOT / "docs" / "harness-overview.en.html"
+# The English text of every Chinese string on the page (see `Translator`).
+TRANSLATIONS = _ROOT / "docs" / "harness-overview.en.json"
+
+# Chinese characters and Chinese punctuation.
+_CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
+
+# Strings that differ only in their numbers are translated by pattern, so a
+# new measurement does not need a new entry in the translation file.
+NUMBER_PATTERNS = [
+    (re.compile(r"^(\d+)/(\d+)（(\d+)%）$"), r"\1/\2 (\3%)"),
+    (re.compile(r"^(\d+) 比 (\d+)$"), r"\1 to \2"),
+    (
+        re.compile(r"^(\d+) 次，(-?\d+) 分（(\d+) 局）$"),
+        r"\1 times, \2 points (\3 hands)",
+    ),
+]
+
+
+class Translator:
+    """Turn the page's Chinese strings into English, for the English page.
+
+    The harness works in Chinese: the documents, the status file and the
+    prompts the model reads are Chinese. The English page is a translation of
+    the Chinese page, string by string. `docs/harness-overview.en.json` holds
+    one entry for each string: the Chinese text (`zh`) and its English text
+    (`en`). The key is a hash of the Chinese text. When the Chinese changes,
+    the old entry no longer matches: the string is shown in Chinese and
+    `main()` reports it, so a stale translation is never shown.
+
+    While `on` is False (the Chinese page) a call returns its text unchanged.
+    """
+
+    def __init__(self) -> None:
+        self.on = False
+        self.saved: dict[str, dict[str, str]] = {}
+        if TRANSLATIONS.exists():
+            self.saved = json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
+        # The strings of this build, in the order of the page.
+        self.used: dict[str, dict[str, str]] = {}
+
+    def __call__(self, text: str) -> str:
+        if not self.on or not _CHINESE.search(text):
+            return text
+        if "\n" in text:
+            # A prompt is translated line by line: prompts share many lines,
+            # and a changed prompt then needs only its changed lines again.
+            return "\n".join(self._line(line) for line in text.split("\n"))
+        return self._line(text)
+
+    def _line(self, line: str) -> str:
+        """Translate one line and keep the spaces it is indented with."""
+        text = line.strip()
+        if not _CHINESE.search(text):
+            return line
+        indent = line[: len(line) - len(line.lstrip())]
+        return indent + self._one(text)
+
+    def _one(self, text: str) -> str:
+        """Return the English text of one string, or the string itself."""
+        for pattern, english in NUMBER_PATTERNS:
+            if pattern.match(text):
+                return pattern.sub(english, text)
+        key = hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+        english = (self.saved.get(key) or {}).get("en", "")
+        self.used[key] = {"zh": text, "en": english}
+        return english or text
+
+    def missing(self) -> int:
+        """Return how many strings of this build have no English text."""
+        return sum(1 for entry in self.used.values() if not entry["en"])
+
+    def save(self) -> None:
+        """Write the strings of this build back, with an empty `en` for new ones."""
+        text = json.dumps(self.used, ensure_ascii=False, indent=2)
+        TRANSLATIONS.write_text(text + "\n", encoding="utf-8")
+
+
+# Every Chinese string on the page goes through `tr` (most of them inside `esc`).
+tr = Translator()
 
 
 def esc(text: object) -> str:
-    """Escape text for HTML."""
-    return html.escape(str(text))
+    """Translate text when the English page is built, then escape it for HTML."""
+    return html.escape(tr(str(text)))
 
 
 # --- Data read from the project ----------------------------------------------
 
 
-def settings() -> dict[str, str]:
+def settings(path: Path | None = None) -> dict[str, str]:
     """Return the settings from `.env` (or the example), without the API key."""
-    path = _ROOT / ".env"
+    path = path or _ROOT / ".env"
     values = dotenv_values(path if path.exists() else _ROOT / ".env.example")
     return {k: v or "" for k, v in values.items() if k != "OPENAI_API_KEY"}
 
@@ -169,6 +266,56 @@ def example_prompts() -> dict[str, str]:
     }
 
 
+def kong_section() -> str:
+    """Return the section on the kong comparison of prompt version h3.9.
+
+    The section is left out when this checkout's prompts do not have it yet.
+    """
+    if not hasattr(prompts, "_kong_comparison"):
+        return ""
+    game = make_game(phase="claim", claim=16, claimKind="discard")
+    game["options"] = ["pung", "kong", "pass"]
+    game["players"][0]["hand"] = [0, 0, 3, 3, 6, 6, 9, 9, 12, 16, 16, 16, 17]
+    state = state_for(game)
+    state.plan = Plan("做对对胡，做不成就退到平胡", "triplets", None, 0, 0)
+    example = prompts.build_agent_prompt(state, legal_actions(state), "claim", 3)
+    return f"""<section>
+  <h2>{tr("杠还是不杠（提示词 h3.9）")}</h2>
+  <p class="lead">{tr("Vincent 在 PR #12 里加的（2026-12-03 合并）。候选里有杠时，进攻、碰杠和胡牌顾问的提示词多一段【杠与不杠】：每个候选之后离听牌几步、有效张数、七对的路线、这一步的杠收入，以及流局没听牌时要退回多少分。")}</p>
+  <details open><summary>{tr("一次调用的例子：别人打出我有三张的牌（由代码按固定牌局生成）")}</summary><pre>{esc(example.user)}</pre></details>
+</section>
+"""
+
+
+# What each kind of fleet worker does, from `fleet-workers.zh.md`.
+FLEET_WORKERS = {
+    "local": "不用密钥，不调用模型：用团队的手牌进度和危险度排序。用于离线验收。",
+    "team": "团队的配置 B：一个完整的决策 agent，一次调用；模型和价格读 .env；没有后台的观察调用。",
+    "claude": "受限的 Claude Code 子进程，模型固定为 claude-haiku-4-5-20251001；关闭工具、MCP 和会话保留；每次尝试只放行一个请求。",
+}
+
+
+def fleet_section() -> str:
+    """Return the section on the fleet, or nothing when this checkout has none."""
+    if fleet is None:
+        return ""
+    rows = [
+        [
+            f"<code>{esc(name)}</code>",
+            esc(f"{len(workers)} 个") + f" <code>{esc(workers[0])}</code>",
+            esc(FLEET_WORKERS.get(workers[0], "")),
+        ]
+        for name, workers in fleet.MODES.items()
+    ]
+    return f"""<section>
+  <h2>{tr("Fleet：把决定交给隔离的工作进程")}</h2>
+  <p class="lead">{tr("Vincent 在 PR #12 里加的另一种跑座位的方式（2026-12-03 合并）。这样的座位不走上面的流水线：控制器把每个决定发给一到两个独立的工作进程，每个进程只拿到这个座位看得见的信息，返回全部合法动作的一份排序。汇合时代码复核；有两个进程时把名次相加，名次最小的动作发出。它有自己的持久队列、每次尝试的预算上限和操作员命令。")}</p>
+  {table(["--decider 的名字", "工作进程", "这种进程怎么决定"], rows)}
+  <p class="lead">{tr("本页其余的提示词、实测结果和诊断都属于上面那条流水线，不是 fleet 的。这一节按代码和 harness/fleet-workers.zh.md 写成，生成本页时没有运行 fleet。")}</p>
+</section>
+"""
+
+
 def agent_cards(env: dict[str, str]) -> list[dict[str, str]]:
     """Describe every agent: when it is asked, which model answers, its prompts."""
     cheap = env.get("MODEL") or "（未设置）"
@@ -264,56 +411,191 @@ def agent_cards(env: dict[str, str]) -> list[dict[str, str]]:
     return cards
 
 
-# --- The diagram --------------------------------------------------------------
+# --- The diagrams -------------------------------------------------------------
+
+_FILLS = {
+    "code": "var(--surface)",
+    "cheap": "var(--cheap-bg)",
+    "strong": "var(--strong-bg)",
+}
+
+# The arrowhead that both diagrams use. Each SVG carries its own copy.
+_TIP = (
+    '<defs><marker id="{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+    'markerHeight="7" orient="auto-start-reverse">'
+    '<path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>'
+)
+
+
+def _box(x: int, y: int, w: int, title: str, sub: str = "", tier: str = "code") -> str:
+    """Return one box of a diagram: a title and, under it, one smaller line."""
+    text_y = y + (22 if sub else 31)
+    out = (
+        f'<rect x="{x}" y="{y}" width="{w}" height="52" rx="6" '
+        f'style="fill:{_FILLS[tier]}" stroke="currentColor" stroke-width="1.2"/>'
+        f'<text x="{x + w / 2}" y="{text_y}" text-anchor="middle" font-size="13.5" '
+        f'font-weight="600" fill="currentColor">{esc(title)}</text>'
+    )
+    if sub:
+        out += (
+            f'<text x="{x + w / 2}" y="{y + 40}" text-anchor="middle" font-size="11" '
+            f'fill="currentColor" opacity="0.75">{esc(sub)}</text>'
+        )
+    return out
+
+
+def _arrow(
+    path: str,
+    label: str,
+    lx: int,
+    ly: int,
+    anchor: str = "start",
+    tip: str = "tip",
+    both: bool = False,
+) -> str:
+    """Return one arrow with its label. `both` puts a head on each end."""
+    back = f' marker-start="url(#{tip})"' if both else ""
+    return (
+        f'<path d="{path}" fill="none" stroke="currentColor" stroke-width="1.2" '
+        f'marker-end="url(#{tip})"{back}/>'
+        f'<text x="{lx}" y="{ly}" text-anchor="{anchor}" font-size="11.5" '
+        f'fill="currentColor" opacity="0.85">{esc(label)}</text>'
+    )
+
+
+def _frame(x: int, y: int, w: int, h: int, label: str) -> str:
+    """Return a dashed frame around a group of boxes, with its name."""
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="none" '
+        f'stroke="currentColor" stroke-width="1" stroke-dasharray="5 4" opacity="0.55"/>'
+        f'<text x="{x + 14}" y="{y + 21}" font-size="12" font-weight="600" '
+        f'fill="currentColor" opacity="0.8">{esc(label)}</text>'
+    )
+
+
+def harness_map() -> str:
+    """Return the map of the whole harness as an inline SVG figure.
+
+    The other diagram follows one decision. This one shows every part: what is
+    outside the harness, the process of one seat, and the tools that run
+    without a live table.
+    """
+    # The LLM agents get a taller box that names every agent.
+    agent_lines = [
+        "顾问：进攻、防守、碰杠、胡牌",
+        "开局：换三张、定缺",
+        "主 agent：顾问首选不同时决定",
+        "后台：规划 agent、观察 agent",
+    ]
+    agents_box = (
+        '<rect x="510" y="390" width="250" height="170" rx="6" '
+        'style="fill:var(--cheap-bg)" stroke="currentColor" stroke-width="1.2"/>'
+        '<text x="635" y="418" text-anchor="middle" font-size="13.5" font-weight="600" '
+        f'fill="currentColor">{esc("LLM agents：这一步怎么打")}</text>'
+    )
+    for index, line in enumerate(agent_lines):
+        agents_box += (
+            f'<text x="635" y="{448 + 28 * index}" text-anchor="middle" font-size="11.5" '
+            f'fill="currentColor" opacity="0.8">{esc(line)}</text>'
+        )
+
+    # The fleet is another way to decide. Its message joins the same line back
+    # to the connection.
+    fleet_box = ""
+    if fleet is not None:
+        fleet_box = _box(
+            270, 588, 190, "Fleet（另一条路）", "隔离的工作进程给出方案", "cheap"
+        ) + (
+            '<path d="M460 614 H496" fill="none" stroke="currentColor" stroke-width="1.2"/>'
+        )
+
+    def swatch(y: int, tier: str, label: str) -> str:
+        return (
+            f'<rect x="20" y="{y}" width="14" height="14" rx="3" '
+            f'style="fill:{_FILLS[tier]}" stroke="currentColor"/>'
+            f'<text x="42" y="{y + 12}" font-size="12" fill="currentColor">{esc(label)}</text>'
+        )
+
+    parts = [
+        '<svg viewBox="0 0 1104 892" role="img" '
+        f'aria-label="{esc("整套 harness 的结构：游戏服务器把快照发给每个座位的进程，进程里的流水线把一份快照变成一条动作消息；下面一排工具不上桌，用来测试和评测")}">',
+        _TIP.format(name="tip2"),
+        # outside the harness
+        _box(20, 70, 170, "网页上的真人"),
+        _box(20, 230, 170, "游戏服务器", "规则、结算、账单"),
+        _arrow("M70 124 V228", "同桌打牌", 78, 180, tip="tip2", both=True),
+        _arrow("M150 230 V176 H230 V96 H268", "启动 AI 座位", 158, 196, tip="tip2"),
+        swatch(440, "code", "代码"),
+        swatch(464, "cheap", "会调用语言模型"),
+        # one process for each seat
+        _frame(252, 28, 840, 632, "每个座位一个进程"),
+        _box(270, 70, 190, "房间里的 AI 座位", "房主在网页上添加的"),
+        _box(270, 230, 190, "连接 ArenaClient", "登录、WebSocket、进房间"),
+        _box(270, 390, 190, "桌上说话 · 聊天 agent", "从不看牌", "cheap"),
+        _arrow("M365 122 V228", "通过它连接", 373, 180, tip="tip2"),
+        _arrow("M365 390 V284", "说话、扔东西", 357, 345, "end", tip="tip2"),
+        _arrow("M190 245 H268", "快照", 229, 238, "middle", tip="tip2"),
+        _arrow("M270 268 H192", "动作", 229, 286, "middle", tip="tip2"),
+        # the pipeline of one decision
+        _box(510, 70, 250, "状态跟踪", "最新快照、发生了什么、张数"),
+        _box(510, 150, 250, "合法动作列表", "每个动作一个 id"),
+        _box(510, 230, 250, "闸门和固定规则", "没有选择的步骤由代码直接打"),
+        _box(510, 310, 250, "强度开关", "top、senior、novice 三档"),
+        agents_box,
+        _box(
+            510, 588, 250, "校验并生成消息 act()", "只接受列表里的 id，否则用备用动作"
+        ),
+        _arrow("M460 242 H482 V96 H508", "每份快照", 476, 150, "end", tip="tip2"),
+        _arrow(
+            "M510 614 H496 V268 H462", "一条带 key 的消息", 490, 345, "end", tip="tip2"
+        ),
+        fleet_box,
+        _arrow("M635 122 V148", "事件和张数", 645, 140, tip="tip2"),
+        _arrow("M635 202 V228", "全部合法动作", 645, 220, tip="tip2"),
+        _arrow("M635 282 V308", "有两个以上的选择", 645, 300, tip="tip2"),
+        _arrow("M635 362 V388", "这一步不故意打差", 645, 380, tip="tip2"),
+        _arrow("M635 560 V586", "选定一个 id", 645, 578, tip="tip2"),
+        # what the agents lean on
+        _box(825, 390, 255, "事实和估算", "离听牌几步、进张、番数"),
+        _box(825, 449, 255, "本局记忆（两块白板）", "我的计划 · 对手印象"),
+        _box(825, 508, 255, "LLM 客户端 · 运行控制", "计费、预算、时限、连续失败停用"),
+        _arrow("M825 416 H762", "事实", 793, 410, "middle", tip="tip2"),
+        _arrow("M825 475 H762", "读、写", 793, 469, "middle", tip="tip2", both=True),
+        _arrow("M762 534 H823", "调用", 793, 528, "middle", tip="tip2"),
+        # outside the process
+        _box(510, 690, 250, "决策日志", "每个座位每局一个文件"),
+        _box(825, 690, 255, "OpenAI API"),
+        _arrow("M635 640 V688", "每一次决策", 645, 678, tip="tip2"),
+        _arrow("M952 560 V688", "提示词 → 回答", 960, 678, tip="tip2", both=True),
+        # without a live table
+        _frame(8, 770, 1088, 110, "不上桌：测试和评测"),
+        _box(20, 814, 196, "本地引擎", "用 Node 跑服务器的 engine.js"),
+        _box(236, 814, 196, "基准机器人 L0 · L1 · L2", "不用 LLM"),
+        _box(452, 814, 196, "评测", "同一副牌墙换座 · pass^3"),
+        _box(668, 814, 196, "弱点诊断", "只读决策日志"),
+        _box(884, 814, 196, "差分测试 T14", "Python 计分 = 服务器计分"),
+        _arrow("M480 814 V662", "同一个 harness", 472, 728, "end", tip="tip2"),
+        _arrow("M720 742 V812", "读", 728, 784, tip="tip2"),
+        "</svg>",
+    ]
+    return "".join(parts)
 
 
 def diagram(cheap: str, strong: str) -> str:
     """Return the flow of one decision as an inline SVG figure."""
-
-    def box(
-        x: int, y: int, w: int, title: str, sub: str = "", tier: str = "code"
-    ) -> str:
-        fill = {
-            "code": "var(--surface)",
-            "cheap": "var(--cheap-bg)",
-            "strong": "var(--strong-bg)",
-        }[tier]
-        text_y = y + (22 if sub else 31)
-        out = (
-            f'<rect x="{x}" y="{y}" width="{w}" height="52" rx="6" '
-            f'style="fill:{fill}" stroke="currentColor" stroke-width="1.2"/>'
-            f'<text x="{x + w / 2}" y="{text_y}" text-anchor="middle" font-size="13.5" '
-            f'font-weight="600" fill="currentColor">{esc(title)}</text>'
-        )
-        if sub:
-            out += (
-                f'<text x="{x + w / 2}" y="{y + 40}" text-anchor="middle" font-size="11" '
-                f'fill="currentColor" opacity="0.75">{esc(sub)}</text>'
-            )
-        return out
-
-    def arrow(path: str, label: str, lx: int, ly: int, anchor: str = "start") -> str:
-        return (
-            f'<path d="{path}" fill="none" stroke="currentColor" stroke-width="1.2" '
-            f'marker-end="url(#tip)"/>'
-            f'<text x="{lx}" y="{ly}" text-anchor="{anchor}" font-size="11.5" '
-            f'fill="currentColor" opacity="0.85">{esc(label)}</text>'
-        )
+    box, arrow = _box, _arrow
 
     parts = [
         '<svg viewBox="0 0 980 590" role="img" '
-        'aria-label="一次决策的流程：快照经过状态跟踪和闸门，有选择时交给小 agent，'
-        '首选不同时由主 agent 决定，最后由代码校验并发出消息">',
-        '<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
-        'markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>',
+        f'aria-label="{esc("一次决策的流程：快照经过状态跟踪和闸门，有选择时交给小 agent，首选不同时由主 agent 决定，最后由代码校验并发出消息")}">',
+        _TIP.format(name="tip"),
         # legend
         '<rect x="30" y="18" width="14" height="14" rx="3" style="fill:var(--surface)" stroke="currentColor"/>'
-        '<text x="52" y="30" font-size="12" fill="currentColor">代码</text>'
+        f'<text x="52" y="30" font-size="12" fill="currentColor">{esc("代码")}</text>'
         '<rect x="30" y="42" width="14" height="14" rx="3" style="fill:var(--cheap-bg)" stroke="currentColor"/>'
-        f'<text x="52" y="54" font-size="12" fill="currentColor">便宜的模型 {esc(cheap)}</text>'
+        f'<text x="52" y="54" font-size="12" fill="currentColor">{esc("便宜的模型")} {esc(cheap)}</text>'
         '<rect x="30" y="66" width="14" height="14" rx="3" style="fill:var(--strong-bg)" stroke="currentColor"/>'
-        f'<text x="52" y="78" font-size="12" fill="currentColor">更强的模型 {esc(strong)}</text>',
+        f'<text x="52" y="78" font-size="12" fill="currentColor">{esc("更强的模型")} {esc(strong)}</text>',
         # main column
         box(385, 16, 210, "服务器的快照"),
         box(385, 100, 210, "状态跟踪 · 合法动作列表", "事件、张数、每一个合法动作"),
@@ -363,13 +645,21 @@ def diagram(cheap: str, strong: str) -> str:
 
 # --- The page -----------------------------------------------------------------
 
+# Chinese text reads well at 46 characters to the line; English needs a
+# narrower column in `em`, and a font stack that starts with a Latin face.
+SANS = {
+    "zh": '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
+    "en": 'system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", sans-serif',
+}
+MEASURE = {"zh": "46em", "en": "40em"}
+
 STYLE = """
-/* Layout: one reading column; the flow diagram first, then who decides what. */
+/* Layout: one reading column; the map of the harness first, then one decision, then who decides what. */
 :root {
   --bg: #f2f5f3; --surface: #ffffff; --fg: #17211c; --muted: #5a6860; --line: #cdd8d1;
   --accent: #1b7350; --cheap-bg: #dff1e8; --strong-bg: #e3e6fa; --strong: #3b4cb0;
   --warn: #a54b12; --warn-bg: #fbeadd; --code-bg: #f7f9f8;
-  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --sans: __SANS__;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -389,13 +679,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-s
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 40px; }
 header h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; letter-spacing: 0.01em; }
-header p { margin: 0; color: var(--muted); max-width: 46em; }
+header p { margin: 0; color: var(--muted); max-width: __MEASURE__; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 0.82rem; background: var(--surface); }
 section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 h2 { font-size: 1.25rem; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--accent); text-wrap: balance; }
 h3 { font-size: 1rem; margin: 0; }
-p { margin: 0; max-width: 46em; }
+p { margin: 0; max-width: __MEASURE__; }
 .lead { color: var(--muted); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
@@ -427,6 +717,7 @@ ul { margin: 0; padding-left: 1.2em; max-width: 50em; }
 li { margin: 2px 0; }
 .warn { background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 10px 14px; }
 .warn h3 { color: var(--warn); }
+.note { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; font-size: 0.9rem; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 footer { color: var(--muted); font-size: 0.82rem; }
 """
@@ -552,10 +843,10 @@ def diagnosis_section() -> str:
     numeric = set(range(1, len(names) + 1))
     return f"""
 <section>
-  <h2>弱点诊断</h2>
-  <p class="lead">从决策日志里算出来的，不调用 LLM。弃牌和 L1 机器人的做法比：离听牌最近，其次进张最多。“进张更少”不等于打错，选更安全的牌有时是对的；安全有没有换来少放炮，要看“放炮”那一行。</p>
+  <h2>{tr("弱点诊断")}</h2>
+  <p class="lead">{tr("从决策日志里算出来的，不调用 LLM。弃牌和 L1 机器人的做法比：离听牌最近，其次进张最多。“进张更少”不等于打错，选更安全的牌有时是对的；安全有没有换来少放炮，要看“放炮”那一行。")}</p>
   {table(["量什么"] + names, rows, numeric)}
-  <p class="lead">重新计算：<code>uv run python tools/diagnose.py &lt;日志文件夹&gt; --save</code>，再运行本页的生成脚本。</p>
+  <p class="lead">{tr("重新计算：<code>uv run python tools/diagnose.py &lt;日志文件夹&gt; --save</code>，再运行本页的生成脚本。")}</p>
 </section>
 """
 
@@ -629,22 +920,23 @@ def chat_section(env: dict[str, str]) -> str:
         ],
     ]
     return f"""<section>
-  <h2>聊天 agent</h2>
-  <p class="lead">现在的设置：<code>CHAT={esc(mode)}</code>，{esc(modes.get(mode, mode))}。聊天和出牌是分开的：聊天的内容从不进入出牌的提示词；手牌和别人说的话从不进同一次调用；没有哪次调用看得到牌（D-41）。还没有用真实模型跑过。</p>
+  <h2>{tr("聊天 agent")}</h2>
+  <p class="lead">{tr("现在的设置：")}<code>CHAT={esc(mode)}</code>{tr("，")}{esc(modes.get(mode, mode))}{tr("。聊天和出牌是分开的：聊天的内容从不进入出牌的提示词；手牌和别人说的话从不进同一次调用；没有哪次调用看得到牌（D-41）。还没有用真实模型跑过。")}</p>
   {table(["情况", "代码怎么做", "结果"], [[esc(c) for c in row] for row in rules])}
-  <details><summary>系统提示词（人设，三种话共用）</summary><pre>{esc(chat.SYSTEM_PROMPT)}</pre></details>
+  <details><summary>{tr("系统提示词（人设，三种话共用）")}</summary><pre>{esc(chat.SYSTEM_PROMPT)}</pre></details>
   <div class="two">
-    <div><h3>回应真人：没有手牌的任何信息</h3><pre>{esc(reply)}</pre></div>
-    <div><h3>说自己的牌：没有任何人说的话</h3><pre>{esc(mood)}</pre></div>
-    <div><h3>说局势</h3><pre>{esc(event)}</pre></div>
+    <div><h3>{tr("回应真人：没有手牌的任何信息")}</h3><pre>{esc(reply)}</pre></div>
+    <div><h3>{tr("说自己的牌：没有任何人说的话")}</h3><pre>{esc(mood)}</pre></div>
+    <div><h3>{tr("说局势")}</h3><pre>{esc(event)}</pre></div>
   </div>
 </section>
 """
 
 
-def build() -> str:
-    """Return the whole page."""
-    env = settings()
+def build(lang: str = "zh", env_path: Path | None = None) -> str:
+    """Return the whole page, in Chinese (`zh`) or in English (`en`)."""
+    tr.on = lang == "en"
+    env = settings(env_path)
     status = json.loads(
         (_ROOT / "docs" / "harness-status.json").read_text(encoding="utf-8")
     )
@@ -654,13 +946,13 @@ def build() -> str:
     # Optional: what the next person (or their coding agent) has to run.
     notes = status.get("handoff") or []
     handoff = (
-        '<section>\n  <h2>交接：接下来由队友跑</h2>\n  <div class="warn"><ul>'
+        f'<section>\n  <h2>{tr("交接：接下来由队友跑")}</h2>\n  <div class="warn"><ul>'
         + "".join(f"<li>{esc(item)}</li>" for item in notes)
         + "</ul></div>\n</section>\n"
         if notes
         else ""
     )
-    tag = {"code": '<span class="tag code">代码</span>'}
+    tag = {"code": f'<span class="tag code">{tr("代码")}</span>'}
     tag["cheap"] = f'<span class="tag cheap">{esc(cheap)}</span>'
     tag["strong"] = f'<span class="tag strong">{esc(strong)}</span>'
 
@@ -752,116 +1044,150 @@ def build() -> str:
         cards += (
             f'<article class="agent"><h3>{esc(card["name"])} {tag[card["tier"]]}</h3>'
             f'<div class="q">{esc(card["question"])}</div>'
-            f'<div class="when">什么时候叫：{esc(card["when"])}</div>'
-            f"<details><summary>系统提示词（固定不变）</summary><pre>{esc(card['system'])}</pre></details>"
-            f"<details><summary>一次调用的例子（由代码按固定牌局生成）</summary><pre>{esc(card['example'])}</pre></details>"
+            f'<div class="when">{tr("什么时候叫：")}{esc(card["when"])}</div>'
+            f"<details><summary>{tr('系统提示词（固定不变）')}</summary><pre>{esc(card['system'])}</pre></details>"
+            f"<details><summary>{tr('一次调用的例子（由代码按固定牌局生成）')}</summary><pre>{esc(card['example'])}</pre></details>"
             "</article>"
         )
 
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
-    return f"""<title>麻将 Harness 总览</title>
+    style = STYLE.replace("__SANS__", SANS[lang]).replace("__MEASURE__", MEASURE[lang])
+    # Only the English page needs this: its prompts are translations.
+    prompt_note = (
+        '<p class="note">The model reads every prompt in Chinese. The prompts on this page '
+        "are English translations of the Chinese originals, for readers. The original "
+        "text is in <code>mahjong_harness/prompts.py</code> and on the Chinese page.</p>"
+        if tr.on
+        else ""
+    )
+    tool_state = tr("开着") if env.get("LEAD_TOOL") == "1" else tr("关着")
+    return f"""<title>{tr("麻将 Harness 总览")}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>{STYLE}</style>
+<style>{style}</style>
 <div class="page">
 <header>
-  <h1>四川麻将 agent harness 总览</h1>
-  <p>这一页由代码生成，展示 harness 现在的样子：一次决策怎么走、谁决定什么、每个 agent 看到的提示词、固定规则、配置和实测结果。每次改动 harness 之后重新生成。</p>
+  <h1>{tr("四川麻将 agent harness 总览")}</h1>
+  <p>{tr("这一页由代码生成，展示 harness 现在的样子：整套结构、一次决策怎么走、谁决定什么、每个 agent 看到的提示词、固定规则、配置和实测结果。每次改动 harness 之后重新生成。")}</p>
   <div class="chips">
-    <span class="chip">生成时间 {esc(generated)}</span>
-    <span class="chip">提示词版本 {esc(prompts.PROMPT_VERSION)}</span>
-    <span class="chip">规则版本 sichuan-blood-battle-2</span>
-    <span class="chip">结果更新于 {esc(status["updated"])}</span>
+    <span class="chip">{tr("生成时间")} {esc(generated)}</span>
+    <span class="chip">{tr("提示词版本")} {esc(prompts.PROMPT_VERSION)}</span>
+    <span class="chip">{tr("规则版本")} {esc(" · ".join(ACCEPTED_RULES_VERSIONS))}</span>
+    <span class="chip">{tr("结果更新于")} {esc(status["updated"])}</span>
   </div>
 </header>
 
 <section>
-  <h2>最近一次实测</h2>
-  <p class="lead">{esc(head["source"])}。L1 是只看牌效、不用 LLM 的基准机器人。</p>
+  <h2>{tr("整套结构")}</h2>
+  <figure>{harness_map()}
+  <figcaption>{tr("游戏服务器和网页是队友做的。虚线框里是一个座位的进程：连接部分只管登录和收发，每份快照原样交给 harness。中间一列从上到下是固定的流水线：整理状态，列出合法动作，拦下没有选择的步骤，按强度档位决定这一步要不要故意打差，交给 LLM agents，最后校验并生成消息。只有 LLM agents 和聊天 agent 调用模型；LLM agents 的每次调用都经过计费和预算，聊天 agent 有自己的每局上限。最下面一排不上桌：它们用服务器的同一份规则代码在本机跑对局，用来测试和评测。")}{tr("左下角的 Fleet 是 Vincent 加的另一条路（PR #12）：座位不走中间的流水线，把每个决定交给一到两个隔离的工作进程，汇合时由代码复核再发出。") if fleet is not None else ""}</figcaption></figure>
+</section>
+
+<section>
+  <h2>{tr("最近一次实测")}</h2>
+  <p class="lead">{esc(head["source"])}{tr("。L1 是只看牌效、不用 LLM 的基准机器人。")}</p>
   <div class="tiles">
-    <div class="tile"><b>{esc(head["llm_win_rate"])}</b><span>LLM 座位的胡牌率</span></div>
-    <div class="tile"><b>{esc(head["l1_win_rate"])}</b><span>L1 的胡牌率</span></div>
-    <div class="tile"><b>{esc(head["llm_mean"])}</b><span>LLM 座位每局平均得分</span></div>
-    <div class="tile"><b>{esc(head["l1_mean"])}</b><span>L1 每局平均得分</span></div>
-    <div class="tile"><b>{esc(head["decision_time"])}</b><span>一次 LLM 决策的中位时间</span></div>
-    <div class="tile"><b>{esc(head["cost_per_hand"])}</b><span>每局的 API 费用</span></div>
+    <div class="tile"><b>{esc(head["llm_win_rate"])}</b><span>{tr("LLM 座位的胡牌率")}</span></div>
+    <div class="tile"><b>{esc(head["l1_win_rate"])}</b><span>{tr("L1 的胡牌率")}</span></div>
+    <div class="tile"><b>{esc(head["llm_mean"])}</b><span>{tr("LLM 座位每局平均得分")}</span></div>
+    <div class="tile"><b>{esc(head["l1_mean"])}</b><span>{tr("L1 每局平均得分")}</span></div>
+    <div class="tile"><b>{esc(head["decision_time"])}</b><span>{tr("一次 LLM 决策的中位时间")}</span></div>
+    <div class="tile"><b>{esc(head["cost_per_hand"])}</b><span>{tr("每局的 API 费用")}</span></div>
   </div>
 </section>
 
 {handoff}
 <section>
-  <h2>一次决策怎么走</h2>
+  <h2>{tr("一次决策怎么走")}</h2>
   <figure>{diagram(cheap, strong)}
-  <figcaption>服务器每次变化都发来一份完整快照。代码先整理状态并列出全部合法动作。没有选择可做的步骤由代码直接执行；其余的同时问一到两个小 agent，他们的首选不同时才叫主 agent。无论谁选的，最后都由代码检查这个动作在合法列表里，再生成消息。观察 agent 和规划 agent 在后台各写一块白板，出牌的 agent 只读不写。</figcaption></figure>
+  <figcaption>{tr("服务器每次变化都发来一份完整快照。代码先整理状态并列出全部合法动作。没有选择可做的步骤由代码直接执行；其余的同时问一到两个小 agent，他们的首选不同时才叫主 agent。无论谁选的，最后都由代码检查这个动作在合法列表里，再生成消息。观察 agent 和规划 agent 在后台各写一块白板，出牌的 agent 只读不写。")}</figcaption></figure>
 </section>
 
 <section>
-  <h2>谁决定什么</h2>
+  <h2>{tr("谁决定什么")}</h2>
   {table(["步骤", "谁决定", "用什么"], [[esc(a), esc(b), c] for a, b, c in who])}
 </section>
 
 <section>
-  <h2>每个 agent</h2>
-  <p class="lead">每个 agent 只回答一个问题。提示词里只有事实，没有代码排的名次、分数和危险度。</p>
+  <h2>{tr("每个 agent")}</h2>
+  <p class="lead">{tr("每个 agent 只回答一个问题。提示词里只有事实，没有代码排的名次、分数和危险度。")}</p>
+  {prompt_note}
   <div class="agents">{cards}</div>
 </section>
 
 <section>
-  <h2>主 agent 的工具：胡牌概率</h2>
-  <p class="lead">主 agent 回答之前可以调用一次 <code>win_chance</code>，由它自己决定用不用（D-30）。现在是{"开着" if env.get("LEAD_TOOL") == "1" else "关着"}的（<code>LEAD_TOOL</code>）。</p>
+  <h2>{tr("主 agent 的工具：胡牌概率")}</h2>
+  <p class="lead">{tr("主 agent 回答之前可以调用一次 <code>win_chance</code>，由它自己决定用不用（D-30）。现在是")}{tool_state}{tr("的（<code>LEAD_TOOL</code>）。")}</p>
   <div class="two">
-    <div><h3>它怎么算</h3><pre>{esc(TOOL_METHOD)}</pre></div>
-    <div><h3>主 agent 收到的回答（同一个例子）</h3><pre>{esc(example_prompts()["tool"])}</pre></div>
+    <div><h3>{tr("它怎么算")}</h3><pre>{esc(TOOL_METHOD)}</pre></div>
+    <div><h3>{tr("主 agent 收到的回答（同一个例子）")}</h3><pre>{esc(example_prompts()["tool"])}</pre></div>
   </div>
 </section>
 
 <section>
-  <h2>写进提示词的常识提醒</h2>
+  <h2>{tr("写进提示词的常识提醒")}</h2>
   <div class="two">
-    <div><h3>别人打出我能胡的牌</h3><pre>{esc(prompts.WIN_HINTS)}</pre></div>
-    <div><h3>自摸</h3><pre>{esc(prompts.SELF_DRAW_HINTS)}</pre></div>
-    <div><h3>定缺</h3><pre>{esc(prompts.MISSING_HINTS)}</pre></div>
-    <div><h3>碰杠的时候</h3><pre>{esc(prompts.CLAIM_HINTS)}</pre></div>
+    <div><h3>{tr("别人打出我能胡的牌")}</h3><pre>{esc(prompts.WIN_HINTS)}</pre></div>
+    <div><h3>{tr("自摸")}</h3><pre>{esc(prompts.SELF_DRAW_HINTS)}</pre></div>
+    <div><h3>{tr("定缺")}</h3><pre>{esc(prompts.MISSING_HINTS)}</pre></div>
+    <div><h3>{tr("碰杠的时候")}</h3><pre>{esc(prompts.CLAIM_HINTS)}</pre></div>
   </div>
 </section>
 
+{kong_section()}
 {chat_section(env)}
+{fleet_section()}
 <section>
-  <h2>界线和开关</h2>
+  <h2>{tr("界线和开关")}</h2>
   <div class="two">
     <div>{table(["项目", "现在的值"], [[esc(a), esc(b)] for a, b in limits])}</div>
     <div>{table(["配置", "值", "变量名"], config_rows)}</div>
   </div>
-  <p class="lead">API 密钥不在这一页上，它只存在本机的 .env 文件里。</p>
+  <p class="lead">{tr("API 密钥不在这一页上，它只存在本机的 .env 文件里。")}</p>
 </section>
 
 <section>
-  <h2>实测记录</h2>
-  <p class="lead">都是一个 LLM 座位对三个 L1。第 1 到 7 轮牌墙随机；第 8 轮起用同一副牌墙换座，± 后面是按组算的 95% 区间。局数少，得分的误差范围大。</p>
+  <h2>{tr("实测记录")}</h2>
+  <p class="lead">{tr("都是一个 LLM 座位对三个 L1。第 1 到 7 轮牌墙随机；第 8 轮起用同一副牌墙换座，± 后面是按组算的 95% 区间。局数少，得分的误差范围大。")}</p>
   {table(["轮次", "局数", "当时的设置", "LLM 胡牌", "LLM 平均得分", "L1 胡牌率", "费用", "看到了什么"], rounds, {1, 3, 4, 5, 6})}
 </section>
 
 {diagnosis_section()}
 <section>
   <div class="two">
-    <div class="warn"><h3>还没解决的问题</h3><ul>{"".join(f"<li>{esc(item)}</li>" for item in status["open"])}</ul></div>
-    <div class="warn"><h3>还没做的</h3><ul>{"".join(f"<li>{esc(item)}</li>" for item in status["not_done"])}</ul></div>
+    <div class="warn"><h3>{tr("还没解决的问题")}</h3><ul>{"".join(f"<li>{esc(item)}</li>" for item in status["open"])}</ul></div>
+    <div class="warn"><h3>{tr("还没做的")}</h3><ul>{"".join(f"<li>{esc(item)}</li>" for item in status["not_done"])}</ul></div>
   </div>
 </section>
 
 <section>
-  <h2>决定记录</h2>
-  <p class="lead">最新的在最上面。全文在 docs/decisions.zh.md。</p>
+  <h2>{tr("决定记录")}</h2>
+  <p class="lead">{tr("最新的在最上面。全文在 docs/decisions.zh.md。")}</p>
   {table(["编号", "决定", "状态"], decision_rows)}
 </section>
 
-<footer>由 tools/build_overview.py 从代码、.env（不含密钥）、docs/decisions.zh.md 和 docs/harness-status.json 生成。</footer>
+<footer>{tr("由 tools/build_overview.py 从代码、.env（不含密钥）、docs/decisions.zh.md 和 docs/harness-status.json 生成。")}</footer>
 </div>
 """
 
 
 def main() -> int:
-    OUTPUT.write_text(build(), encoding="utf-8")
-    print(f"wrote {OUTPUT.relative_to(_ROOT)} ({OUTPUT.stat().st_size // 1024} KB)")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--env",
+        type=Path,
+        help="read the settings from this file instead of .env in this folder",
+    )
+    args = parser.parse_args()
+    for lang, output in (("zh", OUTPUT), ("en", OUTPUT_EN)):
+        output.write_text(build(lang, args.env), encoding="utf-8")
+        print(f"wrote {output.relative_to(_ROOT)} ({output.stat().st_size // 1024} KB)")
+    tr.save()
+    if tr.missing():
+        print(
+            f"{tr.missing()} of {len(tr.used)} strings have no English text yet and are "
+            f'shown in Chinese. Fill in the empty "en" entries in '
+            f"{TRANSLATIONS.relative_to(_ROOT)} and run this again."
+        )
     return 0
 
 
