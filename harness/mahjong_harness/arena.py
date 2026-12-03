@@ -392,13 +392,19 @@ class ArenaClient:
         except Exception as error:  # noqa: BLE001 - reported by the reading loop
             self._failure = error
 
-    async def _say(self, delay: float, line: dict[str, Any]) -> None:
+    async def _say(self, delay: float, line: Any) -> None:
         """Send one line of table talk after a pause, if the hand still runs.
 
         A line that cannot be sent is dropped: table talk is never repeated,
         and a failure here must not disturb the game.
         """
         try:
+            if callable(line):
+                # A line of the chat agent that is still being written
+                # (decision D-41). It returns None to say nothing after all.
+                line = await line()
+                if line is None:
+                    return
             await asyncio.sleep(delay)
             if not self._playing:
                 return

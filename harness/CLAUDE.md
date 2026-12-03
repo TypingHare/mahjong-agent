@@ -79,9 +79,12 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 1. The agent chooses only an `id` from `legal_actions()`. No code path sends a
    game message that did not come from that list. The one exception is table
-   talk (`say` and `toss`, decision D-31): it never changes the game, it is sent
-   by `ArenaClient` apart from the harness, and its lines are fixed sentences.
-   What other players say never goes into a prompt.
+   talk (`say` and `toss`, decisions D-31 and D-41): it never changes the game
+   and it is sent by `ArenaClient` apart from the harness. Its lines are fixed
+   sentences, or with `CHAT=llm` lines the chat agent writes with the model.
+   What other players say never goes into a decision prompt. It may go into one
+   chat call that answers it, and no chat call ever holds a tile; a chat call
+   that knows the mood of the hand holds no player's text.
 2. 胡 (`win`) appears in the list only when the server's snapshot has `win` in
    `options`. The harness never decides on its own that a win is legal.
 3. The Python `evaluate()` is a port of `game/lib/scoring.js`. It must pass the

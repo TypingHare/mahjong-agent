@@ -243,6 +243,8 @@ harness 只读其中的 `state["room"]["game"]`（这个座位的视角）和
 | `OBSERVER`                                                        | `1` 表示用观察 agent 写对手印象；`0` 表示改用两行的检查表                                                  |
 | `STRENGTH`                                                        | 强度档位：`top`、`senior`、`novice`，不写就是 `top`（D-37）                                                |
 | `STRENGTH_OWN_ERROR`                                              | agent 自己相对 L1 已经有的错误比例（0 到 1 之间，不含 1），开关只补差额；不写就是 0                        |
+| `CHAT`                                                            | 牌桌上说话的方式：`fixed` 固定台词（不写就是它，不花钱）、`llm` 聊天 agent 用模型写（D-41）、`off` 不说话  |
+| `CHAT_HAND_BUDGET_USD`                                            | `CHAT=llm` 时每局聊天的费用上限，不写就是 0.05                                                             |
 
 ### 7.2 日志
 

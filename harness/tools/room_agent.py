@@ -19,12 +19,16 @@ An `LLM` seat spends API money. All room agents on this machine share one
 limit for a day (`--daily-budget`, in US dollars). When it is used up, the
 seats keep playing with the backup move, which costs nothing, until the next
 day. `--decider L1` plays the free baseline bot instead; use it for trials.
+
+`--chat llm` lets the model write what the seat says (decision D-41), also
+for a seat that plays a free bot: then only the talk spends money.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import dataclasses
 import os
 import random
 import sys
@@ -35,6 +39,7 @@ sys.path.insert(0, str(_ROOT))
 
 from mahjong_harness.arena import ArenaError, websocket_url  # noqa: E402
 from mahjong_harness.bots import make_bot  # noqa: E402
+from mahjong_harness.chat import make_talk  # noqa: E402
 from mahjong_harness.config import ConfigError, load_config  # noqa: E402
 from mahjong_harness.decision_log import DecisionLog  # noqa: E402
 from mahjong_harness.factory import llm_setup  # noqa: E402
@@ -46,7 +51,6 @@ from mahjong_harness.strength import (  # noqa: E402
     AdaptiveStrength,
     StrengthDecider,
 )
-from mahjong_harness.table_talk import TableTalk  # noqa: E402
 
 # The variables the game server sets for a seat.
 VARIABLES = ("URL", "COOKIE", "ROOM", "SEAT", "NAME")
@@ -83,6 +87,13 @@ def main() -> int:
     )
     parser.add_argument("--logs", type=Path, default=Path(".data") / "decisions")
     parser.add_argument("--quiet", action="store_true", help="no table talk")
+    parser.add_argument(
+        "--chat",
+        choices=["env", "llm", "fixed", "off"],
+        default="env",
+        help="who writes the table talk: env (as CHAT in .env says for an LLM "
+        "seat, fixed sentences for a bot), llm, fixed or off",
+    )
     args = parser.parse_args()
 
     # The server starts this program from its own folder. The settings, the
@@ -91,11 +102,20 @@ def main() -> int:
     try:
         seat = read_seat(dict(os.environ))
         name = seat["NAME"]
-        control = budget = None
-        if args.decider == "LLM":
-            setup = llm_setup(load_config())
-            inner, control = setup.make_decider(strength="top"), setup.control
-            own_error = setup.config.strength_own_error
+        setup = control = budget = None
+        if args.decider == "LLM" or args.chat == "llm":
+            config = load_config()
+            if args.chat != "env":
+                config = dataclasses.replace(config, chat=args.chat)
+            setup, own_error = llm_setup(config), config.strength_own_error
+            control = setup.control
+            if args.decider == "LLM":
+                inner = setup.make_decider(strength="top")
+            else:
+                inner, own_error = (
+                    BotDecider(make_bot(args.decider), random.Random()),
+                    0.0,
+                )
             budget = DailyBudget(
                 Path(".data") / "room_agents",
                 args.daily_budget,
@@ -103,6 +123,8 @@ def main() -> int:
             )
         else:
             inner, own_error = BotDecider(make_bot(args.decider), random.Random()), 0.0
+            if args.chat == "off":
+                args.quiet = True
         adaptive = AdaptiveStrength() if args.strength == "adaptive" else None
         tier = ADAPTIVE_START if adaptive else args.strength
         switch = StrengthDecider(inner, tier, random.Random(), own_error)
@@ -113,7 +135,11 @@ def main() -> int:
             seat=int(seat["SEAT"]),
             min_turn_s=args.min_turn_seconds,
             min_claim_s=args.min_claim_seconds,
-            talk=None if args.quiet else TableTalk(name),
+            # Fixed sentences, or lines the model writes: `CHAT` in `.env`
+            # (decision D-41). A seat that is not an LLM seat says fixed ones.
+            talk=None
+            if args.quiet
+            else make_talk(name, setup, logs=Path(".data") / "chat"),
             # The server shows this output in its own log: write each line at
             # once, also when the output is not a terminal.
             report=lambda line: print(line, flush=True),
