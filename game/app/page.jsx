@@ -124,10 +124,9 @@ export default function Page() {
   const spectators =
     room?.members.filter((member) => !room.seats.includes(member.name)) ?? [];
   const seated = room?.seats.includes(name);
-  const score =
-    (me >= 0
-      ? player.score
-      : room?.last?.scores[room.last.players.indexOf(name)]) ?? 0;
+  // The viewer's total in this room: the finished rounds (`room.totals`) plus
+  // the round in play. A finished round is already in the totals.
+  const score = (room?.totals?.[name] ?? 0) + (me >= 0 ? player.score : 0);
   const canReplay =
     room?.owner === name && room.seats.filter(Boolean).length >= 2;
   const hand = player?.hand ?? player?.win?.hand ?? [];
@@ -353,7 +352,7 @@ export default function Page() {
                   className="player-points"
                   role="status"
                   aria-label={
-                    tr("Your round points ", "本局得分 ") + signedScore(score)
+                    tr("Your total points ", "累计得分 ") + signedScore(score)
                   }
                 >
                   <img src={gameUrl("/tiles/points.svg")} alt="" />
@@ -476,6 +475,7 @@ export default function Page() {
                     tile={tile}
                     heading={tr("Round complete", "本局结束")}
                     name={name}
+                    totals={room.totals}
                     onReplay={canReplay ? () => act("start") : undefined}
                   />
                 )}

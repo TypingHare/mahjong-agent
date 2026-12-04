@@ -79,7 +79,9 @@ copies of each face.
   the viewer’s `records`. Rooms have numeric `id`, `owner`, `created` in Unix
   milliseconds, `seats` (four names or nulls), `playing`, and `startKey`. The
   current room also has `members: [{name, online}]`, `last` (latest completed
-  record when available), and `game` (null between rounds).
+  record when available), `totals` (each player’s points over the finished
+  rounds of this room, by name; a round itself still starts every player at 0),
+  and `game` (null between rounds).
 - `aiKinds` lists the kinds of AI player the owner of a room may add (`"ebony"`,
   `"agent"`); it is empty when the server has none set up. `room.ai` maps the
   name of each AI player in the room to its kind. An AI player is a member like
@@ -133,13 +135,13 @@ completed record.
 ## Fleet action receipts
 
 A gameplay move can include an optional `actionId` of 1–128 ASCII letters,
-digits, periods, underscores, colons, or hyphens. The authenticated sender
-gets `{"type":"receipt","actionId":"...","gameId":"...","key":"...","seat":0,"status":"accepted"}`
+digits, periods, underscores, colons, or hyphens. The authenticated sender gets
+`{"type":"receipt","actionId":"...","gameId":"...","key":"...","seat":0,"status":"accepted"}`
 after persistence. Resending the same ID and move returns its original receipt.
-Reusing the ID with a different key or move fails. Other accounts cannot look
-up this receipt. Ordinary game clients may omit the field.
+Reusing the ID with a different key or move fails. Other accounts cannot look up
+this receipt. Ordinary game clients may omit the field.
 
-After a disconnect, authenticated `GET /auth/action-receipt/<actionId>`
-(under the configured base path) returns `{"receipt":{...}}` for a completed
-action or `{"receipt":null}` for an unknown ID. Retry the saved move only when
-the ID is unknown and the current snapshot still offers that decision.
+After a disconnect, authenticated `GET /auth/action-receipt/<actionId>` (under
+the configured base path) returns `{"receipt":{...}}` for a completed action or
+`{"receipt":null}` for an unknown ID. Retry the saved move only when the ID is
+unknown and the current snapshot still offers that decision.

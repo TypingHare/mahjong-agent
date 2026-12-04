@@ -9,8 +9,7 @@ const POSITIONS = ["south", "east", "north", "west"];
 
 /**
  * Each player's points of this round as the ledger records them: every payment
- * counts in full for both sides, so the four numbers add up to zero. (The
- * server's own `score` never goes below zero, so it can hide a loss.)
+ * counts in full for both sides, so the four numbers add up to zero.
  */
 export function ledgerNet(ledger, names) {
   const net = Object.fromEntries(names.map((name) => [name, 0]));
@@ -24,7 +23,7 @@ export function ledgerNet(ledger, names) {
 /**
  * The table, seen from above. The four discard areas surround the turn dial in
  * the middle, every tile is upright, and each player has a name plate on the
- * table with the missing suit and the points of this round.
+ * table with the missing suit and the player's total points in this room.
  *
  * `rack` is the viewer's own hand, already built as tile buttons. `actions` is
  * the row of action buttons, shown next to the viewer's name plate. `events`
@@ -59,6 +58,13 @@ export function GameTable({
     game.ledger,
     game.players.map((p) => p.name),
   );
+  // A plate shows the player's total in this room: the finished rounds plus
+  // the round on the table. When the round has just ended, `room.totals`
+  // already holds it while the table still shows it, so it is taken out again.
+  const ended = room.game ? null : room.last;
+  const earlier = (name) =>
+    (room.totals?.[name] ?? 0) -
+    (ended?.scores[ended.players.indexOf(name)] ?? 0);
   const online = (name) =>
     room.members.find((member) => member.name === name)?.online;
   const back = (key) => (
@@ -100,7 +106,7 @@ export function GameTable({
             hiddenWin &&
             !["discard", "afterKong", "rob"].includes(player.win.event);
           const backs = player.count - (selfDrawn ? 1 : 0);
-          const points = net[player.name];
+          const points = earlier(player.name) + net[player.name];
           const plate = (
             <div
               className="table-plate"
