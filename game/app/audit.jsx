@@ -14,6 +14,30 @@ export const reasons = {
   bestWait: ["Best wait", "查大叫"],
   ...patterns,
 };
+/** The win events where every player who has not won yet pays the winner. */
+const PAID_BY_ALL = ["self", "replacement", "heaven", "earth"];
+/**
+ * What one payer pays for a win, as words: "4 each" when every player who has
+ * not won yet pays (a self-draw), "4" when one player pays (a discard).
+ */
+export function winAmount(win, tr) {
+  return PAID_BY_ALL.includes(win.event)
+    ? tr(`${win.amount} each`, `每家 ${win.amount} 分`)
+    : tr(`${win.amount}`, `${win.amount} 分`);
+}
+/**
+ * How the amount of a win is made (RULES.zh.md, section 6): the pattern's
+ * multiplier, ×2 for every root, ×2 for a kong event, with a base of 1 point.
+ * For example "对对胡 ×2 · 根 1 ×2 · 自摸 = 每家 4 分".
+ */
+function winLine(win, text, tr) {
+  const parts = [text(win.pattern) + " ×" + win.base];
+  if (win.roots > 0)
+    parts.push(tr("roots", "根") + " " + win.roots + " ×" + 2 ** win.roots);
+  parts.push(text(win.event) + (win.extra ? " ×2" : ""));
+  const line = parts.join(" · ");
+  return win.amount == null ? line : line + " = " + winAmount(win, tr);
+}
 export function Audit({ game, tr, tile }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -50,15 +74,7 @@ export function Audit({ game, tr, tile }) {
                     {/* During play the server hides another winner's pattern
                         and tiles, so such a winner only reads "Won". */}
                     {p.win?.pattern
-                      ? text(p.win.pattern) +
-                        " ×" +
-                        p.win.base +
-                        " · " +
-                        tr("roots", "根") +
-                        " " +
-                        p.win.roots +
-                        " · " +
-                        text(p.win.event)
+                      ? winLine(p.win, text, tr)
                       : tr(
                           ...({
                             ready: ["Ready", "已听"],
@@ -68,12 +84,15 @@ export function Audit({ game, tr, tile }) {
                         )}
                     <div>
                       {(p.win?.hand ?? p.hand)?.map((t, i) => tile(t, i))}{" "}
+                      {/* Every tile of a pung or kong is laid out. Another
+                          player's concealed kong has no tile to show. */}
                       {(p.win?.melds ?? p.melds)?.map((m, i) => (
-                        <span key={i}>
+                        <span className="audit-meld" key={i}>
                           {m.tile == null
                             ? tr("Concealed kong", "暗杠")
-                            : tile(m.tile, i)}{" "}
-                          ×{m.size}{" "}
+                            : Array.from({ length: m.size }, (_, k) =>
+                                tile(m.tile, k),
+                              )}
                         </span>
                       ))}
                     </div>

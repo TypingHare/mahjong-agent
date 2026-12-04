@@ -931,6 +931,14 @@ input[type="range"] {
 .winner .result-how {
   color: #5a3d0a;
 }
+/* A player's total over the rounds of this room, under the round's points. */
+.result-total {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.winner .result-total {
+  color: #5a3d0a;
+}
 .round-scores strong {
   font: 400 2rem/1.15 var(--brush);
   font-variant-numeric: tabular-nums;
@@ -992,6 +1000,14 @@ input[type="range"] {
   padding: 0.45rem 0.6rem;
   border-radius: 0.4rem;
   background: #ffffff0f;
+}
+/* One pung or kong in the list of hands: its tiles side by side, set apart
+   from the tiles in the hand and from the next group. */
+.audit-meld {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.6rem;
+  vertical-align: middle;
 }
 .payments {
   list-style: none;

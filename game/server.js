@@ -113,6 +113,13 @@ function archive(r) {
   });
   records.unshift(record);
   r.last = record;
+  // The room's running totals, by player name, over every finished round.
+  // A round still starts every player at 0 (RULES.zh.md, "初始分数"); the
+  // totals are kept apart from the game, so the rules code does not see them.
+  r.totals ??= {};
+  record.players.forEach((name, i) => {
+    r.totals[name] = (r.totals[name] ?? 0) + record.scores[i];
+  });
   r.lastSound = roundSound(g);
   r.game = null;
 }
@@ -354,6 +361,8 @@ function snapshot(n) {
           // Which members are AI players, and of which kind.
           ai: r.ai ?? {},
           last: r.last,
+          // Points of each player over the finished rounds of this room.
+          totals: r.totals ?? {},
           sound: g ? roundSound(g) : r.lastSound,
           talk: r.talk ?? [],
           game: g ? playerView(g, i, r.deadline) : null,

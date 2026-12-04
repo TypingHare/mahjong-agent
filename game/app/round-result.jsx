@@ -1,4 +1,4 @@
-import { Audit, reasons } from "./audit";
+import { Audit, reasons, winAmount } from "./audit";
 import { Avatar } from "./avatar";
 
 // Show a gain with a plus sign, so it reads differently from a loss.
@@ -21,8 +21,7 @@ function outcome(result, tr) {
       text(result.win.event) +
       " · " +
       text(result.win.pattern) +
-      " ×" +
-      result.win.base
+      (result.win.amount == null ? "" : " · " + winAmount(result.win, tr))
     );
   if (result.win) return tr("Won", "已胡");
   const state = {
@@ -37,9 +36,18 @@ function outcome(result, tr) {
  * The settlement of one finished round: a line for the viewer ("You won 6"),
  * then one card for each player, best score first, and the details below.
  * `name` is the viewer; `heading` is the title; with `onReplay` the heading
- * gets the button for the next round.
+ * gets the button for the next round. `totals` are the room's running totals
+ * by player name; with them every card also shows the player's total.
  */
-export function RoundResult({ record, tr, tile, heading, name, onReplay }) {
+export function RoundResult({
+  record,
+  tr,
+  tile,
+  heading,
+  name,
+  onReplay,
+  totals,
+}) {
   // Rank ties by score and share one scale across the gain and loss bars.
   const scores = record.players
     .map((player, i) => ({ player, score: record.scores[i] }))
@@ -95,6 +103,11 @@ export function RoundResult({ record, tr, tile, heading, name, onReplay }) {
               </b>
               <span className="result-how">{how}</span>
               <strong>{signedScore(score)}</strong>
+              {totals && (
+                <span className="result-total">
+                  {tr("Total ", "累计 ") + signedScore(totals[player] ?? 0)}
+                </span>
+              )}
               <div className="score-meter" aria-hidden="true">
                 <div
                   className={score < 0 ? "loss" : "gain"}

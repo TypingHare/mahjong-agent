@@ -168,6 +168,11 @@ test("real clients complete a recorded round and reconnect with private hands", 
       await Bun.sleep(40);
     }
     expect(a.state.records.length).toBe(1);
+    // The room keeps each player's total over its finished rounds.
+    const done = a.state.records[0];
+    done.players.forEach((player, k) =>
+      expect(a.state.room.totals[player]).toBe(done.scores[k]),
+    );
     const files = readdirSync(cwd + "/.data/games");
     expect(files[0]).toMatch(/^\d{8}-\d{6}_\d{4}\.json$/);
     expect(
