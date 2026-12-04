@@ -7,9 +7,9 @@
     "zh": "为什么交接：负责人的 OpenAI 额度不多，花钱的运行改由队友跑（2026-12-01）。代码在团队仓库的 harness/ 工作区；先读 harness/CLAUDE.md 和 harness/README.zh.md，数字的来历在 harness/docs/evaluation.zh.md，决定在 harness/docs/decisions.zh.md（D-35 到 D-39 是最新的）。",
     "en": "Why the handoff: the owner has little OpenAI credit left, so a teammate now makes the runs that cost money (2026-12-01). The code is in the harness/ workspace of the team repository. Read harness/CLAUDE.md and harness/README.zh.md first. Where the numbers come from is in harness/docs/evaluation.zh.md, and the decisions are in harness/docs/decisions.zh.md (D-35 to D-39 are the newest)."
   },
-  "e2d153979246": {
-    "zh": "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（466 个通过）。",
-    "en": "Setup: run uv sync in harness/; Node.js is needed; copy .env.example to .env and fill in the API key, and keep the other values of the example (STRENGTH_OWN_ERROR=0.13 was used to calibrate the senior and novice tiers and must not be left out). First run uv run python -m mahjong_harness --call to try one real call. A check that costs nothing: uv run pytest (466 pass)."
+  "a4d9ee183883": {
+    "zh": "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（436 个通过）。",
+    "en": "Preparation: run uv sync in harness/; Node.js is needed; copy .env.example to .env and fill in the API key, and keep the other values of the example (STRENGTH_OWN_ERROR=0.13 among them was used to calibrate the senior and novice tiers, so do not leave it out). First run uv run python -m mahjong_harness --call to try one real call. A check that costs nothing: uv run pytest (436 pass)."
   },
   "aadff73641fd": {
     "zh": "费用参考（全部 gpt-5.4-nano，实测）：配置 A 每局约 2.2 美分，40 局约 0.9 美元；对三个 Ebony 每 40 局约 0.8 到 1.0 美元。tools/evaluate.py 的花钱运行必须带 --budget（美元上限，到了就停）；tools/ebony_match.py 没有这个参数，用 --hands 控制。",
@@ -27,9 +27,9 @@
     "zh": "要跑的第 3 项（可选），真实模型的可靠性 pass^3（H-AC18、H-AC19，只用假的 LLM 跑过）：uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 2 --save .data/evaluation/pass3-A.json 。费用没有实测，估计约 1 美元。配置 B、D 的对照（--configs A,B,D,L1）也没有跑过，费用没有实测。",
     "en": "Run 3 (optional), reliability pass^3 with the real model (H-AC18, H-AC19; so far run only with a fake LLM): uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 2 --save .data/evaluation/pass3-A.json . The cost has not been measured; the estimate is about 1 dollar. The comparison with configurations B and D (--configs A,B,D,L1) has not been run either, and its cost has not been measured."
   },
-  "b155ee8225fc": {
-    "zh": "要跑的第 4 项，自适应评测（D-45，2026-12-03 加的，只用机器人，不花钱，不需要 API key）：uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json ，共 15,000 局，约 10 分钟。再跑三次替身不换档的，用来数误换档：uv run python tools/evaluate.py adapt --phases top --phase-hands 300 --runs 5 --parallel 5 --seed 2027 --no-control --save .data/evaluation/adapt-top.json ，把 --phases 换成 senior 和 novice 各一次。通过线和怎么读输出在 docs/evaluation.zh.md 第 4.4 节；计划图：https://claude.ai/artifact/9d647hkNmo6EiyBxQMYB7b （要负责人分享后才能打开）。",
-    "en": "Run 4, the adaptation evaluation (D-45, added on 2026-12-03; bots only, costs nothing, needs no API key): uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json . This is 15,000 hands and takes about 10 minutes. Then run it three times with a stand-in that never changes its tier, to count the changes made by luck: uv run python tools/evaluate.py adapt --phases top --phase-hands 300 --runs 5 --parallel 5 --seed 2027 --no-control --save .data/evaluation/adapt-top.json , and once each with --phases senior and --phases novice. The pass lines and how to read the output are in docs/evaluation.zh.md, section 4.4; the plan as a picture: https://claude.ai/artifact/9d647hkNmo6EiyBxQMYB7b (it opens only after the owner shares it)."
+  "6b24abe040ec": {
+    "zh": "第 4 项，自适应评测（D-45）：负责人在 2026-12-03 自己跑完了，三条线都通过，不用再跑。结果在 docs/evaluation.zh.md 第 4.4 节。要复跑：uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json （只用机器人，不花钱，约 18 分钟）。",
+    "en": "Item 4, the adaptation evaluation (D-45): the owner ran it on 2026-12-03 and all three lines passed, so it does not need another run. The results are in docs/evaluation.zh.md section 4.4. To run it again: uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json (bots only, no cost, about 18 minutes)."
   },
   "c90032040216": {
     "zh": "跑完之后：把结果写进 docs/evaluation.zh.md 和 docs/harness-status.json，运行 uv run python tools/build_overview.py 重建这一页。结果文件和决策日志在 .data/ 里，不进 git；API key 不要写进日志、提示词或提交。",
@@ -1591,14 +1591,6 @@
     "zh": "后台：规划 agent、观察 agent",
     "en": "background: planner, observer"
   },
-  "38e444d0f2f8": {
-    "zh": "Fleet（另一条路）",
-    "en": "Fleet (another path)"
-  },
-  "47cc9b69e67b": {
-    "zh": "隔离的工作进程给出方案",
-    "en": "isolated workers propose"
-  },
   "9deb150b61f5": {
     "zh": "整套 harness 的结构：游戏服务器把快照发给每个座位的进程，进程里的流水线把一份快照变成一条动作消息；下面一排工具不上桌，用来测试和评测",
     "en": "The structure of the whole harness: the game server sends snapshots to the process of each seat; the pipeline inside the process turns one snapshot into one action message; the tools in the bottom row never sit at a table and are used for tests and evaluation"
@@ -1846,10 +1838,6 @@
   "3d65d3c6e96f": {
     "zh": "游戏服务器和网页是队友做的。虚线框里是一个座位的进程：连接部分只管登录和收发，每份快照原样交给 harness。中间一列从上到下是固定的流水线：整理状态，列出合法动作，拦下没有选择的步骤，按强度档位决定这一步要不要故意打差，交给 LLM agents，最后校验并生成消息。只有 LLM agents 和聊天 agent 调用模型；LLM agents 的每次调用都经过计费和预算，聊天 agent 有自己的每局上限。最下面一排不上桌：它们用服务器的同一份规则代码在本机跑对局，用来测试和评测。",
     "en": "Teammates built the game server and the web page. The dashed frame is the process of one seat: the connection part only logs in, receives and sends, and hands every snapshot to the harness unchanged. The middle column is a fixed pipeline, from top to bottom: track the state, list the legal actions, catch the steps with no choice, let the strength tier decide whether this step is played badly on purpose, ask the LLM agents, then validate the answer and build the message. Only the LLM agents and the chat agent call a model. Every call of the LLM agents is metered and counted against a budget; the chat agent has its own limit for each hand. The bottom row never sits at a table: these tools play hands on this machine with the server's own rules code, for tests and evaluation."
-  },
-  "61b8974a44b5": {
-    "zh": "左下角的 Fleet 是 Vincent 加的另一条路（PR #12）：座位不走中间的流水线，把每个决定交给一到两个隔离的工作进程，汇合时由代码复核再发出。",
-    "en": " The Fleet box at the lower left is another path that Vincent added (PR #12): such a seat does not use the pipeline in the middle; it hands each decision to one or two isolated worker processes, and the code checks their answers when they come back, before anything is sent."
   },
   "596a859de2d6": {
     "zh": "最近一次实测",
@@ -2223,58 +2211,6 @@
     "zh": "碰杠的时候",
     "en": "At a pung or kong"
   },
-  "5fadd7344dc4": {
-    "zh": "杠还是不杠（提示词 h3.9）",
-    "en": "Kong or not (prompt h3.9)"
-  },
-  "651e2b345968": {
-    "zh": "Vincent 在 PR #12 里加的（2026-12-03 合并）。候选里有杠时，进攻、碰杠和胡牌顾问的提示词多一段【杠与不杠】：每个候选之后离听牌几步、有效张数、七对的路线、这一步的杠收入，以及流局没听牌时要退回多少分。",
-    "en": "Added by Vincent in PR #12 (merged 2026-12-03). When a kong is among the candidates, the prompts of the attack, claim and win advisers get one more section, [Kong or not]: for each candidate, the steps from ready afterwards, the number of effective tiles, the route to seven pairs, the kong income of this step, and how many points must be returned if the wall runs out while I am not ready."
-  },
-  "b0bdf77f901b": {
-    "zh": "一次调用的例子：别人打出我有三张的牌（由代码按固定牌局生成）",
-    "en": "One example call: another player discards a tile I hold three of (built by the code from a fixed position)"
-  },
-  "e4e2908b8a31": {
-    "zh": "【刚发生】1 号座位打出八条。我手里有 3 张八条。",
-    "en": "[Just happened] Seat 1 discarded 8 of bamboo. I hold 3 copies of 8 of bamboo."
-  },
-  "77690f9e602b": {
-    "zh": "手牌 13 张：一万 一万 四万 四万 七万 七万 | 一条 一条 四条 八条 八条 八条 九条",
-    "en": "13 tiles in hand: characters 1 1 4 4 7 7 | bamboo 1 1 4 8 8 8 9"
-  },
-  "50a2e41e8021": {
-    "zh": "现在还差 1 步听牌。",
-    "en": "The hand is 1 step from ready now."
-  },
-  "238d00b23466": {
-    "zh": "- a0 过：手牌不变。",
-    "en": "- a0 pass: the hand does not change."
-  },
-  "ed18749eb6fe": {
-    "zh": "- a1 碰八条：亮出三张八条，不摸牌，马上弃一张。碰后最好的情况是还差 2 步听牌（现在还差 1 步听牌）。碰了以后不能再做七对。照我的计划（对对胡）：现在还差 2 步听牌，碰后还差 2 步听牌。",
-    "en": "- a1 pung 8 of bamboo: show three 8 of bamboo, draw no tile, discard one at once. At best the hand is 2 steps from ready after the pung (it is 1 step from ready now). After a pung, seven pairs is no longer possible. By my plan (all triplets): 2 steps from ready now, 2 steps after the pung."
-  },
-  "97d512ff3ac6": {
-    "zh": "- a2 杠八条：亮出四张八条。杠成后 1 号座位付我 2 分。从牌墙末尾补一张牌，然后弃一张。杠后还差 2 步听牌。四张八条算一根。流局时如果我没听牌，这 2 分要退回。照我的计划（对对胡）：现在还差 2 步听牌，杠后还差 2 步听牌。",
-    "en": "- a2 kong 8 of bamboo: show four 8 of bamboo. Once the kong stands, seat 1 pays me 2 points. Draw a replacement tile from the end of the wall, then discard one. After the kong the hand is 2 steps from ready. Four 8 of bamboo count as one root. If the wall runs out and I am not ready, these 2 points go back. By my plan (all triplets): 2 steps from ready now, 2 steps after the kong."
-  },
-  "5e8e30319bc0": {
-    "zh": "【杠与不杠】比较整局净分。杠按成功后、补摸前算；不杠按下次摸牌前算。有效张数是 95 张未见牌中能改善或胡牌的张数，可能在对手手里。向听数相同时才直接比较有效张数。杠成马上补摸；过或弃牌须等下次进张。下列弃牌例按向听数、有效张数选取，并列出最近的七对路线。",
-    "en": "[Kong or not] Compare the net points of the whole hand. A kong is counted after it stands and before the replacement draw; no kong is counted before the next draw. Effective tiles are those of the 95 unseen tiles that improve the hand or win; they may be in opponents' hands. Compare effective tiles directly only when the steps from ready are equal. A kong draws its replacement at once; a pass or a discard has to wait for the next draw. The discard examples below are chosen by steps from ready and effective tiles, and the nearest route to seven pairs is listed."
-  },
-  "a6df3825952d": {
-    "zh": "a0 过：还差 1 步听牌，有效 7 张；七对还差 1 步听牌；本步杠收入 0，若流局未听共退 0 分。",
-    "en": "a0 pass: 1 step from ready, 7 effective tiles; seven pairs is 1 step from ready; kong income of this step 0; if the wall runs out and I am not ready, 0 points go back in all."
-  },
-  "70dc09e14e08": {
-    "zh": "a1 碰 八条后打四条：还差 2 步听牌，有效 12 张；七对路线已关闭；本步杠收入 0，若流局未听共退 0 分。",
-    "en": "a1 pung 8 of bamboo, then discard 4 of bamboo: 2 steps from ready, 12 effective tiles; the route to seven pairs is closed; kong income of this step 0; if the wall runs out and I am not ready, 0 points go back in all."
-  },
-  "bf5da045878d": {
-    "zh": "a2 直杠 八条：还差 2 步听牌，有效 8 张；七对路线已关闭；本步杠收入 2，若流局未听共退 2 分。",
-    "en": "a2 exposed kong of 8 of bamboo: 2 steps from ready, 8 effective tiles; the route to seven pairs is closed; kong income of this step 2; if the wall runs out and I am not ready, 2 points go back in all."
-  },
   "40749168fe37": {
     "zh": "聊天 agent",
     "en": "Chat agent"
@@ -2502,50 +2438,6 @@
   "6dd87a3d5a66": {
     "zh": "随口说一句。",
     "en": "Say one offhand line."
-  },
-  "4a077c83c695": {
-    "zh": "1 个",
-    "en": "1 ×"
-  },
-  "0f73e48502e2": {
-    "zh": "团队的配置 B：一个完整的决策 agent，一次调用；模型和价格读 .env；没有后台的观察调用。",
-    "en": "The team's configuration B: one full decision agent, one call; model and prices come from .env; no observer call in the background."
-  },
-  "6d38cb1c1373": {
-    "zh": "2 个",
-    "en": "2 ×"
-  },
-  "87f7cfa2cc7e": {
-    "zh": "受限的 Claude Code 子进程，模型固定为 claude-haiku-4-5-20251001；关闭工具、MCP 和会话保留；每次尝试只放行一个请求。",
-    "en": "A restricted Claude Code subprocess, model fixed to claude-haiku-4-5-20251001; tools, MCP and session keeping are off; each attempt lets one request through."
-  },
-  "84c18e2133b6": {
-    "zh": "不用密钥，不调用模型：用团队的手牌进度和危险度排序。用于离线验收。",
-    "en": "No key and no model call: it ranks with the team's hand progress and danger scores. Used for offline acceptance."
-  },
-  "9c1d98f761a9": {
-    "zh": "Fleet：把决定交给隔离的工作进程",
-    "en": "Fleet: decisions handed to isolated worker processes"
-  },
-  "8750998ceaca": {
-    "zh": "Vincent 在 PR #12 里加的另一种跑座位的方式（2026-12-03 合并）。这样的座位不走上面的流水线：控制器把每个决定发给一到两个独立的工作进程，每个进程只拿到这个座位看得见的信息，返回全部合法动作的一份排序。汇合时代码复核；有两个进程时把名次相加，名次最小的动作发出。它有自己的持久队列、每次尝试的预算上限和操作员命令。",
-    "en": "Another way to run a seat, added by Vincent in PR #12 (merged 2026-12-03). Such a seat does not use the pipeline above: a controller sends each decision to one or two independent worker processes; each process gets only what this seat can see and returns one ranking of all legal actions. When the answers come back the code checks them; with two processes the ranks are added up, and the action with the lowest total is sent. It has its own durable queue, a budget limit for each attempt, and operator commands."
-  },
-  "ad928112cb55": {
-    "zh": "--decider 的名字",
-    "en": "Name for --decider"
-  },
-  "edea5864c9ed": {
-    "zh": "工作进程",
-    "en": "Workers"
-  },
-  "fb640ee7b972": {
-    "zh": "这种进程怎么决定",
-    "en": "How this kind of worker decides"
-  },
-  "a1d6696bd99e": {
-    "zh": "本页其余的提示词、实测结果和诊断都属于上面那条流水线，不是 fleet 的。这一节按代码和 harness/fleet-workers.zh.md 写成，生成本页时没有运行 fleet。",
-    "en": "The other prompts, measured results and the diagnosis on this page belong to the pipeline above, not to the fleet. This section was written from the code and harness/fleet-workers.zh.md; the fleet was not run when this page was built."
   },
   "f4cc36c2a3db": {
     "zh": "界线和开关",
@@ -2915,13 +2807,13 @@
     "zh": "三档强度：LLM agent 每档只验证了 40 局，误差约 ±15 个百分点；每一档相当于打了几年牌，要等真人校准",
     "en": "Three strength tiers: the LLM agent was checked over only 40 hands per tier, with an error of about ±15 percentage points; how many years of play each tier equals has to wait for calibration with people"
   },
-  "ccc357f591f0": {
-    "zh": "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。调档的规则在 2026-12-03 改成看真人最近 10 局的平均名次，到 3.0 弱一档，到 2.0 强一档（D-45）；新规则只用机器人数据模拟过。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
-    "en": "AI seats in a room (D-40): the owner of a room adds Ebony or our agent on the web page, and the agent changes its tier by itself between two hands. On 2026-12-03 the rule changed: it looks at the people's mean place over their last 10 hands, one tier weaker at 3.0 and one tier stronger at 2.0 (D-45); the new rule was only simulated with bot data. Checked on this machine with free players only; not played with the real model in this feature, not tried by people; the online version waits for a teammate to deploy it and put an API key on the server"
+  "5003fc44ca35": {
+    "zh": "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。调档的规则在 2026-12-03 改成看真人最近 10 局的平均名次，到 3.0 弱一档，到 2.0 强一档（D-45）；新规则的自适应评测已经通过，但评测里的“真人”是机器人。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
+    "en": "AI seats in a room (D-40): the owner of a room adds Ebony or our agent on the web page, and the agent changes its tier between two hands. On 2026-12-03 the rule changed: it looks at the people's mean place over their last 10 hands, 3.0 or worse moves one tier weaker, 2.0 or better one tier stronger (D-45). The adaptation evaluation of the new rule passed, but the \"person\" in that evaluation is a bot. Verified on one machine with the free players only; no real model has played in this feature and no person has tried it; online use waits for a teammate to deploy it and to put an API key on the server"
   },
-  "28bcb80f994d": {
-    "zh": "自适应评测（D-45）已经写好：一个替身每 50 局换一档，看三个 agent 跟不跟，只用机器人，不花钱。正式的一轮还没有跑，交给队友（命令见交接的第 4 项）。模拟的预计：99% 到 100% 的换档在 50 局内跟上，中位 7 到 10 局；这是模拟，不是结果",
-    "en": "The adaptation evaluation (D-45) is written: one stand-in changes its tier every 50 hands, and it checks whether three agents follow. Bots only, so it costs nothing. The official run has not been made; a teammate will make it (the commands are in run 4 of the handoff). What the simulation expects: 99% to 100% of the changes are followed within 50 hands, with a median of 7 to 10 hands; this is a simulation, not a result"
+  "37de2f02b8d2": {
+    "zh": "自适应评测（D-45）在 2026-12-03 跑完，三条线都通过：120 次换档全部在 50 局内跟上，中位 8 局；替身的平均名次每段在 2.37 到 2.55（对照里最强的替身约 2.0，新手替身 2.92）。用的是杠牌改动（PR 12）之前的 harness。还没有做的：替身是机器人，不是真人；2 到 3 个真人同桌的线是推出来的，没有量；agent 每 100 局有 1.4 次误换档，资深档最多",
+    "en": "The adaptation evaluation (D-45) was run on 2026-12-03 and all three lines passed: all 120 tier changes were followed within 50 hands, with a median of 8 hands; the stand-in's mean place was between 2.37 and 2.55 in every phase (in the control, the top stand-in was at about 2.0 and the novice stand-in at 2.92). The run used the harness from before the kong change (PR 12). Not done: the stand-in is a bot, not a person; the lines for 2 or 3 people at a table are derived, not measured; the agents make 1.4 wrong tier changes for 100 hands, most of them at the senior tier"
   },
   "9bc28142ca5e": {
     "zh": "最强档对三个 L1 仍是每局 −0.80 ± 0.61；重放里没有哪一类决定明显突出，清缺先打哪张已经排除（D-39：改了，量出来没有差别），下一步要找的地方还没有确定",
