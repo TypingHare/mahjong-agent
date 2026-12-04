@@ -142,7 +142,7 @@
     "胡牌概率是模拟出来的估计：听牌后别人摸到我要的牌有一半打出来，这是假设。没有算别人先胡和我之后的碰杠。",
     "和队友的三个 Ebony 规则机器人对打（本机服务器，规则版本 2，按四家相加为零的账目算每局输赢）：L0 随机出牌 50 局 −8.62；L1 两组各 30 局 −1.80 和 +0.33；L2 30 局 −1.17；LLM agent（nano）8 局 −2.63，花了约 11 美分。30 局的波动比 L1 和 L2 的差距还大，LLM 只有 8 局，都不能下结论。",
     "LLM 对 Ebony 的第 9 局卡住过一次：三个机器人停止回应，原因没有查到，147 局免费对局没有复现。脚本 tools/ebony_match.py 现在会保存已打完的局，并在卡住 5 分钟时停下、记录机器人卡在哪里。",
-    "服务器版本 2 的分数不是零和：每局从 0 开始、扣分不低于 0、赢家拿全额，87% 到 96% 的应付分数没有被扣。已在团队仓库的分支 Chengming/zero-sum-scores 上改成规则版本 3：分数允许为负、四家相加为零；别人胡牌后手牌不亮，到本局结束才公开。还没有提交给队友审查。harness 同时接受版本 2 和 3；版本 3 下数牌时只算别人自摸的那一张。",
+    "服务器版本 2 的分数不是零和：每局从 0 开始、扣分不低于 0、赢家拿全额，87% 到 96% 的应付分数没有被扣。已改成规则版本 3 并合并进团队仓库的 main（PR #7）：分数允许为负、四家相加为零；别人胡牌后手牌不亮，到本局结束才公开。harness 同时接受版本 2 和 3；版本 3 下数牌时只算别人自摸的那一张。",
     "弱点的初步诊断（40 个座位局）：可靠性不是问题；主要损失是 28% 到 39% 的弃牌选了进张更少的牌，多数发生在主 agent 听了防守顾问的时候。防守顾问有没有少放炮，日志里还算不出来。",
     "线上的服务器已经连通：一个 LLM agent 打了 2 局，拒绝 0 次、代打 0 次。推理强度 low 时 6 秒的单次限制偶尔不够（2 局里 3 次小 agent 超时）。",
     "模型升级有没有用，还没有定论：10 局里和 L1 打平，但样本太小；每局贵约 3 倍，决策慢约 3 倍。",
@@ -163,16 +163,18 @@
     "评测配置“A 去掉计划”还没有开关",
     "给队友的 8 个问题还没有发出",
     "三档强度：LLM agent 每档只验证了 40 局，误差约 ±15 个百分点；每一档相当于打了几年牌，要等真人校准",
-    "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
+    "房间里的 AI 座位（D-40）：房主在网页上添加 Ebony 或我们的 agent，agent 在两局之间自动调档。调档的规则在 2026-12-03 改成看真人最近 10 局的平均名次，到 3.0 弱一档，到 2.0 强一档（D-45）；新规则的自适应评测已经通过，但评测里的“真人”是机器人。只用免费的打法在本机验证过；没有用真实模型在这个功能里打过，没有真人试过；线上要等队友部署并在服务器上放 API key",
+    "自适应评测（D-45）在 2026-12-03 跑完，三条线都通过：120 次换档全部在 50 局内跟上，中位 8 局；替身的平均名次每段在 2.37 到 2.55（对照里最强的替身约 2.0，新手替身 2.92）。用的是杠牌改动（PR 12）之前的 harness。还没有做的：替身是机器人，不是真人；2 到 3 个真人同桌的线是推出来的，没有量；agent 每 100 局有 1.4 次误换档，资深档最多",
     "最强档对三个 L1 仍是每局 −0.80 ± 0.61；重放里没有哪一类决定明显突出，清缺先打哪张已经排除（D-39：改了，量出来没有差别），下一步要找的地方还没有确定"
   ],
   "handoff": [
     "为什么交接：负责人的 OpenAI 额度不多，花钱的运行改由队友跑（2026-12-01）。代码在团队仓库的 harness/ 工作区；先读 harness/CLAUDE.md 和 harness/README.zh.md，数字的来历在 harness/docs/evaluation.zh.md，决定在 harness/docs/decisions.zh.md（D-35 到 D-39 是最新的）。",
-    "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（315 个通过）。",
+    "准备：在 harness/ 里运行 uv sync；需要 Node.js；把 .env.example 复制成 .env 并填上 API key，其余保持示例里的值（其中 STRENGTH_OWN_ERROR=0.13 是资深、新手两档校准时用的，不能漏）。先运行 uv run python -m mahjong_harness --call 试一次真实调用。不花钱的检查：uv run pytest（436 个通过）。",
     "费用参考（全部 gpt-5.4-nano，实测）：配置 A 每局约 2.2 美分，40 局约 0.9 美元；对三个 Ebony 每 40 局约 0.8 到 1.0 美元。tools/evaluate.py 的花钱运行必须带 --budget（美元上限，到了就停）；tools/ebony_match.py 没有这个参数，用 --hands 控制。",
     "要跑的第 1 项，最终评测（换新种子，之前都用种子 1）：uv run python tools/evaluate.py match --configs A,L1 --opponent L1 --groups 25 --seed 2 --parallel 4 --budget 4 --save .data/evaluation/final-A.json --logs .data/evaluation/final-A-logs 。25 组是 100 局，约 2.2 美元。目前的结果是 40 局 −0.80 ± 0.61（比 L1 弱），要看换种子、加局数之后是否还是这样。",
     "要跑的第 2 项，三档对三个 Ebony 各加到 100 局（现在每档 40 局：72%、45%、28%，误差约 ±15 个百分点；目标 70%、50%、30%，验收标准 H-AC28）：uv run python tools/ebony_match.py --decider LLM --hands 60 --save .data/ebony/final-top --logs .data/ebony/final-top-logs ，再把 --decider 换成 LLM@senior 和 LLM@novice 各跑一次。三次合计约 4 美元。",
     "要跑的第 3 项（可选），真实模型的可靠性 pass^3（H-AC18、H-AC19，只用假的 LLM 跑过）：uv run python tools/evaluate.py pass3 --config A --cases 100 --budget 2 --save .data/evaluation/pass3-A.json 。费用没有实测，估计约 1 美元。配置 B、D 的对照（--configs A,B,D,L1）也没有跑过，费用没有实测。",
+    "第 4 项，自适应评测（D-45）：负责人在 2026-12-03 自己跑完了，三条线都通过，不用再跑。结果在 docs/evaluation.zh.md 第 4.4 节。要复跑：uv run python tools/evaluate.py adapt --runs 30 --parallel 6 --seed 2026 --save .data/evaluation/adapt-main.json （只用机器人，不花钱，约 18 分钟）。",
     "跑完之后：把结果写进 docs/evaluation.zh.md 和 docs/harness-status.json，运行 uv run python tools/build_overview.py 重建这一页。结果文件和决策日志在 .data/ 里，不进 git；API key 不要写进日志、提示词或提交。",
     "已知情况，免得重复查：最强档比不过 L1 的原因还没有找到；重放分析里没有哪一类决定明显突出；清缺先打哪张已经排除（D-39）；防守顾问去掉后分数没有变化（第 11 轮）；比 L1 更强的机器人没有找到（L2 调权重最好 +0.04 ± 0.13）。"
   ]
