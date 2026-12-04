@@ -244,14 +244,7 @@ class ArenaClient:
                     if self._was_connected:
                         self.harness.on_reconnect()
                         self.report(f"{self.name}: connected again")
-                    try:
-                        await self._play(socket)
-                    finally:
-                        if hasattr(self.harness, "prepare"):
-                            tasks = list(self._tasks)
-                            for task in tasks:
-                                task.cancel()
-                            await asyncio.gather(*tasks, return_exceptions=True)
+                    await self._play(socket)
             except (OSError, ConnectionClosed, InvalidHandshake) as error:
                 code = getattr(getattr(error, "rcvd", None), "code", None)
                 duplicate = code == DUPLICATE_CLOSE_CODE and not self._was_connected
@@ -271,10 +264,6 @@ class ArenaClient:
             if self._failure:
                 raise self._failure
             message = json.loads(raw)
-            if message.get("type") == "receipt":
-                if hasattr(self.harness, "receipt"):
-                    self.harness.receipt(message)
-                continue
             if message.get("type") == "error":
                 if self._talk_pending:
                     # The server refused a line of table talk (the other
@@ -296,8 +285,6 @@ class ArenaClient:
             self._failures = 0
             self._was_connected = True
             self._talk_pending = False
-            if hasattr(self.harness, "prepare"):
-                await self.harness.prepare(message)
             await self._on_state(socket, message)
             if self.done:
                 break
@@ -320,12 +307,25 @@ class ArenaClient:
         await asyncio.sleep(1.1)
         await socket.send(json.dumps(command))
 
+    def before_state(self, state: dict[str, Any]) -> None:
+        """Called with every snapshot, before anything else. Does nothing here.
+
+        A subclass may read the room from it (see `room_seat.py`).
+        """
+
+    def after_hand(self, room: dict[str, Any] | None) -> None:
+        """Called once after each finished hand. Does nothing here.
+
+        `room` is the room of the snapshot that ended the hand; its `last` is
+        the record of that hand. A subclass may use it (see `room_seat.py`).
+        """
+
     async def _on_state(self, socket: Any, state: dict[str, Any]) -> None:
         """Send a room command, or pass a running hand's snapshot to the harness."""
+        self.before_state(state)
         room = state.get("room")
         game = room.get("game") if room else None
         if game is None:
-            self._latest_key = None
             if self._playing:
                 # The hand just ended: let the harness close its log.
                 self._playing = False
@@ -392,13 +392,19 @@ class ArenaClient:
         except Exception as error:  # noqa: BLE001 - reported by the reading loop
             self._failure = error
 
-    async def _say(self, delay: float, line: dict[str, Any]) -> None:
+    async def _say(self, delay: float, line: Any) -> None:
         """Send one line of table talk after a pause, if the hand still runs.
 
         A line that cannot be sent is dropped: table talk is never repeated,
         and a failure here must not disturb the game.
         """
         try:
+            if callable(line):
+                # A line of the chat agent that is still being written
+                # (decision D-41). It returns None to say nothing after all.
+                line = await line()
+                if line is None:
+                    return
             await asyncio.sleep(delay)
             if not self._playing:
                 return
@@ -430,6 +436,7 @@ class ArenaClient:
             f"{self.name}: hand {len(self.results)} ended "
             f"({last.get('endReason')}), score {score}"
         )
+        self.after_hand(room)
 
 
 def read_password(name: str) -> str:
@@ -454,11 +461,7 @@ def main(argv: list[str] | None = None) -> int:
         help="as the room owner, start a hand once this many seats are taken",
     )
     parser.add_argument("--hands", type=int, default=1, help="hands to play")
-    parser.add_argument(
-        "--decider",
-        default="LLM",
-        help="LLM, L0, L1, L2, team-one, team-two, claude, local-one or local-two",
-    )
+    parser.add_argument("--decider", default="LLM", help="LLM, L0, L1 or L2")
     parser.add_argument("--signup", action="store_true", help="register the account")
     parser.add_argument("--logs", type=Path, help="folder for the decision logs")
     parser.add_argument(
@@ -478,27 +481,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.create and args.room is None:
         parser.error("give --room, or --create")
 
-    base = args.url.rstrip("/")
     setup: LLMSetup | None = None
-    fleet_mode = args.decider in {
-        "team-one",
-        "team-two",
-        "claude",
-        "local-one",
-        "local-two",
-    }
-    if fleet_mode:
-        from mahjong_harness.fleet_arena import LiveFleetSeat
-
-        try:
-            cookie = authenticate(
-                base, args.name, read_password(args.name), args.signup
-            )
-        except ArenaError as error:
-            print(f"{args.name}: {error}", file=sys.stderr)
-            return 1
-        harness = LiveFleetSeat.from_env(args.decider, base, args.name, cookie)
-    elif args.decider == "LLM":
+    if args.decider == "LLM":
         try:
             setup = llm_setup(load_config())
         except ConfigError as error:
@@ -509,9 +493,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         decider = BotDecider(make_bot(args.decider), random.Random())
         control = None
-    if not fleet_mode:
-        log = DecisionLog(args.logs) if args.logs else None
-        harness = Harness(decider, log=log, control=control)
+    log = DecisionLog(args.logs) if args.logs else None
+    harness = Harness(decider, log=log, control=control)
     client = ArenaClient(
         harness,
         args.name,
@@ -523,20 +506,10 @@ def main(argv: list[str] | None = None) -> int:
         min_turn_s=args.min_turn_seconds,
         min_claim_s=args.min_claim_seconds,
     )
-
-    async def play():
-        try:
-            return await client.run(websocket_url(base), cookie)
-        finally:
-            if fleet_mode:
-                await harness.close()
-
+    base = args.url.rstrip("/")
     try:
-        if not fleet_mode:
-            cookie = authenticate(
-                base, args.name, read_password(args.name), args.signup
-            )
-        asyncio.run(play())
+        cookie = authenticate(base, args.name, read_password(args.name), args.signup)
+        asyncio.run(client.run(websocket_url(base), cookie))
     except ArenaError as error:
         print(f"{args.name}: {error}", file=sys.stderr)
         return 1
