@@ -19,20 +19,13 @@ What the switch never touches: a possible win (a beginner wins too), a step
 with one legal action, and the fixed rule that clears the missing suit. Those
 never reach a decider, or are left alone here.
 
-The switch is fixed before a hand and does not change during it. In an
-evaluation the tier never changes at all.
-
-At a table with people the tier may move between two hands (decisions D-40
-and D-45): `AdaptiveStrength` looks at the people's mean place (1 to 4) over
-their last 10 hands. It makes the agent one tier weaker when that mean is 3.0
-or worse, and one tier stronger when it is 2.0 or better. It only turns the
-same knob, so everything above still holds.
+The switch is fixed before a hand and does not change during it. The adaptive
+controller stays shelved (invariant 9 in CLAUDE.md).
 """
 
 from __future__ import annotations
 
 import random
-from collections import deque
 from typing import Any
 
 from mahjong_harness.actions import Action, LegalActions
@@ -45,23 +38,6 @@ from mahjong_harness.tiles import suit
 # Measured against three Ebony bots (D-36): win rates of about 70%, 50%, 30%.
 TIERS: dict[str, float] = {"top": 0.0, "senior": 0.23, "novice": 0.45}
 DEFAULT_TIER = "top"
-# The tiers from the weakest to the strongest. The adaptive controller moves
-# one place along this ladder at a time.
-LADDER: tuple[str, ...] = ("novice", "senior", "top")
-# The tier an adaptive agent starts with: the middle one.
-ADAPTIVE_START = "senior"
-# The adaptive controller looks at the people's places in this many hands.
-ADAPTIVE_WINDOW = 10
-# The mean place of a player who is as strong as the table: (1+2+3+4) / 4.
-RANK_EVEN = 2.5
-# How far from `RANK_EVEN` the people's mean place must be to move the tier,
-# by the number of people at the table. With one person the lines are 2.0 and
-# 3.0 (the owner's choice, measured in decision D-45). The mean place of
-# several people moves less than one person's, by the factor
-# sqrt(k * (4 - k) / 3) / k for k people, so their bands are smaller by that
-# factor: every table size then reacts to the same amount of luck. With three
-# people the lines mean: the one agent's own mean place is 3.0 or 2.0.
-RANK_BANDS: dict[int, float] = {1: 0.5, 2: 0.289, 3: 0.5 / 3}
 # The decision log's `source` of a step that the switch played.
 SOURCE = "strength"
 
@@ -124,20 +100,13 @@ class StrengthDecider:
         if tier not in TIERS:
             raise ValueError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
         self.inner = inner
-        self.own_error = own_error
+        self.tier = tier
+        self.rate = forced_rate(tier, own_error)
         self.rng = rng or random.Random()
         self.source = inner.source
+        self.name = f"{getattr(inner, 'name', type(inner).__name__)}@{tier}"
         # How many decisions the switch played, for reports.
         self.forced = 0
-        self.set_tier(tier)
-
-    def set_tier(self, tier: str) -> None:
-        """Change the tier. Call this only between two hands (decision D-40)."""
-        if tier not in TIERS:
-            raise ValueError(f"unknown tier {tier!r}; choose one of {sorted(TIERS)}")
-        self.tier = tier
-        self.rate = forced_rate(tier, self.own_error)
-        self.name = f"{getattr(self.inner, 'name', type(self.inner).__name__)}@{tier}"
 
     def __getattr__(self, name: str) -> Any:
         # Only called for names this class does not have: pass them on.
@@ -177,93 +146,6 @@ def with_strength(
     if forced_rate(tier, own_error) == 0.0:
         return decider
     return StrengthDecider(decider, tier, rng, own_error)
-
-
-def hand_ranks(scores: list[float]) -> list[float]:
-    """Return the place of every seat in one hand: 1 is the most points.
-
-    Seats with the same score share the mean of their places, so the places
-    of a table of four always add up to 10.
-    """
-    places = []
-    for mine in scores:
-        higher = sum(1 for other in scores if other > mine)
-        same = sum(1 for other in scores if other == mine)
-        places.append(higher + (same + 1) / 2)
-    return places
-
-
-class AdaptiveStrength:
-    """Chooses the tier for the next hand from how the people at the table did.
-
-    The aim is a table where the people win some hands and lose some (decision
-    D-40). The signal is the people's place in each hand, 1 to 4 (decision
-    D-45): a place depends less on one lucky big hand than the points do.
-
-    - The mean place of the people over the last `window` hands is
-      `RANK_EVEN` + band or worse (with one person: 3.0): one tier weaker.
-    - It is `RANK_EVEN` - band or better (with one person: 2.0): one tier
-      stronger.
-    - After such a signal the count starts again, so the next change needs
-      `window` new hands, all played at the new tier.
-
-    "The people" are the seats that are not AI players. The controller looks
-    at finished hands only, never at a tile, and it changes the tier only
-    between two hands. Luck can cross a line too; then the agent is one tier
-    off, the people's places shift the other way, and a later window moves
-    the tier back.
-    """
-
-    def __init__(
-        self,
-        start: str = ADAPTIVE_START,
-        window: int = ADAPTIVE_WINDOW,
-        bands: dict[int, float] | None = None,
-    ):
-        if start not in LADDER:
-            raise ValueError(f"unknown tier {start!r}; choose one of {LADDER}")
-        if window < 1:
-            raise ValueError("window must be at least 1")
-        self.tier = start
-        self.window = window
-        self.bands = dict(RANK_BANDS if bands is None else bands)
-        if any(band <= 0 for band in self.bands.values()):
-            raise ValueError("a band must be above 0")
-        # The people's mean place in each of the last hands, oldest first.
-        self.recent: deque[float] = deque(maxlen=window)
-        # How many people those hands had. Another number starts a new count.
-        self.people = 0
-
-    def after_hand(self, people_ranks: list[float]) -> str:
-        """Take the people's places in one finished hand; return the next tier.
-
-        `people_ranks` are places among all four seats (see `hand_ranks`).
-        An empty list (no person was seated), or a number of people the rule
-        has no band for (four people: no AI seat), changes nothing.
-        """
-        count = len(people_ranks)
-        if count not in self.bands:
-            return self.tier
-        if count != self.people:
-            # Somebody sat down or left: the old hands say nothing about now.
-            self.people = count
-            self.recent.clear()
-        self.recent.append(sum(people_ranks) / count)
-        if len(self.recent) < self.window:
-            return self.tier
-        mean = sum(self.recent) / len(self.recent)
-        band = self.bands[count]
-        # A tiny margin, so that a mean of exactly 3.0 counts as 3.0.
-        if mean >= RANK_EVEN + band - 1e-9:
-            step = -1  # the people do badly: play weaker
-        elif mean <= RANK_EVEN - band + 1e-9:
-            step = 1  # the people do well: play stronger
-        else:
-            return self.tier
-        place = LADDER.index(self.tier) + step
-        self.tier = LADDER[min(max(place, 0), len(LADDER) - 1)]
-        self.recent.clear()
-        return self.tier
 
 
 def split_tier(name: str) -> tuple[str, str]:
