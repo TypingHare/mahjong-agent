@@ -20,16 +20,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mahjong_harness.actions import Action, LegalActions
+from mahjong_harness.shanten import distance
 from mahjong_harness.state import SeatState
-from mahjong_harness.tiles import suit
+from mahjong_harness.tiles import count_tiles, suit
 from mahjong_harness.tools import (
     active_opponents,
     claim_report,
     discard_report,
     exchange_options,
     flow_facts,
-    kong_payment,
-    kong_shanten,
     missing_options,
     my_player,
 )
@@ -244,19 +243,24 @@ def _rank_my_turn(
             )
         )
 
+    counts = count_tiles(player["hand"])
+    melds = len(player["melds"])
     for action in legal.actions:
         if action.kind == "win":
             ranked.append(Ranked(action, FIRST, {"rule": "win when possible"}))
         elif action.kind in ("kong.concealed", "kong.added"):
             # Kong when it does not put the hand further from ready.
-            kind = action.kind.split(".")[1]
-            after = kong_shanten(state, action.tile, kind)
-            credit = kong_payment(kind, opponents)
+            if action.kind == "kong.concealed":
+                counts[action.tile] -= 4
+                after = distance(counts, melds + 1, missing) - 1
+                counts[action.tile] += 4
+            else:
+                counts[action.tile] -= 1
+                after = distance(counts, melds, missing) - 1
+                counts[action.tile] += 1
             good = after <= best_shanten
-            score = best_discard + credit if good else LAST
-            ranked.append(
-                Ranked(action, score, {"shanten_after": after, "kong_credit": credit})
-            )
+            score = best_discard + 2 * opponents if good else LAST
+            ranked.append(Ranked(action, score, {"shanten_after": after}))
     return ranked
 
 
@@ -282,13 +286,8 @@ def _rank_claim(
         elif action.kind == "kong.exposed":
             # Kong when the hand gets no worse: it pays two points at once.
             fine = report["kong"] is not None and report["kong"] <= report["now"]
-            credit = kong_payment("exposed", len(active_opponents(state)))
             ranked.append(
-                Ranked(
-                    action,
-                    credit if fine and not defending else -1.0,
-                    {**report, "kong_credit": credit},
-                )
+                Ranked(action, 2.0 if fine and not defending else -1.0, report)
             )
     return ranked
 

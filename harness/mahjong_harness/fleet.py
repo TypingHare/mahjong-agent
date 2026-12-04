@@ -145,7 +145,6 @@ class FleetController:
                     "MAHJONG_HARNESS_ENV",
                     "FLEET_TEAM_FINGERPRINT",
                     "FLEET_SHARE_FRIDAY_BUDGET",
-                    "FLEET_MODEL_STUDY",
                 }
             )
         elif kind == "claude":
