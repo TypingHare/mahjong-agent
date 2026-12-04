@@ -41,7 +41,12 @@ REQUIRED_VARIABLES = (
     "LEAD_TOOL",
 )
 # Variables that may be left out. Each has a default (see `load_config`).
-OPTIONAL_VARIABLES = ("STRENGTH", "STRENGTH_OWN_ERROR")
+OPTIONAL_VARIABLES = (
+    "STRENGTH",
+    "STRENGTH_OWN_ERROR",
+    "CHAT",
+    "CHAT_HAND_BUDGET_USD",
+)
 
 
 class ConfigError(ValueError):
@@ -90,6 +95,11 @@ class Config:
     # The share of bad decisions the agent already makes by itself, measured
     # against the baseline bot L1. The switch plays that many fewer.
     strength_own_error: float = 0.0
+    # What the seat says at the table (decision D-41): "off" nothing, "fixed"
+    # fixed sentences, "llm" lines written by the model.
+    chat: str = "fixed"
+    # Spending limit for chat in one hand, in US dollars.
+    chat_hand_budget_usd: float = 0.05
 
 
 def _read_text(env: Mapping[str, str], key: str, errors: list[str]) -> str:
@@ -141,6 +151,11 @@ REASONING_EFFORTS = ("", "none", "minimal", "low", "medium", "high")
 # The strength tiers, strongest first (decision D-37). What each one means is
 # in `mahjong_harness/strength.py`.
 STRENGTH_TIERS = ("top", "senior", "novice")
+# How the seat talks at the table (decision D-41). The first one is the
+# default: fixed sentences cost nothing.
+CHAT_MODES = ("fixed", "llm", "off")
+# The default limit for chat in one hand, in US dollars (the owner's number).
+CHAT_HAND_BUDGET_USD = 0.05
 
 
 def _read_choice(
@@ -166,6 +181,23 @@ def _read_tier(env: Mapping[str, str], errors: list[str]) -> str:
         errors.append(f"STRENGTH must be one of {names}; got {value!r}")
         return STRENGTH_TIERS[0]
     return value
+
+
+def _read_chat_mode(env: Mapping[str, str], errors: list[str]) -> str:
+    """Return the chat mode. A missing or empty variable means "fixed"."""
+    value = env.get("CHAT", "").strip() or CHAT_MODES[0]
+    if value not in CHAT_MODES:
+        names = ", ".join(repr(item) for item in CHAT_MODES)
+        errors.append(f"CHAT must be one of {names}; got {value!r}")
+        return CHAT_MODES[0]
+    return value
+
+
+def _read_chat_budget(env: Mapping[str, str], errors: list[str]) -> float:
+    """Return the chat limit of one hand. Missing or empty is the default."""
+    if not env.get("CHAT_HAND_BUDGET_USD", "").strip():
+        return CHAT_HAND_BUDGET_USD
+    return _read_positive_number(env, "CHAT_HAND_BUDGET_USD", errors)
 
 
 def _read_share(env: Mapping[str, str], key: str, errors: list[str]) -> float:
@@ -238,6 +270,8 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
         lead_tool=_read_flag(env, "LEAD_TOOL", errors),
         strength=_read_tier(env, errors),
         strength_own_error=_read_share(env, "STRENGTH_OWN_ERROR", errors),
+        chat=_read_chat_mode(env, errors),
+        chat_hand_budget_usd=_read_chat_budget(env, errors),
     )
 
     # A single call must fit inside the time for a whole decision. Compare only
