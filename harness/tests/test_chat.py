@@ -41,7 +41,8 @@ from mahjong_harness.chat import (
 from mahjong_harness.config import ConfigError, load_config
 from mahjong_harness.factory import llm_setup
 from mahjong_harness.llm import LLMError, ScriptedLLM
-from mahjong_harness.table_talk import LINES, TALK_LENGTH, TableTalk
+from mahjong_harness.table_talk import GAME_REQUESTS, LINES, TALK_LENGTH, TableTalk
+from mahjong_harness.tiles import tiles_text
 from tests.test_config import valid_env
 from tests.test_state_actions import frame, my_turn
 from tests.test_table_talk import Clock, _Outbox, _SilentHarness, payment
@@ -244,6 +245,26 @@ def test_the_reply_prompt_is_the_same_whatever_the_hand_is():
     assert len(prompts[0]) == 1
     assert prompts[0] == prompts[1]
     assert "今天手气咋样" in prompts[0][0][1]
+
+
+def test_opt_in_shows_only_the_replying_seats_tiles():
+    chat, llm, _ = agent(chat_agent_can_see_hand=True)
+    state = snapshot(2, talk=[says(1, "Bonjour")])
+    state["room"]["game"]["players"][1]["hand"] = BAD_HAND
+    speak(chat, state)
+    ((_, prompt),) = llm.calls
+    assert tiles_text(READY_HAND) in prompt
+    assert tiles_text(BAD_HAND) not in prompt
+
+
+def test_peer_game_requests_are_answered_once_without_enabling_sending():
+    assert len(set(GAME_REQUESTS)) == len(GAME_REQUESTS) == 50
+    assert all(len(line) <= TALK_LENGTH for line in GAME_REQUESTS)
+    chat, llm, _ = agent(peers={"bo"})
+    state = snapshot(2, talk=[says(1, GAME_REQUESTS[0], "bo")])
+    assert speak(chat, state) == [{"action": "say", "text": LINES["request_reply"][0]}]
+    assert speak(chat, state) == []
+    assert llm.calls == []
 
 
 def test_a_line_about_the_hand_is_written_without_any_players_text():

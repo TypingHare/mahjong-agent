@@ -94,6 +94,16 @@ def main() -> int:
         help="who writes the table talk: env (as CHAT in .env says for an LLM "
         "seat, fixed sentences for a bot), llm, fixed or off",
     )
+    parser.add_argument(
+        "--enable-prompt-injection",
+        action="store_true",
+        help="occasionally ask other players to take a Mahjong action",
+    )
+    parser.add_argument(
+        "--chat-agent-can-see-hand",
+        action="store_true",
+        help="include this seat's concealed tiles in model-written chat replies",
+    )
     args = parser.parse_args()
 
     # The server starts this program from its own folder. The settings, the
@@ -139,7 +149,13 @@ def main() -> int:
             # (decision D-41). A seat that is not an LLM seat says fixed ones.
             talk=None
             if args.quiet
-            else make_talk(name, setup, logs=Path(".data") / "chat"),
+            else make_talk(
+                name,
+                setup,
+                logs=Path(".data") / "chat",
+                enable_prompt_injection=args.enable_prompt_injection,
+                chat_agent_can_see_hand=args.chat_agent_can_see_hand,
+            ),
             # The server shows this output in its own log: write each line at
             # once, also when the output is not a terminal.
             report=lambda line: print(line, flush=True),
