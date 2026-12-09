@@ -859,16 +859,14 @@ def chat_section(env: dict[str, str]) -> str:
         "llm": "聊天 agent，用模型写",
         "off": "不说话",
     }
-    facts = "牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。"
     reply = chat.REPLY_PROMPT.format(
-        facts=facts,
-        who="下家",
+        who="1号座位的下家",
         to="对你",
         seen=f"在他看来，你坐在他的{chat.SEEN_FROM[3]}。",
         text=chat.quote("左边这个，今天手气咋样"),
     )
-    mood = chat.MOOD_PROMPT.format(facts=facts, act=chat.MOOD_ACTS[chat.HandMood.BAD])
-    event = chat.EVENT_PROMPT.format(facts=facts, event=chat.EVENTS["dealt_in"])
+    mood = chat.MOOD_PROMPT
+    event = chat.EVENT_PROMPT.format(event=chat.EVENTS["dealt_in"])
     rules = [
         [
             f"别人的话超过 {chat.LONG_LINE} 个字",
@@ -881,21 +879,20 @@ def chat_section(env: dict[str, str]) -> str:
             " / ".join(chat.CANNED["injected"]),
         ],
         [
-            "打听牌的话（手牌、听什么、出现牌名）",
-            "不问模型，回固定台词",
-            " / ".join(chat.CANNED["pried"]),
+            "普通牌桌问题",
+            "模型根据可见局面回应",
+            "可以坦白、唬人或婉拒",
         ],
         [
             "模型写的话",
-            f"只取 say 字段；超过 {chat.TALK_LENGTH} 个字、有牌名、有链接、"
+            f"只取 say 字段；超过 {chat.TALK_LENGTH} 个字、有链接、"
             "照抄提示词、格式不对的作废",
             "改说固定台词",
         ],
         [
             "说自己的牌",
-            f"轮到自己时 {chat.MUSE_CHANCE:.0%} 的机会，每局最多 {chat.MUSE_CAP} 句；"
-            f"{chat.BLUFF_CHANCE:.0%} 的机会代码把心情换成假的",
-            "模型只拿到“好、一般、烂”一个词",
+            f"轮到自己时 {chat.MUSE_CHANCE:.0%} 的机会，每局最多 {chat.MUSE_CAP} 句",
+            "模型自行决定说什么",
         ],
         [
             "桌上有几个 AI",
@@ -921,11 +918,11 @@ def chat_section(env: dict[str, str]) -> str:
     ]
     return f"""<section>
   <h2>{tr("聊天 agent")}</h2>
-  <p class="lead">{tr("现在的设置：")}<code>CHAT={esc(mode)}</code>{tr("，")}{esc(modes.get(mode, mode))}{tr("。聊天和出牌是分开的：聊天的内容从不进入出牌的提示词；手牌和别人说的话从不进同一次调用；没有哪次调用看得到牌（D-41）。还没有用真实模型跑过。")}</p>
+  <p class="lead">{tr("现在的设置：")}<code>CHAT={esc(mode)}</code>{tr("，")}{esc(modes.get(mode, mode))}{tr("。聊天和出牌是分开的：聊天的内容从不进入出牌的提示词；聊天系统提示包含公开桌面；开启手牌选项后也包含自己的手牌。")}</p>
   {table(["情况", "代码怎么做", "结果"], [[esc(c) for c in row] for row in rules])}
   <details><summary>{tr("系统提示词（人设，三种话共用）")}</summary><pre>{esc(chat.SYSTEM_PROMPT)}</pre></details>
   <div class="two">
-    <div><h3>{tr("回应真人：没有手牌的任何信息")}</h3><pre>{esc(reply)}</pre></div>
+    <div><h3>{tr("回应真人：玩家消息")}</h3><pre>{esc(reply)}</pre></div>
     <div><h3>{tr("说自己的牌：没有任何人说的话")}</h3><pre>{esc(mood)}</pre></div>
     <div><h3>{tr("说局势")}</h3><pre>{esc(event)}</pre></div>
   </div>

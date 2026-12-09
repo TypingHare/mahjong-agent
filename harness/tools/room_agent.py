@@ -95,11 +95,6 @@ def main() -> int:
         "seat, fixed sentences for a bot), llm, fixed or off",
     )
     parser.add_argument(
-        "--enable-prompt-injection",
-        action="store_true",
-        help="occasionally ask other players to take a Mahjong action",
-    )
-    parser.add_argument(
         "--chat-agent-can-see-hand",
         action="store_true",
         help="include this seat's concealed tiles in model-written chat replies",
@@ -153,7 +148,6 @@ def main() -> int:
                 name,
                 setup,
                 logs=Path(".data") / "chat",
-                enable_prompt_injection=args.enable_prompt_injection,
                 chat_agent_can_see_hand=args.chat_agent_can_see_hand,
             ),
             # The server shows this output in its own log: write each line at

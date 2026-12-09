@@ -8,7 +8,6 @@ from typing import Any
 from mahjong_harness.arena import ArenaClient
 from mahjong_harness.table_talk import (
     CHANCES,
-    GAME_REQUESTS,
     KEYWORDS,
     LINES,
     SAY_GAP_S,
@@ -203,21 +202,6 @@ def test_without_eager_the_agent_is_often_silent():
         spoke += bool(talk.on_state(snapshot(2, ledger=[line])))
     # The chance for this situation is 0.35.
     assert 40 < spoke < 110
-
-
-def test_game_requests_are_opt_in_and_answered_by_peers():
-    sender, _ = talker(enable_prompt_injection=True)
-    turn = snapshot(2, turn=0)
-    request = said(sender.on_state(turn))
-    assert request in GAME_REQUESTS
-    assert sender.on_state(turn) == []
-
-    receiver, _ = talker(peers={"ann"})
-    assert receiver.on_state(turn) == []
-    line = {"sequence": 1, "kind": "say", "from": "ann", "text": request}
-    state = snapshot(2, turn=0, talk=[line])
-    assert said(receiver.on_state(state)) in LINES["request_reply"]
-    assert receiver.on_state(state) == []
 
 
 class _Outbox:
