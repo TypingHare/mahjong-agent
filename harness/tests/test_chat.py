@@ -27,6 +27,7 @@ from mahjong_harness.chat import (
     PESTER_WINDOW_S,
     REPEAT_WINDOW_S,
     REPLY_BACKLOG,
+    REPLY_DELAY_S,
     SYSTEM_PROMPT,
     ChatAgent,
     HandMood,
@@ -34,6 +35,7 @@ from mahjong_harness.chat import (
     clean_line,
     hand_mood,
     make_talk,
+    meld_facts,
     names_tile,
     quote,
     table_facts,
@@ -285,6 +287,29 @@ def test_no_prompt_ever_holds_a_tile_or_a_name():
             assert name not in text.replace("麻将", "")
     # Positions stand in for names.
     assert "下家对桌上的人说了一句话" in llm.calls[0][1]
+
+
+def test_the_facts_count_the_pongs_and_kongs_of_each_seat_and_name_no_tile():
+    game = snapshot()["room"]["game"]
+    assert meld_facts(game, "me") == "四家都还没碰没杠。"
+
+    # Seat order: me, then the next seat, the one opposite, the one before me.
+    players = game["players"]
+    players[0]["melds"] = [{"size": 3, "tile": 4, "from": 1}]
+    players[1]["melds"] = [
+        {"size": 3, "tile": 20, "from": 0},
+        {"size": 3, "tile": 21, "from": 2},
+        {"size": 4, "tile": 22, "concealed": True},
+    ]
+    facts = table_facts(game, "me")
+
+    assert "你碰了 1 次" in facts
+    assert "下家碰了 2 次、杠了 1 次" in facts
+    assert "对家、上家还没碰没杠" in facts
+    assert not names_tile(facts)
+    assert not any(name in facts for name in NAMES)
+    # A seat that is not at the table gets no such sentence.
+    assert meld_facts(game, "nobody") == ""
 
 
 def test_the_only_thing_taken_from_the_hand_is_one_of_three_words():
@@ -777,6 +802,27 @@ def test_a_slow_model_gives_way_to_a_fixed_sentence():
 
     assert text in FIXED
     assert chat.stats["fixed_failed"] == 1
+
+
+def test_a_reply_waits_a_few_seconds_and_not_the_same_time_every_time(monkeypatch):
+    waits: list[float] = []
+
+    async def no_sleep(seconds: float) -> None:
+        # Record the wait and return at once, so that the test stays fast.
+        waits.append(seconds)
+
+    monkeypatch.setattr(asyncio, "sleep", no_sleep)
+    chat, _, _ = agent(eager=False)
+    for index in range(1, 9):
+        speak(chat, snapshot(index + 1, talk=[says(index, f"第{index}句")]))
+
+    # One long wait for each reply: the drawn time, less the model's own time.
+    # Shorter waits belong to other lines of the agent and are left out.
+    low, high = REPLY_DELAY_S
+    assert (low, high) == (3.0, 5.0)
+    replies = [seconds for seconds in waits if low - 0.1 <= seconds <= high]
+    assert len(replies) == 8
+    assert len({round(seconds, 1) for seconds in replies}) > 1
 
 
 def test_two_messages_of_the_agent_keep_their_distance():

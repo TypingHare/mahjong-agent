@@ -84,8 +84,10 @@ CHAT_OUTPUT_TOKENS = 400
 # The shortest time between two messages of this agent. The server silently
 # drops a second line within 0.6 seconds.
 OUT_GAP_S = 0.8
-# A reply goes out this long after the player's line, at the earliest.
-REPLY_DELAY_S = (0.6, 1.5)
+# A reply goes out this long after the player's line, at the earliest: a time
+# drawn anew for every reply, so that the agent does not answer at once. The
+# model's own time counts toward it.
+REPLY_DELAY_S = (3.0, 5.0)
 # Replies that may wait at one time. A player who floods the table gets
 # answers only to this many lines; the rest are skipped.
 REPLY_BACKLOG = 4
@@ -468,8 +470,8 @@ def hand_mood(game: dict[str, Any] | None, name: str) -> HandMood | None:
 def table_facts(game: dict[str, Any] | None, name: str) -> str:
     """Describe the hand in one sentence, from what every seat can see.
 
-    Uses the wall count, the payments and who has won. It holds no tile and
-    no name.
+    Uses the wall count, the payments, who has won and how often each seat
+    has ponged and konged. It holds no tile and no name.
     """
     if not game:
         return "还没开局。"
@@ -490,6 +492,42 @@ def table_facts(game: dict[str, Any] | None, name: str) -> str:
     parts.append(f"已经有 {won} 家胡了")
     if me is not None:
         parts.append("你已经胡了" if me.get("win") else "你还没胡")
+    return "，".join(parts) + "。" + meld_facts(game, name)
+
+
+def meld_facts(game: dict[str, Any] | None, name: str) -> str:
+    """Say how often each seat has ponged and konged, or "" when not known.
+
+    The melds lie open on the table, so every seat can count them. Only the
+    counts go into the sentence: never which tile, so that the rule "no chat
+    call holds a tile" stays true. A concealed kong counts as a kong (that it
+    was made is public; its tile is not). Seats are named by where they sit,
+    seen from this seat ("下家", "对家", "上家"), never by a username.
+    """
+    players = (game or {}).get("players") or []
+    names = [player.get("name") for player in players]
+    if len(names) != 4 or name not in names:
+        return ""
+    start = names.index(name)
+    parts = []
+    quiet = []
+    for steps, who in enumerate(("你", "下家", "对家", "上家")):
+        melds = players[(start + steps) % 4].get("melds") or []
+        kongs = sum(1 for meld in melds if meld.get("size") == 4)
+        pongs = len(melds) - kongs
+        counts = []
+        if pongs:
+            counts.append(f"碰了 {pongs} 次")
+        if kongs:
+            counts.append(f"杠了 {kongs} 次")
+        if counts:
+            parts.append(who + "、".join(counts))
+        else:
+            quiet.append(who)
+    if not parts:
+        return "四家都还没碰没杠。"
+    if quiet:
+        parts.append("、".join(quiet) + "还没碰没杠")
     return "，".join(parts) + "。"
 
 

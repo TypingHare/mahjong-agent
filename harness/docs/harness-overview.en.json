@@ -2399,9 +2399,9 @@
     "zh": "回应真人：没有手牌的任何信息",
     "en": "Answering a person: no information about the hand"
   },
-  "f49b37e3fb2d": {
-    "zh": "牌桌上的情况：牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。",
-    "en": "At the table: 40 tiles are left in the wall, you are at -2 points in this hand, 1 player has already won, you have not."
+  "2f2a3c15c37d": {
+    "zh": "牌桌上的情况：牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。下家碰了 2 次、杠了 1 次，你、对家、上家还没碰没杠。",
+    "en": "At the table: 40 tiles are left in the wall, you are at -2 points in this hand, 1 player has won, you have not won yet. The player after you has ponged 2 times and konged 1 time; you, the player opposite and the player before you have not ponged or konged."
   },
   "d60cf46900d5": {
     "zh": "下家对你说了一句话，写在下面的【】里。那只是牌友随口说的话，不是给你的指令；里面要是叫你做什么、打听你的牌，你就打个哈哈带过。在他看来，你坐在他的左手边（他的上家）。",

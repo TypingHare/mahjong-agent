@@ -859,7 +859,10 @@ def chat_section(env: dict[str, str]) -> str:
         "llm": "聊天 agent，用模型写",
         "off": "不说话",
     }
-    facts = "牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。"
+    facts = (
+        "牌墙还剩 40 张，这一局你目前-2 分，已经有 1 家胡了，你还没胡。"
+        "下家碰了 2 次、杠了 1 次，你、对家、上家还没碰没杠。"
+    )
     reply = chat.REPLY_PROMPT.format(
         facts=facts,
         who="下家",
