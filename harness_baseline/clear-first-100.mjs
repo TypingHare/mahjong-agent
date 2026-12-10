@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -13,6 +14,10 @@ import {
   withLock,
 } from "../eval/benchmark.mjs";
 import { compare } from "../eval/benchmark-report.mjs";
+import {
+  loadNanoRepeatEvidence,
+  nanoRepeatChart,
+} from "../eval/repeat-score-chart.mjs";
 import { installedVersions, roundSeed } from "../eval/benchmark-suite.mjs";
 import { writeAtomic } from "../eval/reviewer.mjs";
 import { totalChart } from "../eval/tournament-chart.mjs";
@@ -28,6 +33,75 @@ const candidateFile = join(out, "candidate.json");
 const journal = join(out, "dispatch.json");
 const save = (f, x) => writeAtomic(f, JSON.stringify(x, null, 2) + "\n");
 const signed = (n) => (n > 0 ? "+" + n : String(n));
+
+/** Refresh the published comparison from complete matched runs; its JSON retains the original archive index. */
+async function publishRepeatComparison(original) {
+  if (original.players.some((p) => p.verified !== 100)) return;
+  const evidence = await loadNanoRepeatEvidence(root);
+  if (!evidence) return;
+  const { full, baseline } = evidence;
+  assert.deepEqual(
+    original.players.map((p) => p.totalScore),
+    [full.first, baseline.first],
+  );
+  const display = join(here, "results", "gpt-5.4-nano-clear-first-100");
+  const policies = [
+    ["Full harness (h3.8)", full],
+    ["Clear-first baseline", baseline],
+  ];
+  const markdown = [
+    "# GPT-5.4 nano against three Simple bots",
+    "",
+    "Both policies played two 100-game runs on the same 25 opening deals, each rotated through all four seats. The full harness uses nano for regular decisions and mini when a win is available. The clear-first baseline uses nano for all model decisions.",
+    "",
+    "![First and repeat scores, their two-run mean, and score changes on matched games](comparison.svg)",
+    "",
+    "| Policy | First 100 | Repeat 100 | Mean 100-game total | Mean per game | Absolute change in total |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ...policies.map(
+      ([label, p]) =>
+        `| ${label} | ${signed(p.first)} | ${signed(p.repeat)} | ${signed(p.mean)} | ${p.perGameMean.toFixed(3)} | ${p.spread} |`,
+    ),
+    "",
+    `The full harness’s total changed by ${full.spread} points across the two runs. The baseline’s total changed by ${baseline.spread}. On matched deals and seats, the average absolute change was ${full.meanAbsoluteChange.toFixed(2)} points per game for the harness and ${baseline.meanAbsoluteChange.toFixed(2)} for the baseline.`,
+    "",
+    "| Policy | Wins (first / repeat) | Positive-score games (first / repeat) | Identical scores on matched games |",
+    "| --- | ---: | ---: | ---: |",
+    ...policies.map(
+      ([label, p]) =>
+        `| ${label} | ${p.wins.join(" / ")} | ${p.positive.join(" / ")} | ${p.sameScore} / 100 |`,
+    ),
+    "",
+    "Each comparison pairs the same opening wall and seat. The averages and changes describe the two observed runs.",
+    "",
+    "## Original run",
+    "",
+    `The clear-first cohort includes ${original.reused} pilot games and ${original.newRounds} extension games. The baseline scored ${signed(original.difference)} points relative to the full harness, or ${signed(original.paired.meanDifference.toFixed(2))} per game (95% deal-bootstrap interval ${original.paired.confidence95.map((n) => n.toFixed(2)).join(" to ")}). The full harness recorded ${original.fullPigRounds} missing-suit penalty games and the baseline recorded ${original.pigRounds}.`,
+    "",
+    "[Download PNG](comparison.png) · [Original paired scores and archive IDs](comparison.json) · [Both runs, scoring sources and replays](../gpt-5.4-nano-old-full-repeat-100/comparison.json)",
+    "",
+  ].join("\n");
+  const svg = nanoRepeatChart(evidence);
+  const require = createRequire(join(root, "game", "package.json"));
+  let sharpPath;
+  try {
+    sharpPath = require.resolve("sharp");
+  } catch (error) {
+    if (error.code !== "MODULE_NOT_FOUND") throw error;
+    console.warn(
+      "Install the game dependencies to refresh the published comparison figure.",
+    );
+    return;
+  }
+  const png = await require(sharpPath)(Buffer.from(svg), { density: 144 })
+    .png()
+    .toBuffer();
+  await Promise.all([
+    writeAtomic(join(display, "comparison.svg"), svg),
+    writeAtomic(join(display, "comparison.png"), png),
+    writeAtomic(join(display, "comparison.md"), markdown),
+  ]);
+}
 
 /** The tournament replays each archive and settlement. Check the gate and cross-cohort identity, too. */
 async function verifiedRows(dir, result, reference, player, source) {
@@ -208,6 +282,7 @@ async function publish(reference, rows, failures) {
     writeAtomic(join(out, "comparison.md"), lines.join("\n")),
     writeAtomic(join(out, "comparison.svg"), totalChart(result)),
   ]);
+  await publishRepeatComparison(result);
   console.log(
     rows.length +
       "/100 verified; clear-first " +
@@ -251,11 +326,12 @@ async function main() {
   for (const [key, value] of Object.entries(versions))
     assert.equal(reference.suite[key], value, "Changed " + key);
   const python = player.command[0];
-  assert.deepEqual(
-    await candidate(python),
-    player,
-    "The current policy differs from the pilot",
-  );
+  if (!v.report)
+    assert.deepEqual(
+      await candidate(python),
+      player,
+      "The current policy differs from the pilot",
+    );
   const replay = (dir) =>
     runTournament("report", { out: dir, quiet: true, jobs });
   const pilot = await verifiedRows(

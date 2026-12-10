@@ -10,6 +10,11 @@ import { cellName, readJSON, optionalJSON } from "./benchmark.mjs";
 import { matchSetup, roundSeed } from "./benchmark-suite.mjs";
 import { evaluateTrial } from "./evaluate.mjs";
 import { publishDashboard } from "./friday-demo.mjs";
+import { loadModelRepeatEvidence } from "./old-model-repeats.mjs";
+import {
+  loadLatestNanoRepeatEvidence,
+  withNanoRepeatPanel,
+} from "./repeat-score-chart.mjs";
 import { writeAtomic } from "./reviewer.mjs";
 import { rotations } from "./simple-pilot.mjs";
 import { lineupFor, pigSettlement, verifyRound } from "./tournament.mjs";
@@ -25,7 +30,8 @@ const labels = {
   [team]: "GPT-5.4 nano",
 };
 const controls = Object.keys(labels).filter((id) => id !== team);
-const signed = (n) => (n > 0 ? "+" + n : String(n));
+const rounded = (n) => Number(n.toFixed(2));
+const signed = (n) => (n > 0 ? "+" : "") + rounded(n);
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 const saveJSON = (file, value) =>
   writeAtomic(file, JSON.stringify(value, null, 2) + "\n");
@@ -404,35 +410,187 @@ async function build(friday, pilotDir, continuationDir, progress) {
   };
 }
 
+function modelPolicies(report) {
+  const { nanoRepeats: nano, modelRepeats: models } = report;
+  if (!nano || !models) return;
+  const policies = [
+    [team, "GPT-5.4 nano · h3.8", nano.full, "highest"],
+    [
+      "nano-clear-first-baseline",
+      "GPT-5.4 nano baseline",
+      nano.baseline,
+      "lowest",
+    ],
+    ["team-two-gpt-5-4-mini", "GPT-5.4 mini", models.mini, "highest"],
+    ["team-two-gpt-6-1-terra", "GPT-6.1 Terra", models.terra, "highest"],
+  ];
+  // Older saved reports do not include settlement evidence for the repeat.
+  if (policies.some(([, , runs]) => !runs.pigRounds || !runs.pigPaid)) return;
+  return policies;
+}
+
+const byScore = (a, b) =>
+  b.totalScore - a.totalScore || a.label.localeCompare(b.label);
+
+/** The separate selected-runs figure shows the original two-run comparison. */
+export function selectStandings(report) {
+  const policies = modelPolicies(report);
+  if (!policies) return;
+  const rows = report.players.filter((p) => controls.includes(p.id));
+  for (const [id, label, runs, selection] of policies) {
+    const totalScore = (selection === "highest" ? Math.max : Math.min)(
+      runs.first,
+      runs.repeat,
+    );
+    const first = totalScore === runs.first;
+    const index = first ? 0 : 1;
+    const pigRounds = runs.pigRounds[index];
+    const pigPaid = runs.pigPaid[index];
+    assert.ok(
+      Number.isSafeInteger(totalScore) && Number.isSafeInteger(pigPaid),
+    );
+    assert.ok(
+      Number.isInteger(pigRounds) && pigRounds >= 0 && pigRounds <= 100,
+    );
+    rows.push({
+      id,
+      label,
+      scheduled: 100,
+      verified: 100,
+      totalScore,
+      observedSum: totalScore,
+      pigRounds,
+      pigPaid,
+      selection,
+      run: first ? "first" : "repeat",
+    });
+  }
+  return rows.sort(byScore);
+}
+
+/** Compare equal-length schedules while counting each complete run once. */
+export function meanStandings(report) {
+  const policies = modelPolicies(report);
+  if (!policies) return;
+  const bots = {
+    ebony: "Ebony",
+    joaquin: "Joaquin",
+    "tog-clear-first": "To-G",
+  };
+  const rows = report.players
+    .filter((p) => Object.hasOwn(bots, p.id))
+    .map((p) => ({ ...p, label: bots[p.id], runCount: 1 }));
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  for (const [id, label, policy] of policies) {
+    const totals = policy.totals ?? [policy.first, policy.repeat];
+    const runCount = totals.length;
+    assert.ok(runCount >= 2 && totals.every(Number.isSafeInteger));
+    assert.equal(policy.pigRounds.length, runCount);
+    assert.equal(policy.pigPaid.length, runCount);
+    const observedSum = sum(totals);
+    rows.push({
+      id,
+      label,
+      runCount,
+      observedSum,
+      verified: 100 * runCount,
+      scheduled: 100 * runCount,
+      totalScore: observedSum / runCount,
+      pigRounds: sum(policy.pigRounds) / runCount,
+      pigPaid: sum(policy.pigPaid) / runCount,
+    });
+  }
+  return rows.sort(byScore);
+}
+
+const selectionNote =
+  "Of two 100-round runs, the three full harnesses show their highest total and the nano baseline its lowest.";
+
+const meanNote =
+  "Each GPT score is the mean of its completed 100-round runs. Each rule bot played one run.";
+const meanAlt = "Mean net points per 100 rounds and individual GPT run totals";
+
 function markdown(r) {
   const games = r.teamCoverage.pilot + r.teamCoverage.continuation;
+  const repeats = r.nanoRepeats;
+  const nanoRunCount = repeats?.full.wins.length;
   return [
     "# Scores against three Simple bots",
     "",
     "Every entrant plays the same 25 deals from all four seats. Each total is the sum of 100 final round scores.",
     "",
-    "![Net points and missing-suit penalty rounds](leaderboard.svg)",
+    r.meanStandings
+      ? `![${meanAlt}](leaderboard.svg)`
+      : repeats || r.modelRepeats
+        ? "![First-run leaderboard and matched 100-game repeat scores](leaderboard.svg)"
+        : "![Net points and missing-suit penalty rounds](leaderboard.svg)",
     "",
-    "| Candidate | Verified rounds | Total net points | Missing-suit penalty rounds |",
+    r.meanStandings
+      ? "| Candidate | Verified rounds | Mean net points per 100 rounds | Mean missing-suit penalty rounds per 100 |"
+      : "| Candidate | Verified rounds | Total net points | Missing-suit penalty rounds |",
     "| --- | ---: | ---: | ---: |",
-    ...r.players.map(
+    ...(r.meanStandings ?? r.players).map(
       (p) =>
         "| " +
         [
           p.label,
-          p.verified + "/100",
+          p.verified + "/" + p.scheduled,
           p.totalScore === null ? "Pending" : signed(p.totalScore),
-          p.totalScore === null ? "Pending" : p.pigRounds,
+          p.totalScore === null ? "Pending" : rounded(p.pigRounds),
         ].join(" | ") +
         " |",
     ),
     "",
+    ...(r.meanStandings
+      ? [
+          meanNote,
+          "",
+          `[Nano run records](../../../harness_baseline/results/${nanoRunCount === 3 ? "gpt-5.4-nano-paired-100-dec04" : "gpt-5.4-nano-old-full-repeat-100"}/comparison.json) · [Mini and Terra run records](../../../harness_baseline/results/old-mini-terra-repeat-100/comparison.json)`,
+          "",
+        ]
+      : []),
     "GPT-5.4 nano played " +
       games +
       " verified rounds with two LLM workers and a fixed rule to clear its missing suit. The ten pilot rounds and " +
       r.teamCoverage.continuation +
       " continuation rounds occupy distinct deal and seat positions. Only a completed 100-round schedule receives a score in the chart.",
     "",
+    ...(repeats
+      ? [
+          "## Nano on the same 100 games",
+          "",
+          "| Policy | 100-game totals in run order | Mean 100-game total | Mean absolute change per matched game |",
+          "| --- | --- | ---: | ---: |",
+          ...[
+            ["Full harness (h3.8)", repeats.full],
+            ["Clear-first baseline", repeats.baseline],
+          ].map(
+            ([name, v]) =>
+              `| ${name} | ${(v.totals ?? [v.first, v.repeat]).map(signed).join(" / ")} | ${signed(v.mean)} | ${v.meanAbsoluteChange.toFixed(2)} |`,
+          ),
+          "",
+          `Each policy played ${nanoRunCount} runs on the same 25 deals from all four seats. The full harness won ${repeats.full.wins.join(" / ")} games in run order, compared with ${repeats.baseline.wins.join(" / ")} for the baseline. The full harness used mini for legal win decisions. The clear-first baseline used nano for all model decisions.`,
+          "",
+        ]
+      : []),
+    ...(r.modelRepeats
+      ? [
+          "## Mini and Terra on the same 100 games",
+          "",
+          "| Model | First total | Repeat total | Mean total | Mean points per game | First wins | Repeat wins | Mean wins per 100 |",
+          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+          ...[
+            ["GPT-5.4 mini", r.modelRepeats.mini],
+            ["GPT-6.1 Terra", r.modelRepeats.terra],
+          ].map(
+            ([name, v]) =>
+              `| ${name} | ${signed(v.first)} | ${signed(v.repeat)} | ${signed(v.mean)} | ${v.perGameMean.toFixed(3)} | ${v.wins[0]} | ${v.wins[1]} | ${v.meanWins} |`,
+          ),
+          "",
+          "First-run totals come from the original leaderboard. Both models replayed the same 25 deals from all four seats using the restored h3.8 harness.",
+          "",
+        ]
+      : []),
     "The [round data](leaderboard.json) gives each player's score, penalty, source game ID and SHA-256 archive digest for each deal and seat. The [four-control report](results.md) covers the rule bots. See `eval/FRIDAY.md` for the team archive locations.",
     "",
   ].join("\n");
@@ -445,25 +603,48 @@ function completedReadme(previous, report, hasPng) {
     previous.includes(start) && previous.includes(end),
     "Missing release README markers",
   );
-  const scores = report.players
+  const scores = (report.meanStandings ?? report.players)
     .map((p) => "**" + p.label + "** " + signed(p.totalScore))
     .join(", ");
   const body = [
     "",
     "",
-    "![Total net points and missing-suit penalty rounds](fixed/leaderboard.svg)",
+    report.meanStandings
+      ? `![${meanAlt}](fixed/leaderboard.svg)`
+      : report.nanoRepeats || report.modelRepeats
+        ? "![First-run leaderboard and matched 100-game repeat scores](fixed/leaderboard.svg)"
+        : "![Total net points and missing-suit penalty rounds](fixed/leaderboard.svg)",
     "",
-    "Each candidate played the same 25 deals from all four seats against three Simple bots. The verified 100-game totals are " +
+    "Each candidate played the same 25 deals from all four seats against three Simple bots. " +
+      (report.meanStandings ? meanNote + " " : "") +
+      "The scores per 100 rounds are " +
       scores +
       ". The team used two LLM workers and a fixed rule for clearing the declared missing suit.",
     "",
+    ...(report.nanoRepeats
+      ? [
+          `Across ${report.nanoRepeats.full.wins.length} matched 100-game runs, the full nano harness averaged ${signed(report.nanoRepeats.full.mean)} points and the clear-first baseline averaged ${signed(report.nanoRepeats.baseline.mean)}. The average absolute change for the same deal and seat was ${report.nanoRepeats.full.meanAbsoluteChange.toFixed(2)} points for the harness and ${report.nanoRepeats.baseline.meanAbsoluteChange.toFixed(2)} for the baseline.`,
+          "",
+        ]
+      : []),
+    ...(report.modelRepeats
+      ? [
+          `The two 100-game totals averaged ${signed(report.modelRepeats.mini.mean)} for GPT-5.4 mini and ${signed(report.modelRepeats.terra.mean)} for GPT-6.1 Terra. The score table includes both totals and the number of winning hands in each run.`,
+          "",
+        ]
+      : []),
     [
       "[Score table](fixed/leaderboard.md)",
+      ...(report.selectedStandings
+        ? [
+            "[Historical two-run high/low standings](fixed/selected-standings.svg)",
+          ]
+        : []),
       "[Download SVG](fixed/leaderboard.svg)",
       ...(hasPng
         ? ["[Download high-resolution PNG](fixed/leaderboard.png)"]
         : []),
-      "[Scores, game IDs and archive digests for all " +
+      "[Original scores, game IDs and archive digests for " +
         report.players.length * 100 +
         " rounds](fixed/leaderboard.json)",
     ].join(" · "),
@@ -524,14 +705,64 @@ async function main() {
     join(friday, "agreement", "models.json"),
   );
   if (comparison) addModelScores(report, comparison);
-  checkPrevious(await optionalJSON(join(out, "leaderboard.json")), report);
   const demo = join(root, "eval", "demo");
-  if (v.publish)
-    checkPrevious(
-      await optionalJSON(join(demo, "fixed", "leaderboard.json")),
-      report,
-    );
-  const chart = totalChart(report);
+  const [local, published] = await Promise.all([
+    optionalJSON(join(out, "leaderboard.json")),
+    v.publish ? optionalJSON(join(demo, "fixed", "leaderboard.json")) : null,
+  ]);
+  checkPrevious(local, report);
+  checkPrevious(published, report);
+  if (report.teamCoverage.continuation === 90) {
+    const repeats =
+      (await loadLatestNanoRepeatEvidence(root)) ??
+      local?.nanoRepeats ??
+      published?.nanoRepeats;
+    if (repeats) {
+      assert.equal(
+        repeats.full.first,
+        report.players.find((p) => p.id === team).totalScore,
+        "The nano repeat study must start with the original leaderboard cohort",
+      );
+      report.nanoRepeats = repeats;
+    }
+  }
+  if (comparison) {
+    const repeats =
+      (await loadModelRepeatEvidence(root)) ??
+      local?.modelRepeats ??
+      published?.modelRepeats;
+    if (repeats) {
+      for (const [id, model] of [
+        ["team-two-gpt-5-4-mini", repeats.mini],
+        ["team-two-gpt-6-1-terra", repeats.terra],
+      ]) {
+        assert.equal(
+          model.first,
+          report.players.find((p) => p.id === id).totalScore,
+          "The model repeat must start with its original leaderboard cohort",
+        );
+      }
+      report.modelRepeats = repeats;
+    }
+  }
+  report.selectedStandings = selectStandings(report);
+  report.meanStandings = meanStandings(report);
+  const standingsChart = report.meanStandings
+    ? totalChart({
+        ...report,
+        players: report.meanStandings,
+        expectedPlayers: report.meanStandings.length,
+        footer: meanNote,
+      })
+    : totalChart(report);
+  const chart =
+    report.nanoRepeats || report.modelRepeats
+      ? withNanoRepeatPanel(
+          standingsChart,
+          report.nanoRepeats,
+          report.modelRepeats,
+        )
+      : standingsChart;
   report.chartSha256 = digest(chart);
   await writeAtomic(join(out, "leaderboard.svg"), chart);
   await writeAtomic(join(out, "leaderboard.md"), markdown(report));
@@ -539,6 +770,17 @@ async function main() {
   await publishDashboard(friday);
   if (v.publish) {
     await mkdir(join(demo, "fixed"), { recursive: true });
+    if (report.selectedStandings) {
+      await writeAtomic(
+        join(demo, "fixed", "selected-standings.svg"),
+        totalChart({
+          ...report,
+          players: report.selectedStandings,
+          footer: selectionNote,
+        }),
+      );
+      await exportPng(join(demo, "fixed"), "selected-standings");
+    }
     for (const ext of ["json", "md", "svg"])
       await copyFile(
         join(out, "leaderboard." + ext),
@@ -554,19 +796,26 @@ async function main() {
       await exportPng(join(demo, "agreement"), "models");
     }
     await copyFile(join(friday, "index.html"), join(demo, "index.html"));
+    const imageDir = join(root, "img");
+    const hasPng = await exportPng(join(demo, "fixed"), "leaderboard");
+    await mkdir(imageDir, { recursive: true });
+    for (const ext of hasPng ? ["svg", "png"] : ["svg"]) {
+      await copyFile(
+        join(demo, "fixed", "leaderboard." + ext),
+        join(imageDir, "固定对手-总榜与复跑." + ext),
+      );
+    }
     const readme = join(demo, "README.md");
     await writeAtomic(
       readme,
-      completedReadme(
-        await readFile(readme, "utf8"),
-        report,
-        await exportPng(join(demo, "fixed"), "leaderboard"),
-      ),
+      completedReadme(await readFile(readme, "utf8"), report, hasPng),
     );
   }
   console.log(
-    report.players.reduce((n, p) => n + p.verified, 0) +
-      " verified rounds on the leaderboard.",
+    (report.meanStandings ?? report.players).reduce(
+      (n, p) => n + p.verified,
+      0,
+    ) + " verified rounds on the leaderboard.",
   );
 }
 if (

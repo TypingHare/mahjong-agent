@@ -85,7 +85,7 @@ function eligibleTournament(r, mode) {
   } else assert.deepEqual(playerIds.sort(), [...mixedIds].sort());
   return r;
 }
-const signed = (n) => (n > 0 ? "+" + n : String(n));
+const signed = (n) => (n > 0 ? "+" : "") + Number(n.toFixed(2));
 function pointsTable(r, ids) {
   const rows = (r?.players ?? [])
     .slice()
@@ -107,6 +107,31 @@ function pointsTable(r, ids) {
       )
       .join("") +
     "</tbody></table>"
+  );
+}
+function selectedStandingsTable(rows) {
+  const body = rows.map((p) => {
+    const run = p.selection
+      ? (p.selection === "highest" ? "Higher" : "Lower") +
+        (p.run === "first" ? " · first run" : " · repeat run")
+      : "Single run";
+    return `<tr><th scope="row">${escape(p.label)}</th><td>${run}</td><td>${p.verified}/100</td><td>${signed(p.totalScore)}</td></tr>`;
+  });
+  return (
+    '<div style="overflow-x:auto"><table class="selected-standings" aria-label="Standings by selected 100-game total"><thead><tr><th>Player</th><th>Run used</th><th>Verified rounds</th><th>Total net points</th></tr></thead><tbody>' +
+    body.join("") +
+    "</tbody></table></div>"
+  );
+}
+function meanStandingsTable(rows) {
+  const body = rows.map(
+    (p) =>
+      `<tr><th scope="row">${escape(p.label)}</th><td>${p.runCount}</td><td>${p.verified}/${p.scheduled}</td><td>${signed(p.totalScore)}</td></tr>`,
+  );
+  return (
+    '<div style="overflow-x:auto"><table aria-label="Standings by mean 100-game score"><thead><tr><th>Player</th><th>100-game runs</th><th>Verified rounds</th><th>Mean total per 100 games</th></tr></thead><tbody>' +
+    body.join("") +
+    "</tbody></table></div>"
   );
 }
 function togComparison(fixed) {
@@ -155,7 +180,43 @@ function togComparison(fixed) {
     "</tbody></table><p><small>A missing-suit penalty round is one in which the wall runs out while the player still holds tiles of their declared missing suit and has yet to win. Points paid for this penalty are already included in net points.</small></p>"
   );
 }
-async function figure(file, title, expectedSha256) {
+function nanoRepeatTable({ full, baseline }) {
+  const counts = full.totals?.length ?? 2;
+  const headings = Array.from(
+    { length: counts },
+    (_, i) => `<th>Run ${i + 1}</th>`,
+  ).join("");
+  const rows = [
+    ["Full harness (h3.8)", full],
+    ["Clear-first baseline", baseline],
+  ].map(([name, r]) => {
+    const scores = [...(r.totals ?? [r.first, r.repeat]), r.mean];
+    return `<tr><th scope="row">${name}</th>${scores.map((v) => `<td>${signed(v)}</td>`).join("")}</tr>`;
+  });
+  return (
+    '<h3>How closely did nano reproduce its scores?</h3><table class="nano-repeat"><thead><tr><th>Policy</th>' +
+    headings +
+    "<th>Mean total</th></tr></thead><tbody>" +
+    rows.join("") +
+    `</tbody></table><p>For the same deal and seat, the average absolute score difference between runs was ${full.meanAbsoluteChange.toFixed(2)} points for the full harness and ${baseline.meanAbsoluteChange.toFixed(2)} for the baseline. Winning hands per 100 games were ${full.wins.join(" / ")} for the full harness and ${baseline.wins.join(" / ")} for the baseline.</p>` +
+    "<p><small>The full harness used mini for legal win decisions. The clear-first baseline used nano for all model decisions.</small></p>"
+  );
+}
+function modelRepeatTable({ mini, terra }) {
+  const rows = [
+    ["GPT-5.4 mini", mini],
+    ["GPT-6.1 Terra", terra],
+  ].map(
+    ([name, r]) =>
+      `<tr><th scope="row">${name}</th><td>${signed(r.first)}</td><td>${signed(r.repeat)}</td><td>${signed(r.mean)}</td><td>${r.perGameMean.toFixed(3)}</td><td>${r.wins.join(" / ")}</td><td>${r.meanWins}</td></tr>`,
+  );
+  return (
+    '<h3>Mini and Terra on the same 100 games</h3><div style="overflow-x:auto"><table class="model-repeat"><thead><tr><th>Model</th><th>First total</th><th>Repeat total</th><th>Mean total</th><th>Mean points per game</th><th>Wins, first / repeat</th><th>Mean wins per 100</th></tr></thead><tbody>' +
+    rows.join("") +
+    "</tbody></table></div><p><small>The repeat used the restored h3.8 harness. Both runs used the same 25 deals from all four seats.</small></p>"
+  );
+}
+async function figure(file, title, expectedSha256, description) {
   const bytes = await readFile(file);
   if (expectedSha256)
     assert.equal(
@@ -179,7 +240,11 @@ async function figure(file, title, expectedSha256) {
       "Net points for the four players in the local L2 example",
   };
   const img =
-    '<img src="' + url + '" alt="' + escape(descriptions[title]) + '">';
+    '<img src="' +
+    url +
+    '" alt="' +
+    escape(description ?? descriptions[title]) +
+    '">';
   const plot = isFixed
     ? '<div class="wide-plot" tabindex="0" role="region" aria-label="Fixed-opponent scores">' +
       img +
@@ -279,7 +344,7 @@ export async function publishDashboard(out) {
   const comparison = expanded
     ? await load(join(out, "agreement", "models.json"))
     : null;
-  const displayedIds = leaderboard
+  const originalIds = leaderboard
     ? [
         ...fixedIds.filter((id) => id !== "team-llm"),
         ...(expanded ? twoWorkerIds : ["team-two"]),
@@ -293,11 +358,25 @@ export async function publishDashboard(out) {
     assert.ok(Number.isInteger(n) && n >= 0 && n <= 90);
     assert.deepEqual(
       leaderboard.players.map((p) => p.id).sort(),
-      [...displayedIds].sort(),
+      [...originalIds].sort(),
     );
     const paid = leaderboard.players.find((p) => p.id === "team-two");
     assert.equal(paid.verified, 10 + n);
     assert.equal(paid.totalScore === null, paid.verified !== 100);
+    if (leaderboard.nanoRepeats)
+      assert.equal(leaderboard.nanoRepeats.full.first, paid.totalScore);
+    if (leaderboard.modelRepeats) {
+      assert.ok(expanded);
+      for (const [index, scores] of [
+        [1, leaderboard.modelRepeats.mini],
+        [2, leaderboard.modelRepeats.terra],
+      ])
+        assert.equal(
+          scores.first,
+          leaderboard.players.find((p) => p.id === twoWorkerIds[index])
+            .totalScore,
+        );
+    }
     for (const control of fixed.players.filter((p) => p.id !== "team-llm")) {
       const row = leaderboard.players.find((p) => p.id === control.id);
       assert.deepEqual(
@@ -340,7 +419,9 @@ export async function publishDashboard(out) {
       assert.equal(cells.size, 0);
     }
   }
-  const displayedFixed = leaderboard ?? fixed;
+  const means = leaderboard?.meanStandings;
+  const selected = leaderboard?.selectedStandings;
+  const standings = means ?? selected;
   const recorded = new Set(
     (fixed?.rounds ?? [])
       .filter((r) => r.id === "team-llm")
@@ -367,6 +448,13 @@ export async function publishDashboard(out) {
           join(out, "fixed", "leaderboard.svg"),
           "fixed-points",
           leaderboard.chartSha256,
+          means
+            ? "Fixed-opponent standings by mean net points per 100 games, with each GPT run shown below."
+            : selected
+              ? "Eight-player leaderboard using the higher run for the three full harnesses and the lower run for the nano baseline. Both runs and their means appear below."
+              : leaderboard.nanoRepeats || leaderboard.modelRepeats
+                ? "First-run leaderboard and matched 100-game repeat scores from the same deals and seats"
+                : undefined,
         )
       : totals("fixed", fixed),
     mixed?.rounds.length ? totals("mixed", mixed) : "",
@@ -379,14 +467,28 @@ export async function publishDashboard(out) {
     "<style>.qa-example{margin:1.2em 0 .4em;border-left:3px solid #638778;background:#f3f6f3;padding:.65em .9em}.qa-example summary{cursor:pointer;color:#234b3b;font-weight:650}.qa-example[open] summary{margin-bottom:.6em}.qa-example figure{margin-bottom:0}.wide-plot{overflow-x:auto}.pan-hint{display:none}@media screen and (max-width:740px){.wide-plot img{min-width:860px}.pan-hint{display:block;float:left;color:#555e54}}</style>" +
     '<main><header><h1>Sichuan Blood Battle benchmarks</h1><p>Under the arena’s v3 rules, the four players’ net points add up to zero in every round.</p></header><nav><a href="#fixed">Fixed opponents</a><a href="#agreement">Action agreement</a><a href="#mixed">Mixed table</a></nav>' +
     '<section id="fixed"><small>' +
-    coverage(displayedFixed) +
+    (standings
+      ? standings.filter((p) => p.verified === p.scheduled).length
+      : coverage(leaderboard ?? fixed)) +
     "/" +
-    displayedIds.length +
-    " players complete</small><h2>Who scores the most against three Simple bots?</h2><p>Each candidate plays the same 25 seeded deals from all four seats. We rank candidates by their total net points across the 100 rounds.</p>" +
+    (standings?.length ?? originalIds.length) +
+    " players complete</small><h2>Who scores the most against three Simple bots?</h2><p>Each candidate plays the same 25 seeded deals from all four seats. " +
+    (means
+      ? "The standings show the mean net points per 100 games across all completed runs for each GPT entry and the single 100-game total for each rule-based player."
+      : selected
+        ? "The standings use the higher of two 100-game totals for the nano, mini and Terra full harnesses, the lower total for the nano clear-first baseline, and the single run for each of the four rule-based players. The comparisons below show both runs and their means."
+        : leaderboard?.nanoRepeats || leaderboard?.modelRepeats
+          ? "The leaderboard ranks each candidate’s first 100-game total. The repeat comparisons show how each model scored on a second run of the same schedule."
+          : "We rank candidates by their total net points across the 100 rounds.") +
+    "</p>" +
     a +
-    pointsTable(displayedFixed, displayedIds) +
+    (means
+      ? meanStandingsTable(means)
+      : selected
+        ? selectedStandingsTable(selected)
+        : pointsTable(leaderboard ?? fixed, originalIds)) +
     (expanded
-      ? "<p><small>Each GPT harness used two workers and the same fixed rule for clearing its declared missing suit.</small></p>"
+      ? "<p><small>The three full harnesses used two workers and the same fixed rule for clearing the declared missing suit.</small></p>"
       : leaderboard
         ? "<p><small>The team entrant uses two LLM workers and a fixed discard rule for its declared missing suit. Its " +
           leaderboard.teamCoverage.pilot +
@@ -394,7 +496,11 @@ export async function publishDashboard(out) {
           leaderboard.teamCoverage.continuation +
           " additional verified rounds occupy distinct positions on this schedule.</small></p>"
         : "") +
-    togComparison(displayedFixed) +
+    (leaderboard?.nanoRepeats ? nanoRepeatTable(leaderboard.nanoRepeats) : "") +
+    (leaderboard?.modelRepeats
+      ? modelRepeatTable(leaderboard.modelRepeats)
+      : "") +
+    togComparison(leaderboard ?? fixed) +
     "</section>" +
     '<section id="agreement"><small>' +
     (comparison

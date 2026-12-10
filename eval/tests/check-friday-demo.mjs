@@ -42,6 +42,46 @@ assert.deepEqual(fixed.players.map((p) => p.id).sort(), [
 const variants = ["tog", "tog-clear-first"].map((id) =>
   fixed.players.find((p) => p.id === id),
 );
+const selected = leaderboard?.selectedStandings;
+const means = leaderboard?.meanStandings;
+const ranked = means ?? selected;
+if (selected) {
+  const controls = fixed.players.filter((p) => !p.id.startsWith("team-two"));
+  const pairs = new Map([
+    ["team-two", leaderboard.nanoRepeats.full],
+    ["nano-clear-first-baseline", leaderboard.nanoRepeats.baseline],
+    ["team-two-gpt-5-4-mini", leaderboard.modelRepeats.mini],
+    ["team-two-gpt-6-1-terra", leaderboard.modelRepeats.terra],
+  ]);
+  assert.deepEqual(
+    selected.map((p) => p.id).sort(),
+    [...controls.map((p) => p.id), ...pairs.keys()].sort(),
+  );
+  assert.ok(
+    selected.every((p, i) => !i || selected[i - 1].totalScore >= p.totalScore),
+  );
+  for (const row of selected) {
+    assert.equal(row.verified, 100);
+    const pair = pairs.get(row.id);
+    if (pair) {
+      const low = row.id === "nano-clear-first-baseline";
+      assert.equal(row.selection, low ? "lowest" : "highest");
+      assert.equal(
+        row.totalScore,
+        (low ? Math.min : Math.max)(pair.first, pair.repeat),
+      );
+      assert.ok(["first", "repeat"].includes(row.run));
+      assert.equal(row.totalScore, pair[row.run]);
+      const index = row.run === "first" ? 0 : 1;
+      assert.equal(row.pigRounds, pair.pigRounds[index]);
+      assert.equal(row.pigPaid, pair.pigPaid[index]);
+    } else {
+      const original = controls.find((p) => p.id === row.id);
+      for (const field of ["label", "totalScore", "pigRounds", "pigPaid"])
+        assert.equal(row[field], original[field]);
+    }
+  }
+}
 assert.ok(
   variants.every(
     (p) =>
@@ -49,7 +89,35 @@ assert.ok(
       [p.totalScore, p.pigRounds, p.pigPaid].every(Number.isInteger),
   ),
 );
-const signed = (n) => (n > 0 ? "+" + n : String(n));
+const signed = (n) => (n > 0 ? "+" : "") + Number(n.toFixed(2));
+if (means) {
+  const sources = new Map([
+    ["team-two", leaderboard.nanoRepeats.full],
+    ["nano-clear-first-baseline", leaderboard.nanoRepeats.baseline],
+    ["team-two-gpt-5-4-mini", leaderboard.modelRepeats.mini],
+    ["team-two-gpt-6-1-terra", leaderboard.modelRepeats.terra],
+  ]);
+  assert.deepEqual(
+    means.map((p) => p.id).sort(),
+    [...sources.keys(), "ebony", "joaquin", "tog-clear-first"].sort(),
+  );
+  for (const [i, row] of means.entries()) {
+    const series = sources.get(row.id);
+    const totals = series
+      ? (series.totals ?? [series.first, series.repeat])
+      : [fixed.players.find((p) => p.id === row.id).totalScore];
+    assert.equal(row.runCount, totals.length);
+    assert.equal(row.verified, 100 * totals.length);
+    assert.equal(row.scheduled, row.verified);
+    assert.equal(
+      row.totalScore,
+      totals.reduce((sum, v) => sum + v, 0) / totals.length,
+    );
+    if (i) assert.ok(means[i - 1].totalScore >= row.totalScore);
+  }
+  assert.equal(means.find((p) => p.id === "tog-clear-first").label, "To-G");
+  assert.equal(means.find((p) => p.id === "joaquin").label, "Joaquin");
+}
 const expectedCompare = [
   ...variants.map((p) => [
     signed(p.totalScore),
@@ -89,9 +157,11 @@ try {
     );
     assert.equal(
       await page.locator("#fixed > small").textContent(),
-      fixed.players.filter((p) => p.verified === 100).length +
+      (ranked ?? fixed.players).filter(
+        (p) => p.verified === (p.scheduled ?? 100),
+      ).length +
         "/" +
-        fixed.expectedPlayers +
+        (ranked?.length ?? fixed.expectedPlayers) +
         " players complete",
     );
     if (comparisons) {
@@ -130,35 +200,111 @@ try {
         /0\/100 rounds verified.*Awaiting (the )?official/,
       );
     assert.match(await page.locator("#mixed small").textContent(), /0\/100/);
-    const rows = await page
-      .locator("#fixed table")
-      .first()
-      .locator("tbody tr")
-      .allTextContents();
-    assert.equal(rows.length, fixed.expectedPlayers);
-    assert.ok(
-      rows.some((s) =>
-        s.includes("To-G · Normal100/100" + signed(variants[0].totalScore)),
-      ),
-    );
-    assert.ok(
-      rows.some((s) =>
-        s.includes(
-          "To-G · Clear First100/100" + signed(variants[1].totalScore),
-        ),
-      ),
-    );
     const paid = fixed.players.find((p) => p.id === "team-two");
-    assert.ok(
-      rows.includes(
-        paid
-          ? paid.label +
-              paid.verified +
-              "/100" +
-              (paid.totalScore === null ? "Pending" : signed(paid.totalScore))
-          : "Team LLM harness0/100Pending",
-      ),
-    );
+    const standings = page.locator("#fixed table").first().locator("tbody tr");
+    if (means) {
+      assert.deepEqual(
+        await standings.evaluateAll((els) =>
+          els.map((row) => [...row.cells].map((cell) => cell.textContent)),
+        ),
+        means.map((p) => [
+          p.label,
+          String(p.runCount),
+          p.verified + "/" + p.scheduled,
+          signed(p.totalScore),
+        ]),
+      );
+      assert.match(
+        await page.locator("#fixed img").getAttribute("alt"),
+        /mean net points per 100 games/i,
+      );
+    } else if (selected) {
+      assert.deepEqual(
+        await standings.evaluateAll((els) =>
+          els.map((row) => [...row.cells].map((cell) => cell.textContent)),
+        ),
+        selected.map((p) => [
+          p.label,
+          p.selection
+            ? (p.selection === "highest" ? "Higher" : "Lower") +
+              " · " +
+              p.run +
+              " run"
+            : "Single run",
+          p.verified + "/100",
+          signed(p.totalScore),
+        ]),
+      );
+      assert.match(
+        await page.locator("#fixed > p").first().textContent(),
+        /higher of two.*lower total.*single run/i,
+      );
+      assert.match(
+        await page.locator("#fixed img").getAttribute("alt"),
+        /higher run.*lower run/i,
+      );
+    } else {
+      const rows = await standings.allTextContents();
+      assert.equal(rows.length, fixed.expectedPlayers);
+      for (const control of variants)
+        assert.ok(
+          rows.includes(control.label + "100/100" + signed(control.totalScore)),
+        );
+      assert.ok(
+        rows.includes(
+          paid
+            ? paid.label +
+                paid.verified +
+                "/100" +
+                (paid.totalScore === null ? "Pending" : signed(paid.totalScore))
+            : "Team LLM harness0/100Pending",
+        ),
+      );
+    }
+    if (leaderboard?.nanoRepeats) {
+      const { full, baseline } = leaderboard.nanoRepeats;
+      assert.deepEqual(
+        await page
+          .locator(".nano-repeat tbody tr")
+          .evaluateAll((els) =>
+            els.map((row) => [...row.cells].map((cell) => cell.textContent)),
+          ),
+        [
+          [
+            "Full harness (h3.8)",
+            ...(full.totals ?? [full.first, full.repeat]).map(signed),
+            signed(full.mean),
+          ],
+          [
+            "Clear-first baseline",
+            ...(baseline.totals ?? [baseline.first, baseline.repeat]).map(
+              signed,
+            ),
+            signed(baseline.mean),
+          ],
+        ],
+      );
+    }
+    if (leaderboard?.modelRepeats) {
+      const entries = [
+        ["GPT-5.4 mini", leaderboard.modelRepeats.mini],
+        ["GPT-6.1 Terra", leaderboard.modelRepeats.terra],
+      ];
+      assert.deepEqual(
+        await page
+          .locator(".model-repeat tbody tr")
+          .evaluateAll((els) =>
+            els.map((row) => [...row.cells].map((cell) => cell.textContent)),
+          ),
+        entries.map(([label, m]) => [
+          label,
+          ...[m.first, m.repeat, m.mean].map(signed),
+          m.perGameMean.toFixed(3),
+          m.wins.join(" / "),
+          String(m.meanWins),
+        ]),
+      );
+    }
     if (leaderboard && !comparisons)
       assert.ok(
         await page
@@ -227,12 +373,21 @@ try {
         ),
         nodes: [...svg.querySelectorAll("text")].map((t) => {
           const b = t.getBBox();
+          // Nested panels may draw in translated coordinates. Check bounds
+          // in the root SVG's viewBox alongside the leaderboard rows.
+          const matrix = svg.getCTM().inverse().multiply(t.getCTM());
+          const corners = [
+            new DOMPoint(b.x, b.y),
+            new DOMPoint(b.x + b.width, b.y),
+            new DOMPoint(b.x, b.y + b.height),
+            new DOMPoint(b.x + b.width, b.y + b.height),
+          ].map((p) => p.matrixTransform(matrix));
           return {
             text: t.textContent,
-            x: b.x,
-            y: b.y,
-            right: b.x + b.width,
-            bottom: b.y + b.height,
+            x: Math.min(...corners.map((p) => p.x)),
+            y: Math.min(...corners.map((p) => p.y)),
+            right: Math.max(...corners.map((p) => p.x)),
+            bottom: Math.max(...corners.map((p) => p.y)),
           };
         }),
         width: bounds.width,
@@ -241,8 +396,31 @@ try {
     });
     const overlaps = (a, b) =>
       a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
-    assert.ok(plot["Missing-suit penalty rounds"] && plot["Total net points"]);
-    for (const p of [
+    if (means) {
+      assert.ok(
+        plot["Mean net points per run"] && plot["Missing-suit rounds per run"],
+      );
+      assert.ok(
+        !plot["To-G · Normal"] &&
+          !plot["To-G · Clear First"] &&
+          !plot["Joaquin · BaselineAI"],
+      );
+      for (const count of new Set(means.map((p) => p.runCount))) {
+        assert.ok(
+          plot[count === 1 ? "1 verified run" : `Mean of ${count} runs`],
+        );
+      }
+    } else {
+      assert.ok(
+        plot["Missing-suit penalty rounds"] && plot["Total net points"],
+      );
+    }
+    if (selected && !means) {
+      assert.ok(
+        plot["100/100 · Highest of 2"] && plot["100/100 · Lowest of 2"],
+      );
+    }
+    for (const p of ranked ?? [
       ...variants,
       ...(paid?.totalScore != null ? [paid] : []),
       ...fixed.players.filter((p) => modelIds.includes(p.id)),

@@ -10,9 +10,17 @@ const signed = (n) => (n > 0 ? "+" + n : String(n));
 /** Render signed totals on one linear scale. Incomplete schedules have no comparable total. */
 export function totalChart(result) {
   const rows = result.players;
+  const meanChart = rows.some((row) => Number.isInteger(row.runCount));
+  const hasPenalty = meanChart ? Number.isFinite : Number.isInteger;
+  const displayed = (value) =>
+    meanChart && Number.isFinite(value) ? Number(value.toFixed(2)) : value;
+  const runNote = (row) =>
+    row.runCount === 1 ? "1 verified run" : `Mean of ${row.runCount} runs`;
+  const scoreHeading = meanChart
+    ? "Mean net points per run"
+    : "Total net points";
   const showPigs =
-    result.mode === "fixed" &&
-    rows.some((row) => Number.isInteger(row.pigRounds));
+    result.mode === "fixed" && rows.some((row) => hasPenalty(row.pigRounds));
   const width = showPigs ? 1140 : 1040,
     rowH = 66,
     top = showPigs ? 178 : 156;
@@ -62,9 +70,13 @@ export function totalChart(result) {
   const alt = rows.map((row) => {
     if (row.totalScore == null) return row.label + ": incomplete";
     const pigs = showPigs
-      ? ", " + row.pigRounds + " missing-suit penalty rounds"
+      ? ", " + displayed(row.pigRounds) + " missing-suit penalty rounds"
       : "";
-    return row.label + ": " + signed(row.totalScore) + pigs;
+    const selection = row.selection
+      ? ", " + row.selection + " of two runs, " + row.run + " run"
+      : "";
+    const basis = row.runCount ? ", " + runNote(row) : selection;
+    return row.label + ": " + signed(displayed(row.totalScore)) + basis + pigs;
   });
   const svg = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="' +
@@ -76,9 +88,7 @@ export function totalChart(result) {
       " " +
       (bottom + 62) +
       '" role="img" aria-labelledby="title desc">',
-    '<title id="title">' +
-      escapeXml(title + " · Total net points") +
-      "</title>",
+    '<title id="title">' + escapeXml(title + " · " + scoreHeading) + "</title>",
     '<desc id="desc">' + escapeXml(matchup + ". " + alt.join("; ")) + "</desc>",
     '<rect width="100%" height="100%" rx="16" fill="#f7f6f1"/>',
     '<g font-family="system-ui, sans-serif" fill="#162e38">',
@@ -90,7 +100,7 @@ export function totalChart(result) {
       result.dealCount +
         " deals × 4 seats · " +
         result.roundsPerPlayer +
-        " rounds per entrant · " +
+        (meanChart ? " rounds per run · " : " rounds per entrant · ") +
         completion,
       'font-size="16" fill="#425f69"',
     ),
@@ -105,18 +115,20 @@ export function totalChart(result) {
   ];
   if (showPigs) {
     svg.push(
-      text(left, 142, "Total net points", 'font-size="18" font-weight="600"'),
+      text(left, 142, scoreHeading, 'font-size="18" font-weight="600"'),
       text(
         pigLeft + pigWidth / 2,
         142,
-        "Missing-suit penalty rounds",
+        meanChart
+          ? "Missing-suit rounds per run"
+          : "Missing-suit penalty rounds",
         'text-anchor="middle" font-size="18" font-weight="600"',
       ),
       text(pigLeft, top - 11, "0", 'text-anchor="middle" font-size="15"'),
       text(
         pigLeft + pigWidth,
         top - 11,
-        String(pigScale),
+        String(displayed(pigScale)),
         'text-anchor="middle" font-size="15"',
       ),
     );
@@ -130,7 +142,16 @@ export function totalChart(result) {
       text(
         39,
         y + 41,
-        row.verified + "/" + row.scheduled + " verified",
+        row.runCount
+          ? runNote(row)
+          : row.verified +
+              "/" +
+              row.scheduled +
+              (row.selection
+                ? row.selection === "highest"
+                  ? " · Highest of 2"
+                  : " · Lowest of 2"
+                : " verified"),
         'font-size="14" fill="#49636a"',
       ),
     );
@@ -160,13 +181,13 @@ export function totalChart(result) {
       text(
         end + (row.totalScore < 0 ? -7 : 7),
         y + 23,
-        signed(row.totalScore),
+        signed(displayed(row.totalScore)),
         'text-anchor="' +
           (row.totalScore < 0 ? "end" : "start") +
           '" font-size="20" font-weight="700"',
       ),
     );
-    if (showPigs && Number.isInteger(row.pigRounds)) {
+    if (showPigs && hasPenalty(row.pigRounds)) {
       const length = (pigWidth * row.pigRounds) / pigScale;
       svg.push(
         '<rect x="' +
@@ -186,7 +207,7 @@ export function totalChart(result) {
         text(
           pigLeft + pigWidth + 10,
           y + 23,
-          String(row.pigRounds),
+          String(displayed(row.pigRounds)),
           'font-size="20" font-weight="700"',
         ),
       );
@@ -196,7 +217,7 @@ export function totalChart(result) {
     text(
       39,
       bottom + 36,
-      "Total net points summed across verified rounds",
+      result.footer ?? "Total net points summed across verified rounds",
       'font-size="16" fill="#405d63"',
     ),
     "</g></svg>",

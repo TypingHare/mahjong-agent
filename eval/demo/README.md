@@ -2,22 +2,84 @@
 
 <!-- fixed-results:start -->
 
-![Total net points and missing-suit penalty rounds](fixed/leaderboard.svg)
+![Mean net points per 100 rounds and individual GPT run totals](figures/fixed-opponent-leaderboard-and-reruns.png)
 
-Each candidate played the same 25 deals from all four seats against three Simple bots. The verified 100-game totals are **Ebony** +447, **Joaquin · BaselineAI** +410, **GPT-6.1 Terra** +386, **To-G · Clear First** +354, **GPT-5.4 mini** +273, **GPT-5.4 nano** +205, **To-G · Normal** -423. The team used two LLM workers and a fixed rule for clearing the declared missing suit.
+Each candidate played the same 25 deals from all four seats against three Simple
+bots. Each GPT score is the mean of its completed 100-round runs. Each rule bot
+played one run. The scores per 100 rounds are **Ebony** +447, **Joaquin** +410,
+**GPT-6.1 Terra** +374, **To-G** +354, **GPT-5.4 mini** +290, **GPT-5.4 nano
+baseline** +233.67, **GPT-5.4 nano · h3.8** +215.67. The team used two LLM
+workers and a fixed rule for clearing the declared missing suit.
 
-[Score table](fixed/leaderboard.md) · [Download SVG](fixed/leaderboard.svg) · [Download high-resolution PNG](fixed/leaderboard.png) · [Scores, game IDs and archive digests for all 700 rounds](fixed/leaderboard.json)
+Across 3 matched 100-game runs, the full nano harness averaged +215.67 points
+and the clear-first baseline averaged +233.67. The average absolute change for
+the same deal and seat was 3.51 points for the harness and 5.43 for the
+baseline.
+
+The two 100-game totals averaged +290 for GPT-5.4 mini and +374 for GPT-6.1
+Terra. The score table includes both totals and the number of winning hands in
+each run.
+
+[Score table](fixed/leaderboard.md) · [Download SVG](fixed/leaderboard.svg) ·
+[Download high-resolution PNG](fixed/leaderboard.png) ·
+[Original scores, game IDs and archive digests for 700 rounds](fixed/leaderboard.json)
 
 <!-- fixed-results:end -->
 
-Download [the offline dashboard](index.html) and open it in a browser. Its
-charts are embedded in the HTML. GitHub can display the reports and SVG charts
-directly.
+## Matched 3-run nano comparison
 
-Ebony replayed all 300 harness games from the seat's visible information.
-The [decision comparison](agreement/models.md) gives exact matches and
-denominators for each model, including separate results for LLM decisions,
-the fixed clear-first rule and each game phase. [Agreement chart](agreement/models.svg)
+![GPT-5.4 nano across three matched 100-hand runs](figures/matched-100-rounds-three-runs.png)
+
+Each policy played 300 hands (three matched 100-hand runs on the same 25 deals
+from all four seats) against three Simple bots. The full harness (`h3.8`, which
+uses nano for ordinary decisions and mini when a win can be declared) averaged
+**+215.7 net points** and **58.3 wins** per 100 hands, while the clear-first
+baseline (nano throughout) averaged **+233.7 net points** and **42.3 wins** per
+100 hands.
+
+## Action agreement with Ebony
+
+![Exact action agreement with Ebony](agreement/models.png)
+
+Ebony replayed all 300 harness games from the seat's visible information. The
+[decision comparison](agreement/models.md) gives exact matches and denominators
+for each model, including separate results for LLM decisions, the fixed
+clear-first rule and each game phase. [Download SVG](agreement/models.svg) ·
+[Per-decision JSON](agreement/models.json)
+
+## Four-player mixed table (100 matched rounds)
+
+![Four-player table cumulative net points over 100 rounds](figures/mixed-table-cumulative-net-points.png)
+
+Across 25 random opening deals rotated across all four seats (100 rounds),
+**Ebony** finished at **+133**, **Joaquin** at **+70**, **To-G Clear First** at
+**+7**, and **GPT-5.4 nano · h3.8** at **-210**.
+
+![Full harness vs. baseline at a four-player table](figures/mixed-table-harness-vs-baseline.png)
+
+On the same 100 matched four-player rounds, the full `h3.8` harness won **52
+hands** (vs. **39** for the clear-first baseline) and finished 29 points lower
+(**-210** vs. **-181**), reflecting higher kong and win payments against strong
+rule-based opponents.
+
+## Adaptive difficulty evaluation
+
+![How quickly do Mahjong opponents adapt to a player?](figures/adaptive-difficulty-evaluation.png)
+
+Across 30 tables × 250 hands per group (15,000 hands total using L1 rule-based
+bots, no LLM calls, seed 2026), three opponents adjusted their tier from the
+player's rolling 10-hand average rank while the simulated player switched tiers
+every 50 hands. All **120 / 120** tier changes were tracked within 50 hands with
+a **median of 8 hands** to match, keeping the player's mean rank in the final 30
+hands of each phase at **2.37–2.55** (target range **2.3–2.7** around the evenly
+matched 2.5 benchmark).
+
+## Offline dashboard and reference examples
+
+Download [the offline dashboard](index.html) and open it in a browser to inspect
+the fixed-opponent standings, Ebony action agreement and QA methodology examples
+with embedded vector charts. The 100-round mixed-table and adaptive-difficulty
+figures above are published as high-resolution PNGs in [`figures/`](figures/).
 
 | Experiment                 |     Published games | Results                                                                                                                                                                                                              |
 | -------------------------- | ------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
