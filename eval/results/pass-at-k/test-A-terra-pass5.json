@@ -1,0 +1,1490 @@
+{
+  "kind": "pass3",
+  "created": "2026-12-10 13:57:17",
+  "split": "test",
+  "config": "A",
+  "model": "gpt-6.1-terra",
+  "lead_model": "gpt-6.1-terra",
+  "seed": 20261210,
+  "repeats": 5,
+  "limit_seconds": 15.0,
+  "cost": {
+    "usd": 0.118,
+    "calls": 219,
+    "input_tokens": 218122,
+    "output_tokens": 10279,
+    "budget_usd": 1.0,
+    "stopped_by_budget": false,
+    "llm_turned_off": ""
+  },
+  "summary": {
+    "cases": 20,
+    "repeats": 5,
+    "trials": 100,
+    "passed_cases": 19,
+    "pass_rate": 0.95,
+    "pass_pow_k": 0.95,
+    "pass_at_1": 0.99,
+    "pass_at_k": 1.0,
+    "quality_pass_at_1": 0.8099999999999999,
+    "quality_pass_at_k": 0.9,
+    "trial_pass_rate": 0.99,
+    "failures": {
+      "backup": 1
+    },
+    "sources": {
+      "llm": 99,
+      "backup": 1
+    },
+    "illegal": 0,
+    "same_action_cases": 16,
+    "situations": {
+      "exchange": 4,
+      "missing": 1,
+      "claim.discard": 5,
+      "discard": 9,
+      "discard.afterPung": 1
+    },
+    "h_ac18": true,
+    "latency": {
+      "decisions": 100,
+      "median_ms": 4151.5,
+      "p95_ms": 9513.5,
+      "max_ms": 12592.0,
+      "within_10s": 0.96,
+      "h_ac19": true
+    }
+  },
+  "cases": [
+    {
+      "hand": 0,
+      "seat": 0,
+      "step": 0,
+      "situation": "exchange",
+      "candidates": 9,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6067.6,
+          "action": {
+            "action": "exchange",
+            "tiles": [1, 2, 7]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5253.1,
+          "action": {
+            "action": "exchange",
+            "tiles": [1, 5, 7]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2283.9,
+          "action": {
+            "action": "exchange",
+            "tiles": [1, 2, 5]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2687.4,
+          "action": {
+            "action": "exchange",
+            "tiles": [1, 5, 7]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2220.9,
+          "action": {
+            "action": "exchange",
+            "tiles": [1, 5, 7]
+          },
+          "matched_reference": false,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "exchange",
+        "tiles": [1, 2, 5]
+      }
+    },
+    {
+      "hand": 0,
+      "seat": 0,
+      "step": 1,
+      "situation": "missing",
+      "candidates": 3,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2010.9,
+          "action": {
+            "action": "missing",
+            "missing": 0
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2585.2,
+          "action": {
+            "action": "missing",
+            "missing": 0
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2341.8,
+          "action": {
+            "action": "missing",
+            "missing": 0
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2306.4,
+          "action": {
+            "action": "missing",
+            "missing": 0
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2238.4,
+          "action": {
+            "action": "missing",
+            "missing": 0
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "missing",
+        "missing": 0
+      }
+    },
+    {
+      "hand": 0,
+      "seat": 0,
+      "step": 18,
+      "situation": "claim.discard",
+      "candidates": 2,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5447.4,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5199.9,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5006.9,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4854.1,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5480.0,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "pung"
+      }
+    },
+    {
+      "hand": 0,
+      "seat": 0,
+      "step": 28,
+      "situation": "discard",
+      "candidates": 9,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8505.7,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5973.0,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5535.4,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6035.8,
+          "action": {
+            "action": "discard",
+            "tile": 18
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 7712.5,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": false,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 18
+      }
+    },
+    {
+      "hand": 2,
+      "seat": 2,
+      "step": 22,
+      "situation": "discard",
+      "candidates": 11,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5367.8,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3579.5,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3176.0,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8048.1,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2845.4,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 26
+      }
+    },
+    {
+      "hand": 2,
+      "seat": 2,
+      "step": 27,
+      "situation": "discard",
+      "candidates": 10,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4291.7,
+          "action": {
+            "action": "discard",
+            "tile": 20
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3268.6,
+          "action": {
+            "action": "discard",
+            "tile": 20
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3371.1,
+          "action": {
+            "action": "discard",
+            "tile": 20
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3685.4,
+          "action": {
+            "action": "discard",
+            "tile": 20
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3327.5,
+          "action": {
+            "action": "discard",
+            "tile": 20
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 20
+      }
+    },
+    {
+      "hand": 2,
+      "seat": 2,
+      "step": 34,
+      "situation": "claim.discard",
+      "candidates": 2,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4383.5,
+          "action": {
+            "action": "pass"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2747.6,
+          "action": {
+            "action": "pass"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1825.0,
+          "action": {
+            "action": "pass"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2400.7,
+          "action": {
+            "action": "pass"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2421.9,
+          "action": {
+            "action": "pass"
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "pass"
+      }
+    },
+    {
+      "hand": 2,
+      "seat": 2,
+      "step": 45,
+      "situation": "discard",
+      "candidates": 10,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5161.2,
+          "action": {
+            "action": "discard",
+            "tile": 9
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3787.4,
+          "action": {
+            "action": "discard",
+            "tile": 9
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3338.4,
+          "action": {
+            "action": "discard",
+            "tile": 9
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4151.5,
+          "action": {
+            "action": "discard",
+            "tile": 9
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6115.7,
+          "action": {
+            "action": "discard",
+            "tile": 9
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 9
+      }
+    },
+    {
+      "hand": 3,
+      "seat": 3,
+      "step": 0,
+      "situation": "exchange",
+      "candidates": 7,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2892.4,
+          "action": {
+            "action": "exchange",
+            "tiles": [0, 4, 8]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 9513.5,
+          "action": {
+            "action": "exchange",
+            "tiles": [0, 4, 8]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3071.6,
+          "action": {
+            "action": "exchange",
+            "tiles": [0, 4, 8]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6830.8,
+          "action": {
+            "action": "exchange",
+            "tiles": [0, 4, 8]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 10566.3,
+          "action": {
+            "action": "exchange",
+            "tiles": [0, 4, 8]
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "exchange",
+        "tiles": [0, 4, 8]
+      }
+    },
+    {
+      "hand": 3,
+      "seat": 3,
+      "step": 42,
+      "situation": "discard",
+      "candidates": 12,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3733.7,
+          "action": {
+            "action": "discard",
+            "tile": 22
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8056.4,
+          "action": {
+            "action": "discard",
+            "tile": 22
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 7189.0,
+          "action": {
+            "action": "discard",
+            "tile": 22
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5523.6,
+          "action": {
+            "action": "discard",
+            "tile": 22
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6150.0,
+          "action": {
+            "action": "discard",
+            "tile": 22
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 22
+      }
+    },
+    {
+      "hand": 3,
+      "seat": 3,
+      "step": 46,
+      "situation": "discard",
+      "candidates": 12,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4708.5,
+          "action": {
+            "action": "discard",
+            "tile": 19
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4289.0,
+          "action": {
+            "action": "discard",
+            "tile": 19
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4636.9,
+          "action": {
+            "action": "discard",
+            "tile": 19
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4198.3,
+          "action": {
+            "action": "discard",
+            "tile": 19
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5110.0,
+          "action": {
+            "action": "discard",
+            "tile": 19
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 19
+      }
+    },
+    {
+      "hand": 3,
+      "seat": 3,
+      "step": 54,
+      "situation": "claim.discard",
+      "candidates": 2,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1775.2,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1394.8,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5574.4,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2277.7,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": false,
+          "failure": "backup",
+          "source": "backup",
+          "ms": 8015.3,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": false,
+          "error": "DeciderError: no agent gave a valid answer (win: no answer within 8.0 s)"
+        }
+      ],
+      "reference_action": {
+        "action": "win"
+      }
+    },
+    {
+      "hand": 4,
+      "seat": 0,
+      "step": 2,
+      "situation": "discard",
+      "candidates": 10,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3722.6,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3675.2,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3097.6,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3712.4,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3934.0,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 26
+      }
+    },
+    {
+      "hand": 5,
+      "seat": 1,
+      "step": 0,
+      "situation": "exchange",
+      "candidates": 6,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 9312.8,
+          "action": {
+            "action": "exchange",
+            "tiles": [2, 3, 5]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 11258.7,
+          "action": {
+            "action": "exchange",
+            "tiles": [2, 3, 5]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 7988.5,
+          "action": {
+            "action": "exchange",
+            "tiles": [2, 3, 5]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 12592.0,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 12, 13]
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5631.6,
+          "action": {
+            "action": "exchange",
+            "tiles": [2, 3, 5]
+          },
+          "matched_reference": false,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "exchange",
+        "tiles": [2, 3, 4]
+      }
+    },
+    {
+      "hand": 5,
+      "seat": 1,
+      "step": 28,
+      "situation": "claim.discard",
+      "candidates": 2,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 4999.6,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3908.7,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6799.1,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8760.0,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 9310.0,
+          "action": {
+            "action": "pung"
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "pung"
+      }
+    },
+    {
+      "hand": 5,
+      "seat": 1,
+      "step": 29,
+      "situation": "discard.afterPung",
+      "candidates": 10,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2361.6,
+          "action": {
+            "action": "discard",
+            "tile": 15
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2151.3,
+          "action": {
+            "action": "discard",
+            "tile": 15
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2257.2,
+          "action": {
+            "action": "discard",
+            "tile": 15
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1824.8,
+          "action": {
+            "action": "discard",
+            "tile": 15
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1661.9,
+          "action": {
+            "action": "discard",
+            "tile": 15
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 15
+      }
+    },
+    {
+      "hand": 5,
+      "seat": 1,
+      "step": 32,
+      "situation": "discard",
+      "candidates": 9,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1924.6,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1735.3,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2182.1,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2044.8,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2293.9,
+          "action": {
+            "action": "discard",
+            "tile": 26
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 26
+      }
+    },
+    {
+      "hand": 5,
+      "seat": 1,
+      "step": 34,
+      "situation": "claim.discard",
+      "candidates": 3,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1671.3,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1611.5,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 1594.5,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 2753.1,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3477.5,
+          "action": {
+            "action": "win"
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "win"
+      }
+    },
+    {
+      "hand": 6,
+      "seat": 2,
+      "step": 33,
+      "situation": "discard",
+      "candidates": 11,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8047.1,
+          "action": {
+            "action": "discard",
+            "tile": 23
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 8270.0,
+          "action": {
+            "action": "discard",
+            "tile": 0
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 7734.6,
+          "action": {
+            "action": "discard",
+            "tile": 23
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 5698.5,
+          "action": {
+            "action": "discard",
+            "tile": 23
+          },
+          "matched_reference": false,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6176.6,
+          "action": {
+            "action": "discard",
+            "tile": 23
+          },
+          "matched_reference": false,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "discard",
+        "tile": 26
+      }
+    },
+    {
+      "hand": 7,
+      "seat": 3,
+      "step": 0,
+      "situation": "exchange",
+      "candidates": 4,
+      "trials": [
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 7561.9,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 14, 15]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 9828.2,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 14, 15]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 12577.5,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 14, 15]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 6363.2,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 14, 15]
+          },
+          "matched_reference": true,
+          "error": ""
+        },
+        {
+          "passed": true,
+          "failure": "",
+          "source": "llm",
+          "ms": 3995.0,
+          "action": {
+            "action": "exchange",
+            "tiles": [9, 14, 15]
+          },
+          "matched_reference": true,
+          "error": ""
+        }
+      ],
+      "reference_action": {
+        "action": "exchange",
+        "tiles": [9, 14, 15]
+      }
+    }
+  ]
+}

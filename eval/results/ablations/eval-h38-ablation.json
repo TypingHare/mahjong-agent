@@ -1,0 +1,1888 @@
+{
+  "kind": "match",
+  "created": "2026-12-10 13:10:32",
+  "split": "eval",
+  "seed": 101,
+  "model": "gpt-5.4-nano",
+  "lead_model": "gpt-5.4-nano",
+  "groups": 5,
+  "opponent": "L1",
+  "control": "B",
+  "cost": {
+    "A": {
+      "usd": 0.6781,
+      "calls": 493,
+      "input_tokens": 561457,
+      "output_tokens": 203868,
+      "budget_usd": 0.7,
+      "stopped_by_budget": false,
+      "llm_turned_off": "2 decisions in a row failed: DeciderError: no agent gave a valid answer (claim: the budget of this batch is used up; defense: the budget of this batch is used up)"
+    },
+    "B": {
+      "usd": 0.6,
+      "calls": 462,
+      "input_tokens": 536559,
+      "output_tokens": 212760,
+      "budget_usd": 0.7,
+      "stopped_by_budget": false,
+      "llm_turned_off": ""
+    },
+    "A-lead": {
+      "usd": 0.3247,
+      "calls": 300,
+      "input_tokens": 278100,
+      "output_tokens": 110066,
+      "budget_usd": 0.7,
+      "stopped_by_budget": false,
+      "llm_turned_off": "2 decisions in a row failed: DeciderError: no agent gave a valid answer (exchange: API call failed: APIConnectionError Connection error.)"
+    },
+    "A-defense": {
+      "usd": 0.1423,
+      "calls": 145,
+      "input_tokens": 116321,
+      "output_tokens": 47272,
+      "budget_usd": 0.7,
+      "stopped_by_budget": false,
+      "llm_turned_off": "2 decisions in a row failed: DeciderError: no agent gave a valid answer (attack: no answer within 8.0 s)"
+    }
+  },
+  "summaries": {
+    "A": {
+      "games": 19,
+      "unfinished": 0,
+      "groups": 4,
+      "mean": -2.1875,
+      "interval": 4.061142421243683,
+      "win_rate": 0.5263157894736842,
+      "opponent_mean": 0.7291666666666666,
+      "opponent_win_rate": 0.7719298245614035,
+      "deal_ins": 0.42105263157894735,
+      "deal_in_points": 1.2105263157894737,
+      "sources": {
+        "llm": 156,
+        "gate": 83,
+        "backup": 39
+      },
+      "backup": 39,
+      "server": 0,
+      "rejected": 0,
+      "ends": {
+        "threeWins": 17,
+        "wall": 2
+      },
+      "redeals": 0,
+      "mixed_wall_groups": 0,
+      "latency": {
+        "decisions": 195,
+        "median_ms": 3281.4,
+        "p95_ms": 10182.4,
+        "max_ms": 12772.0,
+        "within_10s": 0.9435897435897436,
+        "h_ac19": false
+      }
+    },
+    "B": {
+      "games": 20,
+      "unfinished": 0,
+      "groups": 5,
+      "mean": -1.9,
+      "interval": 1.7363874452437162,
+      "win_rate": 0.55,
+      "opponent_mean": 0.6333333333333333,
+      "opponent_win_rate": 0.8166666666666667,
+      "deal_ins": 0.6,
+      "deal_in_points": 1.05,
+      "sources": {
+        "llm": 210,
+        "gate": 91,
+        "backup": 1
+      },
+      "backup": 1,
+      "server": 0,
+      "rejected": 0,
+      "ends": {
+        "threeWins": 20
+      },
+      "redeals": 0,
+      "mixed_wall_groups": 0,
+      "latency": {
+        "decisions": 211,
+        "median_ms": 3363.6,
+        "p95_ms": 6257.8,
+        "max_ms": 8052.0,
+        "within_10s": 1.0,
+        "h_ac19": true
+      }
+    },
+    "A-lead": {
+      "games": 16,
+      "unfinished": 0,
+      "groups": 4,
+      "mean": 0.0625,
+      "interval": 1.5014733233144704,
+      "win_rate": 0.6875,
+      "opponent_mean": -0.020833333333333332,
+      "opponent_win_rate": 0.7708333333333334,
+      "deal_ins": 0.5625,
+      "deal_in_points": 0.625,
+      "sources": {
+        "llm": 102,
+        "gate": 57,
+        "backup": 72
+      },
+      "backup": 72,
+      "server": 0,
+      "rejected": 0,
+      "ends": {
+        "threeWins": 16
+      },
+      "redeals": 0,
+      "mixed_wall_groups": 0,
+      "latency": {
+        "decisions": 174,
+        "median_ms": 2486.5,
+        "p95_ms": 8032.8,
+        "max_ms": 13011.8,
+        "within_10s": 0.9770114942528736,
+        "h_ac19": true
+      }
+    },
+    "A-defense": {
+      "games": 14,
+      "unfinished": 0,
+      "groups": 3,
+      "mean": 0.25,
+      "interval": 1.8632536562422195,
+      "win_rate": 0.7857142857142857,
+      "opponent_mean": -0.08333333333333333,
+      "opponent_win_rate": 0.7380952380952381,
+      "deal_ins": 0.42857142857142855,
+      "deal_in_points": 0.42857142857142855,
+      "sources": {
+        "backup": 94,
+        "gate": 48,
+        "llm": 58
+      },
+      "backup": 94,
+      "server": 0,
+      "rejected": 0,
+      "ends": {
+        "threeWins": 14
+      },
+      "redeals": 0,
+      "mixed_wall_groups": 0,
+      "latency": {
+        "decisions": 152,
+        "median_ms": 13.6,
+        "p95_ms": 8038.9,
+        "max_ms": 13082.3,
+        "within_10s": 0.9736842105263158,
+        "h_ac19": true
+      }
+    }
+  },
+  "comparisons": {
+    "A": {
+      "groups": 4,
+      "difference": -0.3125,
+      "interval": 2.211599688526761,
+      "verdict": "not shown"
+    },
+    "A-lead": {
+      "groups": 4,
+      "difference": 1.9375,
+      "interval": 2.088976537436056,
+      "verdict": "not shown"
+    },
+    "A-defense": {
+      "groups": 3,
+      "difference": 1.4166666666666667,
+      "interval": 4.1353847370723695,
+      "verdict": "not shown"
+    }
+  },
+  "games": {
+    "A": [
+      {
+        "config": "A",
+        "group": 0,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -3,
+        "table": [-3, 1, 0, 2],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 4
+        },
+        "decision_ms": [
+          8250.2, 2886.2, 2057.8, 3429.5, 1608.8, 6308.8, 8718.2, 8416.4,
+          7444.2, 2172.7
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 0,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [0, 1, -2, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 1
+        },
+        "decision_ms": [4219.6, 3651.6, 3355.0, 2574.5],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 0,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [-1, 1, 1, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 2,
+          "backup": 1
+        },
+        "decision_ms": [
+          7784.9, 3847.6, 5327.7, 2197.2, 5888.5, 9706.8, 8297.5, 10886.0,
+          2473.4, 5006.4
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 0,
+        "seat": 3,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 2,
+        "table": [1, 1, -4, 2],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 3
+        },
+        "decision_ms": [
+          6233.0, 2786.8, 10671.9, 4053.3, 2195.0, 4928.8, 2793.8, 1846.7
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 1,
+        "seat": 0,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 4,
+        "table": [4, 1, -6, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 16,
+          "gate": 5
+        },
+        "decision_ms": [
+          5421.2, 2352.3, 1293.6, 1754.0, 2420.3, 1993.5, 1432.3, 6926.0,
+          12232.3, 1872.4, 5528.2, 12772.0, 5548.2, 3984.5, 3294.5, 2810.3
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 1,
+        "seat": 1,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 1,
+        "table": [-1, 1, 0, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 1
+        },
+        "decision_ms": [
+          4219.9, 4626.3, 2525.1, 3199.4, 3775.5, 2604.9, 4286.8, 2681.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 1,
+        "seat": 2,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -5,
+        "table": [3, 1, -5, 1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 2,
+        "deal_in_points": 5,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 10
+        },
+        "decision_ms": [
+          3568.2, 4471.5, 7740.4, 2313.3, 3148.5, 3098.1, 3075.6, 10182.4,
+          1851.9, 4852.2
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 1,
+        "seat": 3,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -5,
+        "table": [2, 1, 2, -5],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 4,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 11,
+          "gate": 6
+        },
+        "decision_ms": [
+          6116.5, 3281.4, 4230.0, 10063.7, 8079.3, 11475.6, 2177.7, 3244.3,
+          4110.6, 2826.6, 2584.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 2,
+        "seat": 0,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -4,
+        "table": [-4, 0, 0, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 4
+        },
+        "decision_ms": [
+          4132.1, 2299.5, 8867.0, 10219.7, 10302.1, 9368.5, 1522.3, 8136.6
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 2,
+        "seat": 1,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -1,
+        "table": [-2, -1, -1, 4],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8
+        },
+        "decision_ms": [
+          4573.0, 2518.3, 7745.2, 7451.8, 11070.8, 3021.2, 2104.5, 4722.4
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 2,
+        "seat": 2,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -1,
+        "table": [-2, -1, -1, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 7,
+          "gate": 4
+        },
+        "decision_ms": [4292.3, 3478.2, 5196.0, 3982.0, 2780.9, 3277.7, 2563.2],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 2,
+        "seat": 3,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -2,
+        "table": [0, -1, 3, -2],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 7,
+          "gate": 3
+        },
+        "decision_ms": [4878.3, 2607.8, 5313.3, 8029.1, 2567.7, 3403.2, 8912.4],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 3,
+        "seat": 0,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -7,
+        "table": [-7, 6, 1, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 8,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 11,
+          "gate": 4
+        },
+        "decision_ms": [
+          3892.6, 3196.5, 1456.0, 10784.4, 5935.8, 3956.3, 4632.4, 3174.6,
+          8222.7, 4011.4, 2907.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 3,
+        "seat": 1,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -5,
+        "table": [0, -5, 12, -7],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 13,
+          "gate": 5,
+          "backup": 3
+        },
+        "decision_ms": [
+          5244.6, 3075.6, 8302.3, 5771.1, 5670.1, 9656.0, 2324.1, 5304.7,
+          3814.0, 3728.5, 2233.0, 3742.4, 4641.6, 17.2, 1.1, 3.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 3,
+        "seat": 2,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -5,
+        "table": [8, 0, -5, -3],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 12,
+          "gate": 8,
+          "backup": 4
+        },
+        "decision_ms": [
+          3860.4, 3493.4, 2137.6, 3461.4, 1648.2, 2997.4, 6001.5, 7972.0,
+          3858.7, 7501.0, 7757.4, 9899.4, 0.0, 3.2, 3.5, 3.7
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 3,
+        "seat": 3,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -6,
+        "table": [1, 5, 0, -6],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 4,
+          "backup": 4
+        },
+        "decision_ms": [
+          7146.4, 2974.0, 1999.2, 2008.3, 5508.6, 2693.0, 4649.5, 3827.0, 29.8,
+          27.7, 6.8, 6.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 4,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": 0,
+        "table": [0, 1, -4, 3],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 6,
+          "backup": 8
+        },
+        "decision_ms": [
+          4934.9, 2935.6, 1634.9, 4435.6, 15.9, 0.8, 0.0, 3.2, 3.2, 0.0, 2.9,
+          0.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 4,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": -8,
+        "table": [0, -8, 0, 8],
+        "won": false,
+        "opponent_wins": 1,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "wall",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 11,
+          "llm": 1,
+          "gate": 7
+        },
+        "decision_ms": [
+          2.9, 3073.7, 0.1, 3.3, 3.2, 3.4, 3.6, 3.9, 0.1, 2.4, 2.3, 2.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A",
+        "group": 4,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": 1,
+        "table": [-1, -3, 1, 3],
+        "won": true,
+        "opponent_wins": 1,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "wall",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 8,
+          "llm": 1,
+          "gate": 6
+        },
+        "decision_ms": [3.1, 3958.9, 6.9, 8.0, 6.8, 6.6, 6.4, 7.0, 0.0],
+        "error": ""
+      }
+    ],
+    "B": [
+      {
+        "config": "B",
+        "group": 0,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -2,
+        "table": [-2, 1, 0, 1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 12,
+          "gate": 7
+        },
+        "decision_ms": [
+          5692.0, 3293.8, 4313.9, 2847.5, 3932.6, 3699.2, 3565.6, 3286.1,
+          3526.4, 3204.5, 2835.4, 2688.3
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 0,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [0, 1, -2, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 1
+        },
+        "decision_ms": [6213.7, 1726.7, 4364.3, 1972.5],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 0,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 2,
+        "table": [-1, 1, 2, -2],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 2
+        },
+        "decision_ms": [
+          3409.7, 3066.0, 4870.5, 3410.4, 2209.1, 3338.1, 2203.8, 2872.6,
+          2585.9, 2320.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 0,
+        "seat": 3,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -3,
+        "table": [0, 1, 2, -3],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 2,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 16,
+          "gate": 5
+        },
+        "decision_ms": [
+          4690.8, 3473.3, 4635.1, 3392.1, 2284.6, 4350.0, 3890.7, 4551.6,
+          3486.2, 2877.5, 4970.7, 3056.1, 4591.8, 7590.2, 3298.8, 3430.4
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 1,
+        "seat": 0,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -3,
+        "table": [-3, 1, 2, 0],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 18,
+          "gate": 4
+        },
+        "decision_ms": [
+          3406.5, 2121.8, 2074.0, 2220.9, 4773.4, 1525.7, 1359.6, 4241.7,
+          2429.2, 1229.3, 3096.6, 3175.9, 2222.0, 3632.0, 3116.0, 1306.4,
+          3616.3, 4938.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 1,
+        "seat": 1,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 3,
+        "table": [-2, 3, 0, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 1
+        },
+        "decision_ms": [
+          2780.4, 2131.0, 3690.5, 3477.4, 5682.4, 4035.8, 2895.0, 4093.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 1,
+        "seat": 2,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -6,
+        "table": [7, 3, -6, -4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 11,
+          "gate": 10
+        },
+        "decision_ms": [
+          3487.5, 2889.0, 5392.1, 3680.7, 4429.8, 5116.9, 5598.8, 4757.2,
+          2616.3, 3599.5, 4955.2
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 1,
+        "seat": 3,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -3,
+        "table": [4, 1, -2, -3],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 4,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 9
+        },
+        "decision_ms": [
+          5137.4, 3209.0, 5615.8, 3590.0, 3348.7, 2566.9, 4812.2, 3560.3, 3009.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 2,
+        "seat": 0,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -4,
+        "table": [-4, 0, 0, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 4,
+          "backup": 1
+        },
+        "decision_ms": [
+          2136.3, 2589.2, 3466.9, 8052.0, 2759.9, 1638.2, 2767.4, 2134.2, 2619.2
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 2,
+        "seat": 1,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 1,
+        "table": [0, 1, 1, -2],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8
+        },
+        "decision_ms": [
+          3245.7, 1952.3, 3682.8, 4620.3, 3365.2, 5464.1, 4335.5, 2023.7
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 2,
+        "seat": 2,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -1,
+        "table": [-2, -1, -1, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 7,
+          "gate": 4
+        },
+        "decision_ms": [6323.3, 1972.7, 3174.3, 3744.8, 2940.8, 2247.9, 4455.1],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 2,
+        "seat": 3,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 1,
+        "table": [-5, 0, 4, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 17,
+          "gate": 7
+        },
+        "decision_ms": [
+          3598.3, 2682.1, 5810.4, 2097.3, 2779.2, 3503.8, 3267.3, 2627.8,
+          3740.3, 2293.0, 4504.5, 2937.1, 6086.9, 3518.5, 2641.6, 3561.5, 3758.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 3,
+        "seat": 0,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -4,
+        "table": [-4, 6, 0, -2],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 7
+        },
+        "decision_ms": [
+          3021.3, 2594.8, 1534.5, 2969.4, 2203.9, 2936.3, 4148.9, 3648.6
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 3,
+        "seat": 1,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -5,
+        "table": [3, -5, 3, -1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 22,
+          "gate": 7
+        },
+        "decision_ms": [
+          4194.9, 3727.7, 2068.1, 3958.8, 4872.9, 5894.3, 2969.0, 1289.1,
+          2886.9, 4434.5, 6086.3, 7082.3, 1133.4, 4413.8, 1279.0, 3926.3,
+          1434.2, 2670.9, 4036.2, 6257.8, 6023.7, 2845.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 3,
+        "seat": 2,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -1,
+        "table": [1, 2, -1, -2],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 11,
+          "gate": 2
+        },
+        "decision_ms": [
+          3232.4, 2952.7, 6553.1, 1778.4, 5129.7, 2436.5, 5080.5, 4140.7,
+          2406.5, 3897.6, 3078.1
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 3,
+        "seat": 3,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -6,
+        "table": [1, 5, 0, -6],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 12,
+          "gate": 4
+        },
+        "decision_ms": [
+          6503.4, 1870.2, 2816.3, 3567.4, 2863.7, 2887.1, 3059.6, 3191.9,
+          5272.7, 3376.1, 3331.8, 4454.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 4,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": 0,
+        "table": [0, 1, -4, 3],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 13,
+          "gate": 6
+        },
+        "decision_ms": [
+          3446.0, 4338.9, 1651.0, 7317.6, 6174.9, 2175.2, 1384.8, 2648.3,
+          5311.1, 2200.8, 6025.1, 2535.0, 2982.7
+        ],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 4,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": 1,
+        "table": [-3, 1, 2, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 7,
+          "gate": 2
+        },
+        "decision_ms": [6481.3, 3143.7, 3652.1, 1921.8, 1872.4, 2587.9, 3380.7],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 4,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": -8,
+        "table": [-1, 10, -8, -1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 2,
+        "deal_in_points": 6,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 8
+        },
+        "decision_ms": [3267.4, 6038.8, 1804.3, 3304.7],
+        "error": ""
+      },
+      {
+        "config": "B",
+        "group": 4,
+        "seat": 3,
+        "dealer": 0,
+        "wall_seed": 3461393119,
+        "nominal": -1,
+        "table": [7, -4, -2, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 5,
+          "gate": 1
+        },
+        "decision_ms": [6541.5, 6085.0, 2529.7, 6848.3, 3363.6],
+        "error": ""
+      }
+    ],
+    "A-lead": [
+      {
+        "config": "A-lead",
+        "group": 0,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 0,
+        "table": [0, 1, -2, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 11,
+          "gate": 6
+        },
+        "decision_ms": [
+          6082.8, 3152.4, 5297.1, 4139.4, 5282.5, 8029.0, 5228.5, 6839.4,
+          5317.2, 2102.8, 2380.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 0,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [0, 1, -2, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 1
+        },
+        "decision_ms": [4119.3, 1962.3, 4412.3, 2300.8],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 0,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [-2, 1, 1, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 2
+        },
+        "decision_ms": [
+          5445.9, 2839.1, 2414.8, 1634.4, 4018.9, 6181.0, 3028.7, 3464.4, 4381.6
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 0,
+        "seat": 3,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -1,
+        "table": [-4, 5, 0, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 14,
+          "gate": 3
+        },
+        "decision_ms": [
+          3465.7, 2271.7, 7243.7, 7872.5, 4329.6, 3832.6, 3241.1, 4691.0,
+          3261.1, 1873.9, 4045.9, 4463.8, 3575.8, 2753.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 1,
+        "seat": 0,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -2,
+        "table": [-2, 1, 1, 0],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 2,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 16,
+          "gate": 5
+        },
+        "decision_ms": [
+          3436.9, 2501.7, 1418.7, 1521.1, 3067.0, 1361.9, 1730.0, 7347.3,
+          4814.8, 1597.8, 2873.2, 2320.0, 3873.3, 2715.2, 1722.5, 4995.8
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 1,
+        "seat": 1,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 3,
+        "table": [-2, 3, 0, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 2
+        },
+        "decision_ms": [
+          2299.6, 2296.7, 2486.5, 2503.5, 3188.7, 2953.6, 2634.6, 3066.2,
+          4982.5, 2967.2
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 1,
+        "seat": 2,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": -5,
+        "table": [3, 1, -5, 1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 9,
+          "backup": 2
+        },
+        "decision_ms": [
+          3989.9, 3087.3, 5644.8, 3120.4, 4456.4, 2242.7, 3755.7, 8070.2,
+          2253.1, 5423.6, 8032.8, 8050.2
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 1,
+        "seat": 3,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 0,
+        "table": [0, 3, -3, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 10,
+          "gate": 6
+        },
+        "decision_ms": [
+          4913.7, 3273.9, 1985.6, 2632.7, 5980.2, 1648.9, 4085.2, 4684.4,
+          4342.4, 996.3
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 2,
+        "seat": 0,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -4,
+        "table": [-4, 0, 0, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 8,
+          "gate": 4,
+          "backup": 1
+        },
+        "decision_ms": [
+          2690.5, 2148.0, 7956.1, 4811.3, 6831.4, 2214.6, 4848.9, 8025.4, 8071.9
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 2,
+        "seat": 1,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 8,
+        "table": [-2, 8, 3, -9],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 2,
+          "backup": 4
+        },
+        "decision_ms": [
+          3395.2, 2928.5, 3950.7, 4277.8, 3367.0, 4056.1, 4044.2, 4810.4,
+          8028.8, 8033.3, 2.7, 0.1, 2.6
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 2,
+        "seat": 2,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -3,
+        "table": [0, -1, -3, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 2,
+        "deal_in_points": 3,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 1,
+          "backup": 5,
+          "gate": 5
+        },
+        "decision_ms": [3675.4, 13008.8, 5024.6, 8026.2, 6.2, 5.1],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 2,
+        "seat": 3,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 4,
+        "table": [-4, 0, 0, 4],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 9,
+          "gate": 2
+        },
+        "decision_ms": [13005.9, 0.5, 8.3, 8.4, 0.1, 5.0, 4.9, 5.6, 0.1],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 3,
+        "seat": 0,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": 1,
+        "table": [1, 5, 0, -6],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 6
+        },
+        "decision_ms": [13003.5, 0.6, 9.0, 10.7, 10.4, 0.1],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 3,
+        "seat": 1,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": 2,
+        "table": [1, 2, 0, -3],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 19,
+          "gate": 1
+        },
+        "decision_ms": [
+          13011.8, 0.6, 0.1, 5.0, 5.1, 2.9, 2.9, 2.6, 2.8, 2.4, 0.0, 1.5, 1.7,
+          2.1, 2.0, 3.7, 3.8, 3.1, 0.1
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 3,
+        "seat": 2,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": 2,
+        "table": [4, -1, 2, -5],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 14,
+          "gate": 5
+        },
+        "decision_ms": [
+          7.5, 106.2, 373.6, 0.0, 2.9, 4.3, 5.2, 0.0, 3.2, 0.0, 2.8, 1.9, 2.1,
+          0.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-lead",
+        "group": 3,
+        "seat": 3,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": -6,
+        "table": [1, 5, 0, -6],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 12,
+          "gate": 4
+        },
+        "decision_ms": [
+          68.7, 0.7, 11.5, 11.2, 10.0, 10.0, 12.0, 9.6, 7.8, 6.7, 6.2, 6.1
+        ],
+        "error": ""
+      }
+    ],
+    "A-defense": [
+      {
+        "config": "A-defense",
+        "group": 0,
+        "seat": 0,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -1,
+        "table": [-1, 1, 1, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 2,
+        "deal_in_points": 2,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 11,
+          "gate": 5
+        },
+        "decision_ms": [
+          420.3, 0.6, 7.2, 11.9, 13.0, 12.9, 12.4, 11.7, 9.5, 8.1, 0.1
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 0,
+        "seat": 1,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 0,
+        "table": [-1, 0, 1, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 3,
+          "llm": 8,
+          "gate": 2
+        },
+        "decision_ms": [
+          274.5, 2894.9, 3405.4, 3839.6, 4427.1, 2651.8, 2265.1, 2001.2, 8037.9,
+          8038.9, 3001.1
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 0,
+        "seat": 2,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": -2,
+        "table": [0, 1, -2, 1],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 2,
+          "llm": 9,
+          "gate": 4
+        },
+        "decision_ms": [
+          545.9, 6252.0, 3171.9, 2245.0, 6076.4, 5487.2, 8062.8, 6353.5, 3704.3,
+          2622.7, 1915.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 0,
+        "seat": 3,
+        "dealer": 0,
+        "wall_seed": 2924576070,
+        "nominal": 1,
+        "table": [0, 1, -2, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 14,
+          "gate": 5
+        },
+        "decision_ms": [
+          438.1, 0.3, 5.2, 4.8, 0.1, 2.7, 2.3, 2.4, 2.2, 0.1, 0.1, 2.5, 0.0, 0.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 1,
+        "seat": 0,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 2,
+        "table": [2, 1, 2, -5],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 7,
+          "gate": 4,
+          "backup": 11
+        },
+        "decision_ms": [
+          5346.6, 4239.8, 1770.2, 2481.4, 4677.4, 1382.2, 1889.5, 8035.8, 8.6,
+          0.1, 8.9, 8.0, 8.5, 6.5, 4.7, 0.0, 4.9, 5.5
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 1,
+        "seat": 1,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 1,
+        "table": [-1, 1, 1, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 5,
+          "gate": 1
+        },
+        "decision_ms": [6065.1, 4322.3, 2927.6, 3561.1, 3736.9],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 1,
+        "seat": 2,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 1,
+        "table": [-3, 1, 1, 1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 10,
+          "gate": 8
+        },
+        "decision_ms": [
+          13013.6, 0.6, 12.3, 0.1, 11.4, 0.1, 11.6, 13.6, 0.1, 0.1
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 1,
+        "seat": 3,
+        "dealer": 1,
+        "wall_seed": 907088880,
+        "nominal": 0,
+        "table": [-1, 1, 0, 0],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 1,
+        "deal_in_points": 1,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 9,
+          "backup": 3
+        },
+        "decision_ms": [
+          7699.8, 2850.0, 4750.2, 3627.9, 4079.7, 3771.8, 2101.3, 2663.7,
+          1961.8, 8064.8, 8048.7, 0.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 2,
+        "seat": 0,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": -4,
+        "table": [-4, 0, 0, 4],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 9,
+          "gate": 4
+        },
+        "decision_ms": [
+          3074.4, 2362.1, 7532.5, 2351.8, 2429.4, 1628.5, 3218.8, 1585.8, 3278.8
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 2,
+        "seat": 1,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 1,
+        "table": [-1, 1, 1, -1],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 6,
+          "backup": 3
+        },
+        "decision_ms": [
+          3830.6, 4723.0, 3562.0, 3890.4, 3643.9, 1827.9, 8032.3, 8.9, 10.8
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 2,
+        "seat": 2,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 0,
+        "table": [-2, 0, 0, 2],
+        "won": false,
+        "opponent_wins": 3,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 4,
+          "gate": 3,
+          "backup": 4
+        },
+        "decision_ms": [
+          5473.4, 4036.2, 1133.9, 4419.4, 8036.2, 5031.2, 3.7, 4.0
+        ],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 2,
+        "seat": 3,
+        "dealer": 2,
+        "wall_seed": 1173566214,
+        "nominal": 4,
+        "table": [-4, 0, 0, 4],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "llm": 1,
+          "backup": 8,
+          "gate": 2
+        },
+        "decision_ms": [3689.5, 12997.6, 8038.4, 8.1, 0.1, 4.8, 4.6, 5.3, 0.0],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 3,
+        "seat": 0,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": 1,
+        "table": [1, 5, 0, -6],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 6
+        },
+        "decision_ms": [13014.3, 0.6, 8.5, 9.6, 10.0, 0.1],
+        "error": ""
+      },
+      {
+        "config": "A-defense",
+        "group": 3,
+        "seat": 1,
+        "dealer": 3,
+        "wall_seed": 3112524901,
+        "nominal": 2,
+        "table": [1, 2, 0, -3],
+        "won": true,
+        "opponent_wins": 2,
+        "deal_ins": 0,
+        "deal_in_points": 0,
+        "end": "threeWins",
+        "redeals": 0,
+        "rejected": 0,
+        "sources": {
+          "backup": 19,
+          "gate": 1
+        },
+        "decision_ms": [
+          13082.3, 0.6, 0.1, 4.7, 4.8, 2.8, 2.4, 2.4, 2.2, 2.3, 0.0, 1.5, 1.7,
+          2.5, 3.3, 3.7, 3.7, 3.7, 0.1
+        ],
+        "error": ""
+      }
+    ]
+  }
+}
