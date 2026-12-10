@@ -69,8 +69,11 @@ CHAT_OUTPUT_TOKENS = 400
 # The shortest time between two messages of this agent. The server silently
 # drops a second line within 0.6 seconds.
 OUT_GAP_S = 0.8
-# A reply goes out this long after the player's line, at the earliest.
-REPLY_DELAY_S = (0.6, 1.5)
+# A reply goes out this long after the player's line, at the earliest: a time
+# drawn anew for every reply, so that the agent does not answer at once like a
+# machine (the owner's request of 2026-12-08). The model's own time counts
+# toward it.
+REPLY_DELAY_S = (3.0, 5.0)
 # Replies that may wait at one time. A player who floods the table gets
 # answers only to this many lines; the rest are skipped.
 REPLY_BACKLOG = 4

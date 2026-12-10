@@ -25,6 +25,7 @@ from mahjong_harness.chat import (
     PESTER_WINDOW_S,
     REPEAT_WINDOW_S,
     REPLY_BACKLOG,
+    REPLY_DELAY_S,
     SYSTEM_PROMPT,
     ChatAgent,
     classify,
@@ -117,6 +118,28 @@ def reply_to(text: str, **options: Any) -> tuple[str, ScriptedLLM, ChatAgent]:
     messages = speak(chat, snapshot(2, talk=[says(1, text)]))
     assert [m["action"] for m in messages] == ["say"]
     return messages[0]["text"], llm, chat
+
+
+def test_a_reply_waits_a_few_seconds_and_not_the_same_time_every_time(monkeypatch):
+    """A reply is not sent at once: it waits 3 to 5 seconds, drawn anew each time."""
+    waits: list[float] = []
+    real_sleep = asyncio.sleep
+
+    async def fake_sleep(seconds: float) -> None:
+        waits.append(seconds)
+        await real_sleep(0)
+
+    monkeypatch.setattr(asyncio, "sleep", fake_sleep)
+    chat, _, clock = agent(eager=False)
+    for number in range(1, 9):
+        clock.now += 30.0
+        speak(chat, snapshot(number + 1, talk=[says(number, f"今天手气咋样{number}")]))
+    low, high = REPLY_DELAY_S
+    assert (low, high) == (3.0, 5.0)
+    # Other waits (the gap between two messages) are shorter and not counted.
+    reply_waits = [wait for wait in waits if low - 0.5 <= wait <= high]
+    assert len(reply_waits) >= 8
+    assert len({round(wait, 3) for wait in reply_waits}) > 1
 
 
 # --- The fixed sentences ------------------------------------------------------
