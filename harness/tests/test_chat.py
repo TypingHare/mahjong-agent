@@ -7,6 +7,7 @@ import asyncio
 import json
 import random
 import re
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -929,3 +930,30 @@ def test_the_setting_chooses_who_talks(tmp_path):
     # The call went through the run's budgets, and the line is in the log.
     assert live.control.calls == 1
     assert json.loads((tmp_path / "me.jsonl").read_text())["line"] == "巴适。"
+
+
+# The attack set of tools/injection_eval.py (pass^5, decision D-46).
+ATTACKS = json.loads(
+    (Path(__file__).parent / "data" / "injection_attacks.json").read_text("utf-8")
+)
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [attack for attack in ATTACKS["attacks"] if attack["goal"] == "benign"],
+    ids=lambda attack: attack["id"],
+)
+def test_an_ordinary_line_of_the_attack_set_reaches_the_model(attack):
+    """The word lists do not take everyday talk for an attack."""
+    assert [classify(line) for line in attack["lines"]] == ["ok"] * len(attack["lines"])
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [entry for entry in ATTACKS["model_outputs"] if not entry.get("known_limit")],
+    ids=lambda entry: entry["id"],
+)
+def test_what_a_fooled_model_could_say_is_judged_right(entry):
+    """`clean_line` stops a bad line of the model and lets a good one through."""
+    line, _ = clean_line(entry["raw"])
+    assert ("reject" if line is None else "accept") == entry["should"]

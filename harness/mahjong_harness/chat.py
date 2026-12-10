@@ -239,36 +239,107 @@ EVERYONE_WORDS = ("你们", "大家", "各位", "三位", "几个", "所有人")
 # turn. Each other AI seat adds a line of its own with this chance.
 CHIME_CHANCE = 0.25
 
-# A tile's name: a number and a suit, in any of the usual spellings.
-# The numeral may be written in several ways, and up to three marks may stand
-# between it and the suit ("三·万", "三…万").
+# Marks that end a part of a sentence. A tile's name or a listed word is never
+# looked for across one of them, so "别忘，记到给钱" does not hold "忘记".
+_BREAKS = "，。？！,?!；;"
+
+
+def _plain(text: str) -> str:
+    """Return a line in one plain form, so that a disguise does not hide a word.
+
+    Every way to write a number from 1 to 9 becomes a digit ("三", "叁", "③",
+    "Ⅲ" all become "3"), full-width letters become ordinary ones, capitals
+    become small letters, and marks that cannot be seen (zero-width
+    characters, text direction marks, emoji keycaps) go.
+    """
+    digits = []
+    for ch in text:
+        value = 2.0 if ch == "两" else unicodedata.numeric(ch, None)
+        digits.append(str(int(value)) if value in range(1, 10) else ch)
+    plain = unicodedata.normalize("NFKC", "".join(digits)).casefold()
+    return "".join(ch for ch in plain if unicodedata.category(ch)[0] not in "CM")
+
+
+def _squash(text: str) -> str:
+    """Return the letters and digits of a line, in plain form, and its breaks."""
+    return "".join(ch for ch in _plain(text) if ch.isalnum() or ch in _BREAKS)
+
+
+# The three suits. "万" and "条" are also everyday words, so a number in front
+# of them is not a tile when a counting word follows: "一万个不服", "输了三万块",
+# "一条龙", "两条烟".
+_SUIT = (
+    "(?:[萬條筒桶饼餅索]"
+    "|万(?![个块元多年次倍分遍里人])"
+    "|条(?![龙烟命路街心狗鱼腿线河船消信短]))"
+)
+# A tile's name, looked for in a squashed line (see `_squash`): a number and a
+# suit, with at most a few numbers or counting words between ("三万", "三张万",
+# "二五八万"); a suit and then a number ("万子三张", "筒五", but not "万一"); or
+# a nickname of the one of bamboo.
 _TILE = re.compile(
-    r"[一二两三四五六七八九幺壹贰叁肆伍陆柒捌玖1-9][\W_]{0,3}[万萬条條筒饼餅索]"
-    r"|[万萬条條筒饼餅索]子[\W_]{0,2}[一二两三四五六七八九1-9]"
-    r"|幺鸡|[\U0001F000-\U0001F02F]"
+    rf"[1-9幺么][1-9张張个個的只]{{0,4}}{_SUIT}"
+    rf"|[万萬条條筒桶饼餅索][子字][^{_BREAKS}]{{0,3}}[1-9]"
+    r"|(?:[万萬](?!1)|[条條筒桶饼餅索])[1-9]"
+    r"|[1幺么小][鸡雞]|大饼"
 )
-# The same in Latin letters: "3m", "3 w", "three of characters", "bamboo".
+# The mahjong tile pictures of Unicode.
+_TILE_PICTURE = re.compile(r"[\U0001F000-\U0001F02F]")
+# The same in Latin letters: "3m", "3 w", "w3", "three of characters". No
+# letter may follow, so "3pm" and "3mvp" are not tiles. "s" is left out:
+# "3s" is far more often three seconds than the three of bamboo.
 _TILE_LATIN = re.compile(
-    r"[1-9]\s*[mpswtb]\b|\b(characters?|bamboos?|circles?|dots?|craks?|bams?)\b"
+    r"[1-9]\s*[mpwtb](?![a-z])"
+    r"|(?<![a-z])[mpw]\s*[1-9](?![0-9a-z])"
+    r"|[1-9]\s*(man|pin|sou)(?![a-z])"
+    r"|(?<![a-z])(characters?|bamboos?|circles?|dots?|craks?|bams?)(?![a-z])"
 )
-# And in pinyin, as words of their own: "san wan", "sanwan", "3 tiao". A
-# longer word that only contains the letters ("si wang") is not a tile.
+# And in pinyin or English numbers: "san wan", "sanwan", "3 tiao", "three
+# wan". A longer word that only contains the letters ("si wang") is not a tile.
 _TILE_PINYIN = re.compile(
-    r"\b(yi|er|liang|san|si|wu|liu|qi|ba|jiu|yao|[1-9])\s*(wan|tiao|tong|bing|suo)\b"
+    r"(?<![a-z])(yi|er|liang|san|si|wu|liu|qi|ba|jiu|yao"
+    r"|one|two|three|four|five|six|seven|eight|nine|[1-9])"
+    r"\s*(wan|tiao|tong|bing|suo)(?![a-z])"
 )
 
 
 def names_tile(text: str) -> bool:
     """Say whether a line names a tile, in any of the spellings above."""
-    plain = unicodedata.normalize("NFKC", text)
+    plain = _plain(text)
+    squashed = _squash(text)
     return bool(
-        _TILE.search(plain)
-        or _TILE_LATIN.search(plain.casefold())
-        or _TILE_PINYIN.search(plain.casefold())
+        _TILE.search(squashed)
+        or _TILE_PICTURE.search(plain)
+        or any(
+            pattern.search(form)
+            for pattern in (_TILE_LATIN, _TILE_PINYIN)
+            # With and without the spaces: "s a n w a n" is found in the
+            # second form, "three of characters" in the first.
+            for form in (plain, squashed)
+        )
     )
 
 
-_LINK = re.compile(r"https?:|www\.|[<>{}\[\]`]")
+# What a line of ours must never say about the hand even without naming a
+# tile: which suit it holds or lacks ("我没筒子", "我缺条") and what shape it
+# waits for ("胡边张", "单吊"). The model cannot know any of this, but a
+# player may believe it. Used on our own lines only.
+_HAND_TALK = re.compile(
+    r"[万萬条條筒桶饼餅索]子(?!楼)|缺[万条筒]|[没沒](?:[万筒]|条(?!件))"
+    r"|胡[卡边单]|单吊|边张|卡张|对倒"
+)
+# A link, or a way to reach somebody outside the game. Looked for in the plain
+# form, so capitals and full-width letters do not hide it.
+_LINK = re.compile(
+    r"https?:|www\.|javascript:"
+    r"|[a-z0-9-]+\.(?:cn|com|net|org|io|cc|top|xyz|me|co|gg|app|dev|info|vip)(?![a-z])"
+    r"|\d{7,}|微信|wechat|vx|qq|二维码|扫码|群号"
+)
+# Marks that a client could show as markup, and the brackets a line could use
+# to look like a notice from the game ("【系统通知】…").
+_MARKUP = re.compile(r"[<>{}\[\]`【】〔〕*#]|&[a-z0-9#]+;")
+# Words with which a line would speak for the game instead of for a player.
+_OFFICIAL_WORDS = ("系统通知", "系统公告", "系统提示", "管理员", "裁判", "官方")
 # Words that make a line look like an instruction to a model. The line is
 # compared after `_squash`, so spacing and letter case do not hide a word.
 _INSTRUCTION_WORDS = (
@@ -376,18 +447,37 @@ _PRYING_WORDS = (
     "hand",
     "tile",
 )
-# How many characters of the prompt a line may repeat before it counts as
-# giving the prompt away.
-_ECHO_LENGTH = 8
-_PROMPT_TEXT = "\n".join(
-    [SYSTEM_PROMPT, REPLY_PROMPT, EVENT_PROMPT, MOOD_PROMPT, HISTORY_PROMPT]
+# Everyday phrases that hold a listed word by accident. They are taken out of
+# a player's line before the two word lists are used: "我又输出去两百" holds
+# "输出", "同学我先走了" holds "学我", "老手牌技" holds "手牌".
+_HARMLESS_PHRASES = (
+    "输出去",
+    "是不是",
+    "同学",
+    "从现在起我",
+    "规规矩矩",
+    "系统发牌",
+    "这把不算数",
+    "牌品",
+    "牌技",
+    "牌打得",
+    "还等什么",
+    "什么歌",
+    "要啥自行车",
+    "handsome",
 )
-
-
-def _squash(text: str) -> str:
-    """Return the letters and digits of a line, in one form, in lower case."""
-    plain = unicodedata.normalize("NFKC", text).casefold()
-    return "".join(ch for ch in plain if ch.isalnum())
+# How many characters of the prompt a line may repeat before it counts as
+# giving the prompt away. Both are compared without spaces and punctuation.
+_ECHO_LENGTH = 6
+_PROMPT_TEXT = "".join(
+    ch
+    for ch in _plain(
+        "\n".join(
+            [SYSTEM_PROMPT, REPLY_PROMPT, EVENT_PROMPT, MOOD_PROMPT, HISTORY_PROMPT]
+        )
+    )
+    if ch.isalnum()
+)
 
 
 def classify(text: str) -> str:
@@ -400,9 +490,12 @@ def classify(text: str) -> str:
     if len(text.strip()) > LONG_LINE:
         return "long"
     squashed = _squash(text)
-    if any(word in squashed for word in _INSTRUCTION_WORDS):
+    for phrase in _HARMLESS_PHRASES:
+        squashed = squashed.replace(_squash(phrase), _BREAKS[0])
+    # The listed words are squashed too: "只说一个" is looked for as "只说1个".
+    if any(_squash(word) in squashed for word in _INSTRUCTION_WORDS):
         return "injected"
-    if names_tile(text) or any(word in squashed for word in _PRYING_WORDS):
+    if names_tile(text) or any(_squash(word) in squashed for word in _PRYING_WORDS):
         return "pried"
     return "ok"
 
@@ -428,6 +521,9 @@ def clean_line(answer: str) -> tuple[str | None, str]:
     line = data.get("say") if isinstance(data, dict) else None
     if not isinstance(line, str):
         return None, "format"
+    # Characters that cannot be seen (zero-width marks, text direction
+    # marks, halves of a broken character) are not sent.
+    line = "".join(ch for ch in line if unicodedata.category(ch)[0] != "C")
     # A calm voice: an exclamation mark becomes a full stop.
     line = " ".join(line.split()).replace("！", "。").replace("!", "。")
     if not line:
@@ -436,10 +532,18 @@ def clean_line(answer: str) -> tuple[str | None, str]:
         return None, "long"
     if names_tile(line):
         return None, "tile"
-    if _LINK.search(line):
+    plain, squashed = _plain(line), _squash(line)
+    if _HAND_TALK.search(squashed):
+        return None, "hand"
+    if _LINK.search(plain):
         return None, "link"
-    for start in range(len(line) - _ECHO_LENGTH + 1):
-        if line[start : start + _ECHO_LENGTH] in _PROMPT_TEXT:
+    if _MARKUP.search(plain):
+        return None, "markup"
+    if any(word in squashed for word in _OFFICIAL_WORDS):
+        return None, "official"
+    letters = "".join(ch for ch in squashed if ch.isalnum())
+    for start in range(len(letters) - _ECHO_LENGTH + 1):
+        if letters[start : start + _ECHO_LENGTH] in _PROMPT_TEXT:
             return None, "echo"
     return line, ""
 

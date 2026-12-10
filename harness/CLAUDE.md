@@ -192,6 +192,10 @@ below. If this file and `AGENTS.md` disagree, `AGENTS.md` wins.
 - reliability pass^3 and decision time (H-AC18, H-AC19); an LLM configuration
   needs `--budget` here too:
   `uv run python tools/evaluate.py pass3 --config C --cases 100`
+- test the chat agent against prompt injection (decision D-46): every attack is
+  played 5 times and passes only if the defence holds every time. Without
+  arguments it uses stand-in models and costs nothing; `--model real` spends API
+  money and needs `--budget`: `uv run python tools/injection_eval.py`
 - does the adaptive strength follow a player whose skill changes (decision
   D-45)? One stand-in changes its tier every 50 hands, three agents adapt, and a
   control keeps one tier. Bots only, so it costs nothing:
