@@ -86,6 +86,7 @@ async def play(args: argparse.Namespace, setup: LLMSetup | None) -> list[ArenaCl
                 name,
                 setup if kind == "LLM" else None,
                 peers=peers,
+                chat_agent_can_see_hand=args.chat_agent_can_see_hand,
                 logs=Path(".data") / "chat",
             ),
         )
@@ -120,6 +121,11 @@ def main() -> int:
         "--quiet",
         action="store_true",
         help="the agents say nothing and toss nothing at the table",
+    )
+    parser.add_argument(
+        "--chat-agent-can-see-hand",
+        action="store_true",
+        help="include this seat's concealed tiles in model-written chat replies",
     )
     args = parser.parse_args()
 

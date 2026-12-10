@@ -92,10 +92,11 @@ dispatch, review the spending ledger and pass `--retry-interrupted`.
 ## Clear-first baseline versus the full harness
 
 The [100-game comparison](results/gpt-5.4-nano-clear-first-100/comparison.md)
-uses the two-worker nano reference and the same three Simple opponents. The
-runner replays the first five deals from the completed pilot and plays only
-deals 6–25, each from all four seats. It checks the candidate revision, opening
-walls, accepted decisions and score transfers before counting each round.
+shows the original and repeat totals, the two-run mean and the change for each
+matched deal and seat. The runner replays the first five deals from the
+completed pilot and plays only deals 6–25, each from all four seats. It checks
+the candidate revision, opening walls, accepted decisions and score transfers
+before counting each round.
 
 ```powershell
 node harness_baseline/clear-first-100.mjs --check
@@ -104,10 +105,12 @@ node harness_baseline/clear-first-100.mjs --report
 ```
 
 The extension stores new archives and the combined chart in
-`runs/gpt-5.4-nano-clear-first-100/`. The frozen seat writes its per-game
-ledgers and API diagnostics under `runs/gpt-5.4-nano-clear-first-20/cost/`,
-keyed by game ID. A resume reuses every verified game. After checking a failed
-request, pass `--retry-failed` to resume the extension.
+`runs/gpt-5.4-nano-clear-first-100/`. With both repeat cohorts available,
+`--report` also refreshes the published comparison chart offline. The frozen
+seat writes its per-game ledgers and API diagnostics under
+`runs/gpt-5.4-nano-clear-first-20/cost/`, keyed by game ID. A resume reuses
+every verified game. After checking a failed request, pass `--retry-failed` to
+resume the extension.
 
 The
 [paired decision review](results/gpt-5.4-nano-clear-first-100/decision-review.md)

@@ -22,6 +22,66 @@ from mahjong_harness.llm import LLMError, OpenAIClient, Tool
 
 
 class TestBudget(unittest.TestCase):
+    def test_friday_nano_restores_the_original_profile_and_uses_its_owner_ledger(self):
+        from dotenv import dotenv_values
+
+        expected = "c2707e3d43bbace0f98eed6e0d325e23d645d013b60a2479ad1467ffb994bdba"
+        synthetic_key = "sk-" + "a" * 40
+        private = {
+            **dotenv_values(HARNESS / ".env.example", interpolate=False),
+            "OPENAI_API_KEY": synthetic_key,
+            "MODEL": "gpt-5.4-mini",
+            "LEAD_MODEL": "gpt-5.4-mini",
+            "GAME_BUDGET_USD": "3",
+            "DECISION_BUDGET_MS": "25000",
+        }
+        path = Path(self.tmp.name) / "worker.env"
+
+        def write_profile():
+            path.write_text(
+                "".join(f"{name}={value}\n" for name, value in private.items()),
+                encoding="utf-8",
+            )
+
+        write_profile()
+        cap = 20 * budget.USD_UNIT
+        owner = budget.Ledger(self.path, cap, expected)
+        outstanding = owner.reserve(self.rate, "chat")
+        with (
+            patch.object(budget, "LEDGER", self.path),
+            patch.dict(
+                os.environ,
+                {
+                    "MAHJONG_HARNESS_ENV": str(path),
+                    "FLEET_MODEL_STUDY": budget.FRIDAY_NANO,
+                    "FLEET_SHARE_FRIDAY_BUDGET": "1",
+                    "FLEET_TEAM_FINGERPRINT": expected,
+                },
+            ),
+        ):
+            with patch.dict(os.environ, {"FLEET_SHARE_FRIDAY_BUDGET": "0"}):
+                with self.assertRaisesRegex(budget.BudgetError, "shared Friday budget"):
+                    budget.checked_config(HARNESS)
+            config, cheap, lead, profile = budget.checked_config(HARNESS)
+            self.assertEqual(profile["fingerprint"], expected)
+            self.assertEqual(cheap.model, "gpt-5.4-nano-2026-03-17")
+            self.assertEqual(lead.model, "gpt-5.4-mini-2026-03-17")
+            self.assertEqual(config.game_budget_usd, 1)
+            self.assertNotIn(synthetic_key, json.dumps(profile))
+            # The original owner already has an open reservation and needs no
+            # registration as a second model in order to use that same journal.
+            shared = budget.friday_ledger(profile)
+            shared.settle(outstanding, self.rate, 25, 3)
+            self.assertEqual(self.rows()[0][2], self.rate.amount(25, 3))
+
+            private.update(GAME_BUDGET_USD="0.75", BATCH_BUDGET_USD="8")
+            write_profile()
+            smaller, _, _, reduced = budget.checked_config(HARNESS)
+            self.assertEqual(smaller.game_budget_usd, 0.75)
+            self.assertEqual(reduced["budgetUsd"], 8)
+            with self.assertRaisesRegex(budget.BudgetError, "different"):
+                budget.friday_ledger(reduced)
+
     def test_fixed_table_chat_preserves_the_pre_chat_decision_profile(self):
         from dotenv import dotenv_values
 

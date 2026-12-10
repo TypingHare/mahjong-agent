@@ -7189,5 +7189,280 @@
       }
     }
   ],
-  "chartSha256": "125eaefaf043bb368e7ed54f75a48cd5e17608f03c6f3ebd9851ef5b91962baf"
+  "nanoRepeats": {
+    "full": {
+      "first": 205,
+      "repeat": 254,
+      "totals": [
+        205,
+        254,
+        188
+      ],
+      "mean": 215.66666666666666,
+      "perGameMean": 2.1566666666666667,
+      "wins": [
+        59,
+        59,
+        57
+      ],
+      "positive": [
+        74,
+        74,
+        75
+      ],
+      "meanAbsoluteChange": 3.513333333333333,
+      "pigRounds": [
+        0,
+        0,
+        0
+      ],
+      "pigPaid": [
+        0,
+        0,
+        0
+      ]
+    },
+    "baseline": {
+      "first": 276,
+      "repeat": 198,
+      "totals": [
+        276,
+        198,
+        227
+      ],
+      "mean": 233.66666666666666,
+      "perGameMean": 2.3366666666666664,
+      "wins": [
+        37,
+        47,
+        43
+      ],
+      "positive": [
+        58,
+        63,
+        60
+      ],
+      "meanAbsoluteChange": 5.426666666666667,
+      "pigRounds": [
+        0,
+        0,
+        0
+      ],
+      "pigPaid": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "modelRepeats": {
+    "mini": {
+      "first": 273,
+      "repeat": 307,
+      "mean": 290,
+      "perGameMean": 2.9,
+      "wins": [
+        71,
+        65
+      ],
+      "pigRounds": [
+        0,
+        0
+      ],
+      "pigPaid": [
+        0,
+        0
+      ],
+      "meanWins": 68
+    },
+    "terra": {
+      "first": 386,
+      "repeat": 362,
+      "mean": 374,
+      "perGameMean": 3.74,
+      "wins": [
+        72,
+        72
+      ],
+      "pigRounds": [
+        0,
+        0
+      ],
+      "pigPaid": [
+        0,
+        0
+      ],
+      "meanWins": 72
+    }
+  },
+  "selectedStandings": [
+    {
+      "id": "ebony",
+      "label": "Ebony",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 447,
+      "observedSum": 447,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "joaquin",
+      "label": "Joaquin · BaselineAI",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 410,
+      "observedSum": 410,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "team-two-gpt-6-1-terra",
+      "label": "GPT-6.1 Terra",
+      "scheduled": 100,
+      "verified": 100,
+      "totalScore": 386,
+      "observedSum": 386,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "selection": "highest",
+      "run": "first"
+    },
+    {
+      "id": "tog-clear-first",
+      "label": "To-G · Clear First",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 354,
+      "observedSum": 354,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "team-two-gpt-5-4-mini",
+      "label": "GPT-5.4 mini",
+      "scheduled": 100,
+      "verified": 100,
+      "totalScore": 307,
+      "observedSum": 307,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "selection": "highest",
+      "run": "repeat"
+    },
+    {
+      "id": "team-two",
+      "label": "GPT-5.4 nano · h3.8",
+      "scheduled": 100,
+      "verified": 100,
+      "totalScore": 254,
+      "observedSum": 254,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "selection": "highest",
+      "run": "repeat"
+    },
+    {
+      "id": "nano-clear-first-baseline",
+      "label": "GPT-5.4 nano baseline",
+      "scheduled": 100,
+      "verified": 100,
+      "totalScore": 198,
+      "observedSum": 198,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "selection": "lowest",
+      "run": "repeat"
+    },
+    {
+      "id": "tog",
+      "label": "To-G · Normal",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": -423,
+      "observedSum": -423,
+      "pigRounds": 16,
+      "pigPaid": 704
+    }
+  ],
+  "meanStandings": [
+    {
+      "id": "ebony",
+      "label": "Ebony",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 447,
+      "observedSum": 447,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "runCount": 1
+    },
+    {
+      "id": "joaquin",
+      "label": "Joaquin",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 410,
+      "observedSum": 410,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "runCount": 1
+    },
+    {
+      "id": "team-two-gpt-6-1-terra",
+      "label": "GPT-6.1 Terra",
+      "runCount": 2,
+      "observedSum": 748,
+      "verified": 200,
+      "scheduled": 200,
+      "totalScore": 374,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "tog-clear-first",
+      "label": "To-G",
+      "verified": 100,
+      "scheduled": 100,
+      "totalScore": 354,
+      "observedSum": 354,
+      "pigRounds": 0,
+      "pigPaid": 0,
+      "runCount": 1
+    },
+    {
+      "id": "team-two-gpt-5-4-mini",
+      "label": "GPT-5.4 mini",
+      "runCount": 2,
+      "observedSum": 580,
+      "verified": 200,
+      "scheduled": 200,
+      "totalScore": 290,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "nano-clear-first-baseline",
+      "label": "GPT-5.4 nano baseline",
+      "runCount": 3,
+      "observedSum": 701,
+      "verified": 300,
+      "scheduled": 300,
+      "totalScore": 233.66666666666666,
+      "pigRounds": 0,
+      "pigPaid": 0
+    },
+    {
+      "id": "team-two",
+      "label": "GPT-5.4 nano · h3.8",
+      "runCount": 3,
+      "observedSum": 647,
+      "verified": 300,
+      "scheduled": 300,
+      "totalScore": 215.66666666666666,
+      "pigRounds": 0,
+      "pigPaid": 0
+    }
+  ],
+  "chartSha256": "7f43898cbe5fd5c9ae436a7c0fd8cd2e5da414c4f9faa01ec983f9cad9edb469"
 }

@@ -23,6 +23,7 @@ USD_UNIT = 1_000_000_000
 MAX_USD = 20
 OUTPUT_LIMIT = 2048
 TERRA = "gpt-6.1-terra"
+FRIDAY_NANO = "friday-nano"
 TERRA_INPUT_LIMIT = 65_536
 
 # Standard text pricing and input limits from the OpenAI model pages.
@@ -90,7 +91,24 @@ def checked_config(harness_path):
     from mahjong_harness.config import load_config
 
     env = dotenv_values(env_path, interpolate=False, encoding="utf-8-sig")
-    if os.environ.get("FLEET_MODEL_STUDY") == TERRA:
+    study = os.environ.get("FLEET_MODEL_STUDY")
+    if study == FRIDAY_NANO:
+        # Restore the original benchmark's public settings in memory. The
+        # standard credential loader and shared provider ledger stay in use.
+        env.update(
+            MODEL="gpt-5.4-nano-2026-03-17",
+            INPUT_PRICE_USD_PER_MTOK="0.20",
+            OUTPUT_PRICE_USD_PER_MTOK="1.25",
+            LEAD_MODEL="gpt-5.4-mini-2026-03-17",
+            LEAD_INPUT_PRICE_USD_PER_MTOK="0.75",
+            LEAD_OUTPUT_PRICE_USD_PER_MTOK="4.50",
+            LEAD_CALL_TIMEOUT_MS="5000",
+            CALL_TIMEOUT_MS="8000",
+            DECISION_BUDGET_MS="14000",
+            GAME_BUDGET_USD=str(min(Decimal(env["GAME_BUDGET_USD"]), Decimal("1"))),
+            CHAT="fixed",
+        )
+    elif study == TERRA:
         # Both model roles in both workers inherit the benchmark profile. Keep
         # the private key, timeouts, reasoning effort and budget in the local file.
         _, _, input_price, output_price = MODELS[TERRA]
@@ -266,14 +284,14 @@ class Ledger:
 
 def model_study_enabled():
     setting = os.environ.get("FLEET_MODEL_STUDY", "0")
-    if setting not in {"0", "1", TERRA}:
+    if setting not in {"0", "1", TERRA, FRIDAY_NANO}:
         raise BudgetError("Unknown FLEET_MODEL_STUDY profile")
     return setting != "0"
 
 
 def friday_ledger(profile):
     cap = int(Decimal(str(profile["budgetUsd"])) * USD_UNIT)
-    if model_study_enabled():
+    if model_study_enabled() and os.environ.get("FLEET_MODEL_STUDY") != FRIDAY_NANO:
         expected = os.environ.get("FLEET_TEAM_FINGERPRINT")
         if not expected or expected != profile["fingerprint"]:
             raise BudgetError(

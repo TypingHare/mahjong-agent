@@ -20,12 +20,14 @@ import {
 } from "./comparison.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const python = join(
-  root,
-  "harness",
-  ".venv",
-  process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
-);
+const python =
+  process.env.MAHJONG_HARNESS_PYTHON ??
+  join(
+    root,
+    "harness",
+    ".venv",
+    process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+  );
 const dir = fileURLToPath(new URL("./", import.meta.url));
 
 test("a resumed schedule reuses verified seats and continues past one timeout", async (t) => {

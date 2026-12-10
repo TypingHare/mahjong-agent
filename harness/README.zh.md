@@ -58,6 +58,10 @@ Engineering 期末项目。集成冲刺 2026-12-04，演示 2026-12-11。
 | 让 agent 加入你在网页上开的房间（自己的回合至少 10 秒，可用 `--min-turn-seconds` 改；agent 会说几句话、回丢东西，`--quiet` 关掉）                  | `uv run python tools/join_agents.py --room <房间号> --seats LLM,LLM,LLM --hands 3`                                                    |
 | 房主在网页上添加 AI 时，由游戏服务器启动的座位程序（不用手动运行；自动调档见 D-40；所有房间 agent 共用每日花费上限 `--daily-budget`，默认 2 美元） | `uv run python tools/room_agent.py`                                                                                                   |
 
+两个房间启动脚本都支持以下选项，默认关闭：
+
+- `--chat-agent-can-see-hand`：聊天模型默认能看到每个座位按顺序打出的牌、碰杠、定缺和分数。开启后，它还能看到自己的手牌、摸牌和换牌。局面放在系统提示词，收到的聊天消息放在用户提示词。模型可以实说、唬人或婉拒，例如自己决定是否说“我在听牌了”。模型按来信语言回复，不支持该语言时使用英语。固定回复使用预设文本。
+
 第一次使用时，把 `.env.example` 复制成 `.env`，填上 `OPENAI_API_KEY` 和
 `MODEL`。`.env` 不进 git。
 

@@ -1,20 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="350" viewBox="0 0 1040 350" role="img" aria-labelledby="title desc">
-<title id="title">GPT-5.4 nano · 100-game total net points · Total net points</title>
-<desc id="desc">Each candidate plays three copies of Simple. Full harness: +205; Clear-first baseline: +276</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="448" viewBox="0 0 1140 448" role="img" aria-labelledby="title desc">
+<title id="title">GPT-5.4 nano · Two runs of 100 rounds</title><desc id="desc">The full harness scored 205 and 254, averaging 229.5 net points over 100 rounds. The clear-first baseline scored 276 and 198, averaging 237. Mean absolute changes per paired game were 3.45 and 5.12 points.</desc>
 <rect width="100%" height="100%" rx="16" fill="#f7f6f1"/>
-<g font-family="system-ui, sans-serif" fill="#162e38">
-<text x="38" y="50" font-size="32" font-weight="700">GPT-5.4 nano · 100-game total net points</text>
-<text x="39" y="82" font-size="20">Each candidate plays three copies of Simple</text>
-<text x="40" y="112" font-size="16" fill="#425f69">25 deals × 4 seats · 100 rounds per entrant · 2 entrants</text>
-<text x="225" y="145" text-anchor="middle" font-size="15">0</text>
-<path d="M225 152V288" stroke="#516971" stroke-width="2"/>
-<text x="38" y="188" font-size="20" font-weight="600">Full harness</text>
-<text x="39" y="209" font-size="14" fill="#49636a">100/100 verified</text>
-<rect x="225" y="168" width="523.641304347826" height="31" rx="3" fill="#126b68"/>
-<text x="755.641304347826" y="191" text-anchor="start" font-size="20" font-weight="700">+205</text>
-<text x="38" y="254" font-size="20" font-weight="600">Clear-first baseline</text>
-<text x="39" y="275" font-size="14" fill="#49636a">100/100 verified</text>
-<rect x="225" y="234" width="705" height="31" rx="3" fill="#126b68"/>
-<text x="937" y="257" text-anchor="start" font-size="20" font-weight="700">+276</text>
-<text x="39" y="324" font-size="16" fill="#405d63">Total net points summed across verified rounds</text>
-</g></svg>
+<g font-family="Arial, sans-serif" fill="#162e38">
+<text x="38" y="49" font-size="32" font-weight="700">GPT-5.4 nano on the same 100 rounds</text>
+<text x="39" y="81" font-size="18" fill="#455f68">Two runs per policy on the same 25 deals and four seats against three Simple bots.</text>
+<text x="39" y="133" font-size="16" font-weight="700">Policy</text>
+<text x="437" y="133" font-size="16" text-anchor="middle" font-weight="700">100-round net points</text>
+<text x="716" y="133" font-size="16" text-anchor="middle" font-weight="700">Mean total</text>
+<text x="859" y="133" font-size="16" text-anchor="middle" font-weight="700">Mean / game</text>
+<text x="1029" y="133" font-size="16" text-anchor="middle" font-weight="700">Winning hands</text>
+<text x="1029" y="155" font-size="14" text-anchor="middle" fill="#455f68">first / repeat</text>
+<path d="M38 167H1102" stroke="#cbd5ce"/>
+<path d="M278 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="278" y="301" font-size="14" text-anchor="middle" fill="#455f68">180</text>
+<path d="M342 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="342" y="301" font-size="14" text-anchor="middle" fill="#455f68">200</text>
+<path d="M406 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="406" y="301" font-size="14" text-anchor="middle" fill="#455f68">220</text>
+<path d="M470 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="470" y="301" font-size="14" text-anchor="middle" fill="#455f68">240</text>
+<path d="M534 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="534" y="301" font-size="14" text-anchor="middle" fill="#455f68">260</text>
+<path d="M598 171V281" stroke="#cbd5ce" stroke-dasharray="2 5"/>
+<text x="598" y="301" font-size="14" text-anchor="middle" fill="#455f68">280</text>
+<text x="39" y="214" font-size="21" font-weight="700">Full harness</text>
+<path d="M358 207H514.8" stroke="#126b68" stroke-width="3"/>
+<circle cx="358" cy="207" r="6" fill="#f7f6f1" stroke="#126b68" stroke-width="3"/>
+<circle cx="514.8" cy="207" r="7" fill="#126b68"/>
+<path d="M436.4 200l7 7-7 7-7-7z" fill="#126b68"/>
+<text x="358" y="195" font-size="16" text-anchor="middle" font-weight="700">+205</text>
+<text x="514.8" y="195" font-size="16" text-anchor="middle" font-weight="700">+254</text>
+<text x="716" y="215" font-size="23" text-anchor="middle" font-weight="700">+229.5</text>
+<text x="859" y="214" font-size="19" text-anchor="middle">+2.295</text>
+<text x="1029" y="214" font-size="20" text-anchor="middle">59 / 59</text>
+<text x="39" y="281" font-size="21" font-weight="700">Clear-first baseline</text>
+<path d="M585.2 274H335.6" stroke="#944e36" stroke-width="3"/>
+<circle cx="585.2" cy="274" r="6" fill="#f7f6f1" stroke="#944e36" stroke-width="3"/>
+<circle cx="335.6" cy="274" r="7" fill="#944e36"/>
+<path d="M460.4 267l7 7-7 7-7-7z" fill="#944e36"/>
+<text x="585.2" y="262" font-size="16" text-anchor="middle" font-weight="700">+276</text>
+<text x="335.6" y="262" font-size="16" text-anchor="middle" font-weight="700">+198</text>
+<text x="716" y="282" font-size="23" text-anchor="middle" font-weight="700">+237</text>
+<text x="859" y="281" font-size="19" text-anchor="middle">+2.37</text>
+<text x="1029" y="281" font-size="20" text-anchor="middle">37 / 47</text>
+<circle cx="287" cy="324" r="4.5" fill="#f7f6f1" stroke="#162e38" stroke-width="2"/>
+<text x="299" y="330" font-size="14" >First</text>
+<circle cx="359" cy="324" r="5" fill="#162e38"/>
+<text x="371" y="330" font-size="14" >Repeat</text>
+<path d="M457 317l7 7-7 7-7-7z" fill="#162e38"/>
+<text x="469" y="330" font-size="14" >Two-run mean</text>
+<path d="M38 347H1102" stroke="#cbd5ce"/>
+<text x="39" y="377" font-size="21" font-weight="700">Full-harness scores changed less in this repeat</text>
+<text x="39" y="403" font-size="16" >Scores changed by 3.45 points on average for the full harness and 5.12 for the baseline, using absolute differences across paired games.</text>
+<text x="39" y="431" font-size="14" fill="#455f68">The full harness used mini for win decisions. The clear-first baseline used nano throughout.</text>
+</g>
+</svg>
