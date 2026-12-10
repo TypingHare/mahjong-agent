@@ -24,11 +24,13 @@ from mahjong_harness.evaluation import (
     Trial,
     bot_decider_factory,
     compare,
+    estimate_pass_at_k,
     group_means,
     is_llm_config,
     latency_summary,
     llm_decider_factory,
     mean_interval,
+    pass_at_k_rate,
     percentile,
     run_match,
     run_pass3,
@@ -477,3 +479,69 @@ def test_an_llm_run_needs_a_spending_limit(monkeypatch):
     monkeypatch.setattr(evaluate, "load_config", lambda: load_config(valid_env()))
     _, setup = evaluate._setup(["A"], 0.5)
     assert setup is not None and setup.control.batch_budget_usd == 0.5
+
+    # Explicit model overrides replace MODEL/LEAD_MODEL without touching .env.
+    _, overridden = evaluate._setup(
+        ["A"], 0.5, model="gpt-5.4-mini", lead_model="gpt-6.1-terra"
+    )
+    assert overridden is not None
+    assert overridden.config.model == "gpt-5.4-mini"
+    assert overridden.config.lead_model == "gpt-6.1-terra"
+
+
+def test_pass_at_k_and_quality_metrics():
+    # Unbiased pass@k edge cases and exact combinatorial values.
+    assert estimate_pass_at_k(5, 0, 1) == 0.0
+    assert estimate_pass_at_k(5, 0, 5) == 0.0
+    assert estimate_pass_at_k(5, 1, 5) == 1.0
+    assert estimate_pass_at_k(5, 2, 1) == pytest.approx(0.4)
+    # 1 - C(3, 2) / C(5, 2) = 1 - 3/10 = 0.7
+    assert estimate_pass_at_k(5, 2, 2) == pytest.approx(0.7)
+    assert estimate_pass_at_k(2, 1, 5) is None
+
+    ref = {"action": "discard", "tile": 3}
+    other = {"action": "discard", "tile": 4}
+    # Case 1: 5/5 reliable, 2/5 match reference.
+    c1 = Case(
+        0,
+        0,
+        1,
+        "discard",
+        5,
+        [
+            Trial(True, "", "llm", 500.0, ref, True),
+            Trial(True, "", "llm", 500.0, ref, True),
+            Trial(True, "", "llm", 500.0, other, False),
+            Trial(True, "", "llm", 500.0, other, False),
+            Trial(True, "", "llm", 500.0, other, False),
+        ],
+        reference_action=ref,
+    )
+    # Case 2: 3/5 reliable, 0/5 match reference.
+    c2 = Case(
+        0,
+        0,
+        2,
+        "discard",
+        5,
+        [
+            Trial(True, "", "llm", 500.0, other, False),
+            Trial(True, "", "llm", 500.0, other, False),
+            Trial(True, "", "llm", 500.0, other, False),
+            Trial(False, "late", "llm", 16000.0, other, False),
+            Trial(False, "backup", "backup", 500.0, ref, False),
+        ],
+        reference_action=ref,
+    )
+    summary = summarize_pass3([c1, c2])
+    assert summary["repeats"] == 5
+    # Operational reliability: c1 = 1.0, c2 = 0.6 ->
+    # pass@1 = 0.8; pass@5 = 1.0; pass^5 = 0.5
+    assert summary["pass_at_1"] == pytest.approx(0.8)
+    assert summary["pass_at_k"] == pytest.approx(1.0)
+    assert summary["pass_pow_k"] == pytest.approx(0.5)
+    # Strategic quality (L2-reference match): c1 = 0.4, c2 = 0.0 ->
+    # pass@1 = 0.2; pass@5 = 0.5
+    assert summary["quality_pass_at_1"] == pytest.approx(0.2)
+    assert summary["quality_pass_at_k"] == pytest.approx(0.5)
+    assert pass_at_k_rate([c1, c2], 3) == pytest.approx(1.0)

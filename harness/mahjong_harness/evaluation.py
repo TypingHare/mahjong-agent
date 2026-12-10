@@ -468,7 +468,51 @@ def compare(games: list[GameResult], control: list[GameResult]) -> dict[str, Any
     }
 
 
-# --- pass^3 ------------------------------------------------------------------
+def _action_matches(
+    action: dict[str, Any] | None, reference: dict[str, Any] | None
+) -> bool:
+    """Return True when a submitted wire action matches the reference action."""
+    if action is None or reference is None:
+        return False
+    if action.get("action") != reference.get("action"):
+        return False
+    if action.get("action") == "exchange":
+        return sorted(action.get("tiles", [])) == sorted(reference.get("tiles", []))
+    return action == reference
+
+
+def estimate_pass_at_k(total: int, passed: int, k: int) -> float | None:
+    """Return the unbiased pass@k estimator for one case: 1 - C(n - c, k) / C(n, k).
+
+    Returns None when fewer than `k` trials were recorded for the case.
+    """
+    if k < 1 or total < k:
+        return None
+    if total - passed < k:
+        return 1.0
+    return 1.0 - math.comb(total - passed, k) / math.comb(total, k)
+
+
+def pass_at_k_rate(
+    cases: list[Case],
+    k: int,
+    predicate: Callable[[Trial], bool] = lambda trial: trial.passed,
+) -> float | None:
+    """Average unbiased pass@k across all cases that have at least `k` trials."""
+    scores = [
+        score
+        for case in cases
+        if (
+            score := estimate_pass_at_k(
+                len(case.trials), sum(1 for t in case.trials if predicate(t)), k
+            )
+        )
+        is not None
+    ]
+    return sum(scores) / len(scores) if scores else None
+
+
+# --- pass^3 / pass@k ---------------------------------------------------------
 
 
 @dataclass
@@ -483,6 +527,11 @@ class Trial:
     source: str  # the decision log's source of the answer
     ms: float
     action: dict[str, Any] | None  # the message, without its key
+    # True when this trial passed reliability checks and matched the reference
+    # policy (L2 analyzer) on the same seat-visible snapshot.
+    matched_reference: bool | None = None
+    # Diagnostic reason recorded by Harness when a trial falls back or fails.
+    error: str = ""
 
 
 @dataclass
@@ -495,6 +544,9 @@ class Case:
     situation: str
     candidates: int
     trials: list[Trial] = field(default_factory=list)
+    # Reference policy (L2) action on the exact same seat-visible snapshot,
+    # used to compute strategic-quality pass@1 and pass@k alongside reliability.
+    reference_action: dict[str, Any] | None = None
 
     @property
     def passed(self) -> bool:
@@ -508,6 +560,7 @@ async def run_trial(
     decider: Decider,
     limit_s: float,
     control: RunControl | None = None,
+    reference_action: dict[str, Any] | None = None,
 ) -> Trial:
     """Answer the decision of the last snapshot in `history` once, from scratch.
 
@@ -547,7 +600,15 @@ async def run_trial(
     action = None
     if out is not None:
         action = {name: value for name, value in out.items() if name != "key"}
-    return Trial(not failure, failure, source, round(ms, 1), action)
+    matched = (
+        None
+        if reference_action is None
+        else (not failure and _action_matches(action, reference_action))
+    )
+    error = (
+        str(log.records[-1].get("reason", "")) if (failure and log.records) else ""
+    )
+    return Trial(not failure, failure, source, round(ms, 1), action, matched, error)
 
 
 class _WatchedHarness(Harness):
@@ -616,12 +677,18 @@ async def run_pass3_async(
                 return
             seat = harness.state.me
             assert seat is not None
+            # Compute the deterministic L2 reference move on the exact same
+            # seat-visible state (no hidden tiles or future wall info).
+            ref_bot = make_bot("L2")
+            ref_move = ref_bot.choose(harness.state, legal, random.Random(0))
+            ref_wire = dict(ref_move.message)
             case = Case(
                 hand=number,
                 seat=seat,
                 step=int(legal.key.rsplit("/", 1)[1]),
                 situation=legal.situation,
                 candidates=len(legal.actions),
+                reference_action=ref_wire,
             )
             found.append(case)
             for trial in range(repeats):
@@ -629,7 +696,13 @@ async def run_pass3_async(
                 decider = make_decider(config, rng)
                 case.trials.append(
                     await run_trial(
-                        bridge, seat, harness.history, decider, limit_s, control
+                        bridge,
+                        seat,
+                        harness.history,
+                        decider,
+                        limit_s,
+                        control,
+                        reference_action=ref_wire,
                     )
                 )
                 failed_in_a_row[0] = (
@@ -672,23 +745,49 @@ def run_pass3(*args: Any, **options: Any) -> list[Case]:
 
 
 def summarize_pass3(cases: list[Case]) -> dict[str, Any]:
-    """Return the numbers of H-AC18 and H-AC19 for a pass^3 run."""
+    """Return H-AC18, H-AC19, pass@1, pass@k, pass^k, and quality pass@k metrics."""
     trials = [trial for case in cases for trial in case.trials]
     count = len(cases)
     passed = sum(case.passed for case in cases)
     illegal = sum(1 for trial in trials if trial.failure == "illegal")
     rate = passed / count if count else None
+    repeats = max((len(case.trials) for case in cases), default=0)
     # Cases where every trial chose the same action: how repeatable the agent is.
     same = sum(
         1
         for case in cases
         if case.trials and all(t.action == case.trials[0].action for t in case.trials)
     )
+    # Operational reliability pass@k (legal, on-time, non-backup).
+    op_pass_at_1 = pass_at_k_rate(cases, 1)
+    op_pass_at_k = pass_at_k_rate(cases, repeats) if repeats >= 1 else None
+    # Strategic quality pass@k (reliability pass AND matches L2 reference policy).
+    quality_cases = [
+        case
+        for case in cases
+        if case.trials and all(t.matched_reference is not None for t in case.trials)
+    ]
+    quality_pass_at_1 = (
+        pass_at_k_rate(quality_cases, 1, lambda t: bool(t.matched_reference))
+        if quality_cases
+        else None
+    )
+    quality_pass_at_k = (
+        pass_at_k_rate(quality_cases, repeats, lambda t: bool(t.matched_reference))
+        if quality_cases and repeats >= 1
+        else None
+    )
     return {
         "cases": count,
+        "repeats": repeats,
         "trials": len(trials),
         "passed_cases": passed,
         "pass_rate": rate,
+        "pass_pow_k": rate,
+        "pass_at_1": op_pass_at_1,
+        "pass_at_k": op_pass_at_k,
+        "quality_pass_at_1": quality_pass_at_1,
+        "quality_pass_at_k": quality_pass_at_k,
         "trial_pass_rate": sum(t.passed for t in trials) / len(trials)
         if trials
         else None,

@@ -489,15 +489,26 @@ class LLMDecider:
         for _ in range(2):
             result.attempts += 1
             self.calls += 1
+            left = self.decision_budget_s - (time.monotonic() - started)
             limit = timeout_s
             if prompt.role in OPENING_ROLES:
                 # Never less than an ordinary call gets.
-                left = self.decision_budget_s - (time.monotonic() - started)
                 limit = max(timeout_s, left - OPENING_MARGIN_S)
+            elif result.attempts > 1:
+                limit = min(timeout_s, max(1.0, left - 0.5))
             try:
                 reply = await client.complete(prompt.system, user, limit)
             except LLMError as error:
                 result.error = str(error)
+                # Retry once on transient API/network failures when enough
+                # decision budget remains; never retry timeouts or budget stops.
+                left = self.decision_budget_s - (time.monotonic() - started)
+                if (
+                    result.attempts < 2
+                    and result.error.startswith("API call failed:")
+                    and left >= 4.0
+                ):
+                    continue
                 return result
             result.raw = reply.text
             result.ms += reply.ms

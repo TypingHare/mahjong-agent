@@ -319,6 +319,29 @@ def test_no_repair_when_the_time_is_used_up():
     assert len(llm.calls) == 1
 
 
+def test_transient_api_error_is_retried_once_within_budget():
+    from mahjong_harness.llm import LLMError
+
+    calls = 0
+
+    class FlakyOnce(ScriptedLLM):
+        async def complete(self, system: str, user: str, timeout_s: float, *more: Any):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise LLMError("API call failed: InternalServerError transient 500")
+            return await super().complete(system, user, timeout_s, *more)
+
+    llm = FlakyOnce(lambda system, user: answer(["a1", "a0", "a2"]))
+    choice = decide(
+        LLMDecider(llm, call_timeout_s=5.0, decision_budget_s=14.0),
+        state_for(my_turn(READY + [16], ["discard"])),
+    )
+    assert choice.action_id == "a1"
+    assert calls == 2
+    assert choice.detail["agents"][0]["attempts"] == 2
+
+
 # --- My plan ----------------------------------------------------------------
 
 

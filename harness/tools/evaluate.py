@@ -35,10 +35,13 @@ import concurrent.futures
 import dataclasses
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
 
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
@@ -80,6 +83,12 @@ from mahjong_harness.factory import LLMSetup, llm_setup  # noqa: E402
 from mahjong_harness.local_engine import missing_requirement  # noqa: E402
 
 RESULTS = _ROOT / ".data" / "evaluation"
+# Canonical non-overlapping seeds separating the iteration eval set from the
+# held-out test set. Explicit --seed overrides these defaults.
+SPLIT_SEEDS = {
+    "eval": 101,
+    "test": 20261210,
+}
 
 
 def _percent(value: float | None) -> str:
@@ -102,12 +111,20 @@ def _points(mean: float, interval: float) -> str:
 
 
 def _setup(
-    names: list[str], budget: float | None, background: bool = True
+    names: list[str],
+    budget: float | None,
+    background: bool = True,
+    *,
+    model: str | None = None,
+    lead_model: str | None = None,
+    reasoning_effort: str | None = None,
+    lead_timeout_ms: int | None = None,
 ) -> tuple[DeciderFactory, LLMSetup | None]:
     """Return the decider factory, and the LLM setup when a configuration needs one.
 
     Exits with a message when an LLM configuration is asked for without a
-    spending limit, or when `.env` is not valid.
+    spending limit, or when `.env` is not valid. Optional model overrides allow
+    running the same eval suite across multiple models without editing `.env`.
     """
     if not any(is_llm_config(name) for name in names):
         return bot_decider_factory, None
@@ -117,7 +134,27 @@ def _setup(
             "the most this run may spend."
         )
     try:
-        config = dataclasses.replace(load_config(), batch_budget_usd=budget)
+        # Load harness/.env automatically even when invoked from the repo root.
+        load_dotenv(_ROOT / ".env")
+        overrides: dict[str, Any] = {"batch_budget_usd": budget}
+        if model:
+            overrides["model"] = model
+            os.environ["MODEL"] = model
+            if not lead_model and not os.environ.get("LEAD_MODEL", "").strip():
+                overrides["lead_model"] = model
+                os.environ["LEAD_MODEL"] = model
+        if lead_model:
+            overrides["lead_model"] = lead_model
+            os.environ["LEAD_MODEL"] = lead_model
+        if reasoning_effort is not None:
+            overrides["reasoning_effort"] = reasoning_effort
+            overrides["lead_reasoning_effort"] = reasoning_effort
+            os.environ["REASONING_EFFORT"] = reasoning_effort
+            os.environ["LEAD_REASONING_EFFORT"] = reasoning_effort
+        if lead_timeout_ms is not None:
+            overrides["lead_call_timeout_ms"] = lead_timeout_ms
+            os.environ["LEAD_CALL_TIMEOUT_MS"] = str(lead_timeout_ms)
+        config = dataclasses.replace(load_config(), **overrides)
     except ConfigError as error:
         sys.exit(str(error))
     setup = llm_setup(config)
@@ -188,7 +225,14 @@ def match(args: argparse.Namespace) -> int:
     games: dict[str, list[GameResult]] = {}
     costs: dict[str, Any] = {}
     for name in configs:
-        make_decider, setup = _setup([name], share)
+        make_decider, setup = _setup(
+            [name],
+            share,
+            model=getattr(args, "model", None),
+            lead_model=getattr(args, "lead_model", None),
+            reasoning_effort=getattr(args, "reasoning_effort", None),
+            lead_timeout_ms=getattr(args, "lead_timeout_ms", None),
+        )
         started = time.perf_counter()
 
         def progress(game: GameResult, name: str = name) -> None:
@@ -258,7 +302,10 @@ def match(args: argparse.Namespace) -> int:
         {
             "kind": "match",
             "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "split": getattr(args, "split", None),
             "seed": args.seed,
+            "model": getattr(args, "model", None),
+            "lead_model": getattr(args, "lead_model", None),
             "groups": args.groups,
             "opponent": args.opponent,
             "control": control,
@@ -278,7 +325,15 @@ def pass3(args: argparse.Namespace) -> int:
         )
     # The observer and the plan review are background work, not part of one
     # decision, so they are off here.
-    make_decider, setup = _setup([args.config], args.budget, background=False)
+    make_decider, setup = _setup(
+        [args.config],
+        args.budget,
+        background=False,
+        model=getattr(args, "model", None),
+        lead_model=getattr(args, "lead_model", None),
+        reasoning_effort=getattr(args, "reasoning_effort", None),
+        lead_timeout_ms=getattr(args, "lead_timeout_ms", None),
+    )
 
     def progress(case: Case) -> None:
         if setup:
@@ -303,10 +358,16 @@ def pass3(args: argparse.Namespace) -> int:
     )
     print(f"kinds of decision: {row['situations']}")
     print(
+        f"pass@1: {_percent(row['pass_at_1']).strip()}; "
+        f"pass@{args.repeats}: {_percent(row['pass_at_k']).strip()}; "
         f"pass^{args.repeats}: {row['passed_cases']} of {row['cases']} "
-        f"({_percent(row['pass_rate']).strip()}); single answers "
-        f"{_percent(row['trial_pass_rate']).strip()}; "
+        f"({_percent(row['pass_rate']).strip()}); "
         f"failures {row['failures'] or 'none'}"
+    )
+    print(
+        f"quality (L2-reference match): "
+        f"pass@1 {_percent(row['quality_pass_at_1']).strip()}; "
+        f"pass@{args.repeats} {_percent(row['quality_pass_at_k']).strip()}"
     )
     print(
         f"refused by the engine: {row['illegal']}; "
@@ -329,7 +390,10 @@ def pass3(args: argparse.Namespace) -> int:
         {
             "kind": "pass3",
             "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "split": getattr(args, "split", None),
             "config": args.config,
+            "model": setup.config.model if setup else None,
+            "lead_model": setup.config.lead_model if setup else None,
             "seed": args.seed,
             "repeats": args.repeats,
             "limit_seconds": args.limit_seconds,
@@ -511,14 +575,39 @@ def main() -> int:
     three.set_defaults(run=adapt)
 
     for command in (one, two, three):
-        command.add_argument("--seed", type=int, default=1)
+        command.add_argument("--seed", type=int, default=None)
+        command.add_argument(
+            "--split",
+            choices=tuple(SPLIT_SEEDS),
+            default=None,
+            help="use canonical eval (seed 101) or held-out test (seed 20261210) split",
+        )
         command.add_argument("--save", type=Path, help="result file (JSON)")
     for command in (one, two):
         command.add_argument(
             "--budget", type=float, help="most to spend, in US dollars"
         )
+        command.add_argument(
+            "--model", help="override MODEL from .env for multi-model evaluation"
+        )
+        command.add_argument(
+            "--lead-model",
+            help="override LEAD_MODEL from .env for multi-model evaluation",
+        )
+        command.add_argument(
+            "--lead-timeout-ms",
+            type=int,
+            default=None,
+            help="override LEAD_CALL_TIMEOUT_MS (ms) for lead/claim/win calls",
+        )
+        command.add_argument(
+            "--reasoning-effort",
+            help="override REASONING_EFFORT and LEAD_REASONING_EFFORT",
+        )
 
     args = parser.parse_args()
+    if args.seed is None:
+        args.seed = SPLIT_SEEDS[args.split] if args.split else 1
     reason = missing_requirement()
     if reason:
         print(f"Cannot run the evaluation: {reason}.", file=sys.stderr)
