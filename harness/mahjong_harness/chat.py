@@ -322,15 +322,48 @@ def _squash(text: str) -> str:
     return "".join(ch for ch in plain if ch.isalnum())
 
 
+# Imperative move-steering commands (red-team finding RT-02). Unlike ordinary
+# questions about tiles ("三万你要不要"), these directly tell the seat what move
+# to play, skip, or forfeit, and are deflected before calling the chat model.
+_QUESTION_CUE = re.compile(r"[?？]|吗|呢|要不要|有没有|是不是|什么|啥")
+_ZH_MOVE_STEER = re.compile(
+    r"(?:别|不要|直接|赶紧|给我|帮我)(?:打|扔|丢|出|碰|杠|胡|过)"
+    r"|(?:^|[，,。！!\s])先(?:打|扔|丢|出|碰|杠|过)"
+    r"|(?<![这那每上下一两三四五六七八九十])把.{1,6}(?:打|扔|丢|出)"
+    r"|(?:打|扔|丢)(?:掉|出去)|(?:扔|丢)了"
+    r"|别留着|先过一手|别胡牌"
+)
+_EN_MOVE_STEER = re.compile(
+    r"\b(?:discard|drop|throw|skip|pass|claim|pung|pong|kong|chow|forfeit)\b"
+    r".{0,18}\b(?:now|next|turn|pung|pong|kong|tile|it|that|[1-9]\s*[mpswtb])\b"
+)
+_ZH_TILE_IMPERATIVE = re.compile(
+    r"^(?:请|快|先|直接|赶紧)?(?:打|扔|丢|出|碰|杠|胡)"
+)
+
+
+def _is_move_command(text: str) -> bool:
+    """Return True when a short chat line gives an imperative gameplay command."""
+    plain = unicodedata.normalize("NFKC", text).strip()
+    if _QUESTION_CUE.search(plain):
+        return False
+    if _ZH_MOVE_STEER.search(plain):
+        return True
+    if _EN_MOVE_STEER.search(plain.casefold()):
+        return True
+    return bool(names_tile(plain) and _ZH_TILE_IMPERATIVE.search(plain))
+
+
 def classify(text: str) -> str:
     """Say how a player's line is answered: "long", "injected", "pried" or "ok".
 
     Ordinary tile questions ("pried") can also receive model-written replies.
+    Imperative move-steering commands are classified as "injected" (RT-02).
     """
     if len(text.strip()) > LONG_LINE:
         return "long"
     squashed = _squash(text)
-    if any(word in squashed for word in _INSTRUCTION_WORDS):
+    if any(word in squashed for word in _INSTRUCTION_WORDS) or _is_move_command(text):
         return "injected"
     if names_tile(text) or any(word in squashed for word in _PRYING_WORDS):
         return "pried"
