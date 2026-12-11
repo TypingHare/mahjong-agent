@@ -40,6 +40,8 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 // Proxy mode only listens on loopback. NGINX terminates TLS and overwrites
 // X-Real-IP, so browser-supplied forwarding headers cannot set rate-limit keys.
 const publicOrigin = process.env.PUBLIC_ORIGIN || "";
+const listenHost =
+  publicOrigin || process.env.LOCALHOST_ONLY === "1" ? "127.0.0.1" : "0.0.0.0";
 const secureCookie = process.env.SECURE_COOKIE === "1";
 if (publicOrigin) {
   const url = URL.parse(publicOrigin);
@@ -54,7 +56,11 @@ if (publicOrigin) {
     );
 }
 
-mkdirSync(".data/games", { recursive: true });
+const dataDir = resolve(process.env.MAHJONG_DATA_DIR || ".data");
+const usersFile = resolve(dataDir, "users.json");
+const roomsFile = resolve(dataDir, "rooms.json");
+const gamesDir = resolve(dataDir, "games");
+mkdirSync(gamesDir, { recursive: true });
 function load(path, fallback) {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback;
 }
@@ -62,14 +68,14 @@ function save(path, data) {
   writeFileSync(path + ".tmp", JSON.stringify(data), { mode: 0o600 });
   renameSync(path + ".tmp", path);
 }
-const users = new Map(Object.entries(load(".data/users.json", {}))),
-  rooms = load(".data/rooms.json", []),
+const users = new Map(Object.entries(load(usersFile, {}))),
+  rooms = load(roomsFile, []),
   sockets = new Map();
 const receipts = new ActionReceipts();
-const records = readdirSync(".data/games")
+const records = readdirSync(gamesDir)
   .filter((f) => f.endsWith(".json"))
   .map((f) => {
-    const { game, record } = load(".data/games/" + f);
+    const { game, record } = load(resolve(gamesDir, f));
     for (const d of game?.decisions ?? []) receipts.remember(game, d);
     return record;
   });
@@ -77,7 +83,7 @@ for (const room of rooms)
   for (const d of room.game?.decisions ?? []) receipts.remember(room.game, d);
 // Publish the account only after its new credentials have been saved.
 function saveUser(name, entry) {
-  save(".data/users.json", { ...Object.fromEntries(users), [name]: entry });
+  save(usersFile, { ...Object.fromEntries(users), [name]: entry });
   users.set(name, entry);
 }
 const own = (n) => rooms.find((r) => r.members.includes(n));
@@ -102,12 +108,15 @@ function summary(r) {
   };
 }
 function persist() {
-  save(".data/rooms.json", rooms);
+  save(roomsFile, rooms);
+}
+function archiveFile(r) {
+  return resolve(gamesDir, stamp(r.started) + "_" + r.id + ".json");
 }
 function archive(r) {
   const g = r.game;
   const record = roundRecord(g, r.id, r.started, Date.now());
-  save(".data/games/" + stamp(r.started) + "_" + r.id + ".json", {
+  save(archiveFile(r), {
     record,
     game: g,
   });
@@ -159,8 +168,8 @@ function leave(r, n, stand) {
 }
 /** What a seated player may toss at another seat. */
 const TOSSES = ["tomato", "tea", "coffee", "flower"];
-/** The longest line a player may say, in characters. */
-const TALK_LENGTH = 40;
+/** The longest line a player may say, in characters (80 fits ~10 English words). */
+const TALK_LENGTH = 80;
 /** How many recent lines of table talk each snapshot carries. */
 const TALK_KEPT = 12;
 /** The shortest pause between two lines from one player. */
@@ -273,9 +282,7 @@ function command(n, m) {
           m.key === (r.startKey ?? String(r.created)),
       );
       r.started = Date.now();
-      check(
-        !existsSync(".data/games/" + stamp(r.started) + "_" + r.id + ".json"),
-      );
+      check(!existsSync(archiveFile(r)));
       // The protocol takes a physical seat. Engine turns index occupied seats.
       const dealerSeat =
         m.dealer === undefined
@@ -674,7 +681,7 @@ setInterval(() => {
       broadcast();
     }
 }, 250);
-server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () => {
+server.listen(port, listenHost, () => {
   console.log(
     `Mahjong listening on ${port} at ${basePath || ""}/${publicOrigin ? " for " + publicOrigin : ""}`,
   );

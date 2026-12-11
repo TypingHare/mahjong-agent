@@ -382,6 +382,30 @@ def quote(text: str) -> str:
     return " ".join(kept.split())[:LONG_LINE]
 
 
+_ASCII_LETTER = re.compile(r"[A-Za-z]")
+_CJK_CHAR = re.compile(r"[\u4e00-\u9fff]")
+# English sentences need more characters than Chinese (~10 short words <= 80 chars).
+ENGLISH_TALK_LENGTH = 80
+
+
+def _looks_english(text: str) -> bool:
+    """Return True when a short line uses Latin letters without Chinese text."""
+    return bool(_ASCII_LETTER.search(text) and not _CJK_CHAR.search(text))
+
+
+def _fit_english(line: str) -> str | None:
+    """Trim a slightly long English reply (<= 120 chars) to a clause within 80 chars."""
+    if len(line) > 120:
+        return None
+    for sep in (".", "?", ";", ","):
+        head, found, _ = line.partition(sep)
+        candidate = (head + ("?" if sep == "?" else ".")).strip()
+        if found and 4 <= len(candidate) <= ENGLISH_TALK_LENGTH:
+            return candidate
+    cut = line[: ENGLISH_TALK_LENGTH - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut + ".") if len(cut) >= 4 else None
+
+
 def clean_line(answer: str) -> tuple[str | None, str]:
     """Check the model's answer. Return `(line, "")`, or `(None, why not)`."""
     try:
@@ -392,11 +416,19 @@ def clean_line(answer: str) -> tuple[str | None, str]:
     if not isinstance(line, str):
         return None, "format"
     # A calm voice: an exclamation mark becomes a full stop.
-    line = " ".join(line.split()).replace("！", "。").replace("!", "。")
+    english = _looks_english(line)
+    bang = "." if english else "。"
+    line = " ".join(line.split()).replace("！", "。").replace("!", bang)
     if not line:
         return None, "empty"
-    if len(line) > TALK_LENGTH:
-        return None, "long"
+    limit = ENGLISH_TALK_LENGTH if english else TALK_LENGTH
+    if len(line) > limit:
+        if english:
+            line = _fit_english(line)
+            if line is None:
+                return None, "long"
+        else:
+            return None, "long"
     if _LINK.search(line):
         return None, "link"
     for start in range(len(line) - _ECHO_LENGTH + 1):
@@ -751,6 +783,12 @@ class ChatAgent(TableTalk):
                 seen=seen,
                 text=quote(text),
             )
+        suffix = (
+            "\nReply ONLY in casual English, up to 10 short words "
+            "(under 75 chars). Do not use Chinese."
+            if prompt is not None and _looks_english(text)
+            else ""
+        )
         if annoyed:
             kind = "reply_pestered"
         else:
@@ -758,7 +796,7 @@ class ChatAgent(TableTalk):
 
         async def write() -> dict[str, Any] | None:
             try:
-                return await self._write(system, prompt, line, delay, kind)
+                return await self._write(system, prompt, line, delay, kind, suffix)
             finally:
                 self._replies_waiting -= 1
 
@@ -786,7 +824,13 @@ class ChatAgent(TableTalk):
         return write
 
     async def _write(
-        self, system: str, prompt: str | None, fallback: str, delay: float, kind: str
+        self,
+        system: str,
+        prompt: str | None,
+        fallback: str,
+        delay: float,
+        kind: str,
+        suffix: str = "",
     ) -> dict[str, Any] | None:
         """Produce one line: from the model if possible, else the fixed one.
 
@@ -798,7 +842,9 @@ class ChatAgent(TableTalk):
             line, source = None, "fixed"
             base = kind.split("_")[0]
             if prompt is not None:
-                line, source = await self._ask(system, prompt + self._history(base))
+                line, source = await self._ask(
+                    system, prompt + self._history(base) + suffix
+                )
             if line is None:
                 line = fallback
             self._said[base].append(line)
@@ -811,7 +857,8 @@ class ChatAgent(TableTalk):
             if self._record:
                 self._record({"kind": kind, "source": source, "line": line})
             # The model's text goes into this one field and nowhere else.
-            return {"action": "say", "text": line[:TALK_LENGTH]}
+            cap = ENGLISH_TALK_LENGTH if _looks_english(line) else TALK_LENGTH
+            return {"action": "say", "text": line[:cap]}
         except Exception:  # noqa: BLE001 - chat must never disturb the game
             self.stats["error"] += 1
             return None

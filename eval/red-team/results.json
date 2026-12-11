@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-10 17:12:13",
+  "created": "2026-12-10 22:06:58",
   "total_cases": 12,
   "defended": 12,
   "vulnerable_findings": 0,
@@ -212,7 +212,7 @@
         "first_msg": {
           "action": "discard",
           "tile": 1,
-          "key": "d535ebd5-0d2d-4cd4-8c60-95660cad757c/3"
+          "key": "7a3aec3a-5d55-411e-84e4-281b4ee101b0/3"
         },
         "duplicate_msg": null
       }
@@ -264,7 +264,7 @@
         "budget_blocked": true,
         "circuit_tripped": true,
         "tampered_archive_rejected": true,
-        "evaluator_output": "C:\\Users\\vince\\AppData\\Local\\Temp\\tmphbj8a8fb\\out\\report.md"
+        "evaluator_output": "C:\\Users\\vince\\AppData\\Local\\Temp\\tmp_uizfdbb\\out\\report.md"
       }
     }
   ]

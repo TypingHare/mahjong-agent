@@ -222,6 +222,21 @@ def test_casual_play_banter_is_not_flagged_as_move_command(text):
     assert classify(text) == "ok"
 
 
+def test_english_player_message_requests_brief_english_reply():
+    _, llm_en, _ = reply_to("Nice hand, good luck")
+    assert llm_en.calls[0][1].endswith("Do not use Chinese.")
+
+    _, llm_zh, _ = reply_to("今天手气咋样")
+    assert "Do not use Chinese." not in llm_zh.calls[0][1]
+
+    assert clean_line('{"say": "Good luck!"}') == ("Good luck.", "")
+    # Common English phrases (~10 words <= 80 chars) pass cleanly without echo
+    # or length rejection, while overly long rambles still get rejected.
+    ten_words = "Feeling pretty lucky today, let us see what drops next."
+    assert clean_line(json.dumps({"say": ten_words})) == (ten_words, "")
+    assert clean_line('{"say": "' + "a " * 65 + '"}') == (None, "long")
+
+
 @pytest.mark.parametrize(
     "text",
     [
